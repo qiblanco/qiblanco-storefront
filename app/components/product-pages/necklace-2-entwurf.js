@@ -34,8 +34,8 @@ export const NECKLACE_2_ENTWURF = {
     "height": 2048
    },
    {
-    "id": "gid://shopify/MediaImage/77556127891724",
-    "url": "https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-gold-4-mit-qi-alpha.jpg?v=1793799981",
+    "id": "gid://shopify/MediaImage/77562354368780",
+    "url": "https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-gold-4-mit-qi-alpha-v2.jpg?v=1793864135",
     "altText": "Necklace 2 aus 750er ethischem Vollgold am Qi Alpha®",
     "width": 2048,
     "height": 2048
@@ -62,8 +62,8 @@ export const NECKLACE_2_ENTWURF = {
     "height": 2048
    },
    {
-    "id": "gid://shopify/MediaImage/77556125335820",
-    "url": "https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-stahl-4-mit-qi-alpha.jpg?v=1793799952",
+    "id": "gid://shopify/MediaImage/77562354172172",
+    "url": "https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-stahl-4-mit-qi-alpha-v2.jpg?v=1793864129",
     "altText": "Necklace 2 aus Chirurgenstahl am Qi Alpha®",
     "width": 2048,
     "height": 2048
