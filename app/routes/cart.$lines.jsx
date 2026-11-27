@@ -14,6 +14,7 @@ import {
   rueckfallUrl,
   RUECKFALL_KOPF,
 } from '~/lib/kassen-rueckfall.server';
+import {FEHLER_KOPF, fehlerKopfwert} from '~/lib/cart-fehlertext.server';
 import {bindeQiMasterAddons} from '~/lib/qi-master-addons.server';
 import {begrenzeAngebot} from '~/lib/angebot-limit.server';
 import {legeKakaoSetZeile} from '~/lib/kakao-set-zeile.server';
@@ -203,6 +204,9 @@ export async function loader({request, context, params}) {
     // KASSEN-RÜCKFALL (Notfall 27.11.2026, lib/kassen-rueckfall.server.js):
     // scheitert die Neuanlage über Oxygen, legt der native Kassenweg von
     // Shopify denselben Korb an, mit denselben Codes. Nie mit Ratenanteil.
+    // Wortlaut der Storefront-API als Kopfzeile x-qb-cart-fehler (F-3008),
+    // auch am Kassen-Rueckfall: sonst ist er beim naechsten Ausfall unsichtbar.
+    const fehler = fehlerKopfwert(result);
     const rueckfallZeilen =
       rueckfallAn(env) && !mitTeilzahlung && neuanlageGescheitert(result)
         ? permalinkTeil(linesMap)
@@ -224,11 +228,20 @@ export async function loader({request, context, params}) {
       }
       return redirect(
         rueckfallUrl({zeilen: rueckfallZeilen, codes: discountArray, request, env}),
-        {headers: {[RUECKFALL_KOPF]: 'permalink'}},
+        {
+          headers: {
+            [RUECKFALL_KOPF]: 'permalink',
+            ...(fehler ? {[FEHLER_KOPF]: fehler} : {}),
+          },
+        },
       );
     }
+    // Wortlaut der Storefront-API als Kopfzeile x-qb-cart-fehler (F-3008):
+    // Rumpf und Status bleiben, wie sie waren. Die Fehlergrenze sitzt in
+    // app/root.jsx; dessen headers() reicht genau diese Kopfzeile durch.
     throw new Response('Link may be expired. Try checking the URL.', {
       status: 410,
+      ...(fehler ? {headers: {[FEHLER_KOPF]: fehler}} : {}),
     });
   }
 
