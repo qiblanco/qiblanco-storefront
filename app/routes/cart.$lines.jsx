@@ -205,7 +205,7 @@ export async function loader({request, context, params}) {
     // scheitert die Neuanlage über Oxygen, legt der native Kassenweg von
     // Shopify denselben Korb an, mit denselben Codes. Nie mit Ratenanteil.
     // Wortlaut der Storefront-API als Kopfzeile x-qb-cart-fehler (F-3008),
-    // auch am Kassen-Rueckfall: sonst ist er beim naechsten Ausfall unsichtbar.
+    // auch am Kassen-Rückfall: sonst ist er beim nächsten Ausfall unsichtbar.
     const fehler = fehlerKopfwert(result);
     const rueckfallZeilen =
       rueckfallAn(env) && !mitTeilzahlung && neuanlageGescheitert(result)

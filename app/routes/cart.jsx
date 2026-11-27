@@ -156,7 +156,7 @@ export async function action({request, context}) {
             {
               headers: {
                 [RUECKFALL_KOPF]: 'kaufknopf',
-                // Wortlaut der Storefront-API auch am Rueckfall lesbar (F-3008).
+                // Wortlaut der Storefront-API auch am Rückfall lesbar (F-3008).
                 ...(fehlerKopfwert(result)
                   ? {[FEHLER_KOPF]: fehlerKopfwert(result)}
                   : {}),
