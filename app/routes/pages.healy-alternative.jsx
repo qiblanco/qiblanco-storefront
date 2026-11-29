@@ -49,12 +49,17 @@ export async function loader({context, request}) {
 
 /** @type {MetaFunction<typeof loader>} */
 export const meta = ({data}) => [
-  {title: SEITE.titel},
+  // GEO R3 (2026-11-29, Job 20261128-geo-de-laenge-5-us-zwillinge-b): Title
+  // höchstens 60 Zeichen, der US-Zwilling folgt 1:1. Steht hier statt in
+  // SEITE.titel, damit die Änderung eine reine Kopf-Änderung der Route bleibt;
+  // SEITE.titel (Vorfassung, 62 Z.) liest sonst niemand. Beim nächsten Umbau
+  // der Seite dort nachziehen.
+  {title: 'Healy Alternative ohne Akku und App im Vergleich | Qi Blanco'},
   {name: 'description', content: SEITE.beschreibung},
   canonicalLink(PFAD),
   ...seitenSignale({
     pfad: PFAD,
-    titel: SEITE.titel,
+    titel: 'Healy Alternative ohne Akku und App im Vergleich | Qi Blanco',
     beschreibung: SEITE.beschreibung,
     hauptknoten: false,
   }).filter((d) => d.property !== 'og:type'),
