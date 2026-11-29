@@ -463,3 +463,10 @@
 .av-seite > .av-licht:first-child {
   margin-top: calc(var(--tas-s-4) + max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, var(--qb-kopf-erstbild, 135px))) - var(--header-height, 64px) - 40px)));
 }
+/* 29.11.2026 (Challenger-Befund chm-20261129-161626d4-r2): Produktseiten ohne Licht-Band (z. B. /products/necklace-2)
+   beginnen direkt mit dem Raster. Dort griff der Ausgleich nicht: Logo und Kopf-Knoepfe lagen am Handy auf der ersten
+   Titelzeile (Logo-Unterkante 192, h1 ab 136; mit BF-Leiste). Das Raster traegt sein Polster oben (--tas-s-4) selbst,
+   deshalb hier nur der Teil des Kopfes, den <main> nicht frei haelt. Rueckweg: diesen Block loeschen. */
+.av-seite > .tas-raster-seite:first-child {
+  margin-top: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, var(--qb-kopf-erstbild, 135px))) - var(--header-height, 64px) - 40px));
+}
