@@ -178,6 +178,14 @@
   --qb-text-gedaempft: rgba(245, 239, 230, 0.72);
 }
 
+/* Feste Schlussleiste (the-alpha-shop.css): der Angebotspreis steht dort in Qi-Alpha-Rot #b92200 (Christian 29.11.:
+ * Preis rot, Streichpreis daneben). Auf dem Deal-Grund #0c0a08 hätte das nur 3,1:1 (gemessen 29.11., 390 px, alle
+ * drei Deal-Seiten). Hier das helle Rot der dunklen Flächen (preis-schild.css --qb-preis-rot-dunkel #ff3b30), rund
+ * 5,5:1. Der Streichpreis liest --tas-tinte und ist hier schon hell (#f5efe6). Rückweg: diesen Block entfernen. */
+.bf-deal-seite .tas-schlussleiste-betrag--angebot {
+  color: var(--qb-preis-rot-dunkel, #ff3b30);
+}
+
 /* 8) Rote Countdown-Leiste ganz oben (Baustein EL-20261111-cfcd9c5d, bf-countdown.css 1:1): Qi-Alpha-Rot #B92200,
  *    weiße Schrift (6,4:1), im Fluss, nicht klebend, ohne Animation (erster Bildschirm). */
 .bf-deal-seite .bfc {
