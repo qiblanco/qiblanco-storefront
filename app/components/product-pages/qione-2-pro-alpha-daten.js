@@ -71,6 +71,9 @@ export const VARIANTE = null;
  * Rückweg Necklace 1: handle 'qione-kette', ohne material/attribute, KETTE_GOLD
  * sichtbar false (git revert dieses Commits).
  */
+const laengenSpanne = (cm) =>
+  cm.length > 1 ? `${cm[0]} bis ${cm[cm.length - 1]} cm` : `${cm[0]} cm`;
+
 const KETTE_LIEFERUNG = [{key: 'Lieferbar', value: 'März 2027, kommt separat'}];
 
 export const KETTE = {
@@ -88,6 +91,35 @@ export const KETTE = {
   name: (cm) => `${cm} cm Chirurgenstahl`,
   box: (cm) => `Necklace 2, ${cm} cm Chirurgenstahl (Lieferung März 2027)`,
   attribute: KETTE_LIEFERUNG,
+  /*
+   * MATERIAL-AUSWAHL wie beim Qi Alpha (Christian 29.11.2026, Nachtrag 2:
+   * „mit Baumwollband ist Standard. Dann als zweites ist eben mit
+   * Chirurgenstahl und dann mit ethisches Vollgold. Und da steht dann schon
+   * wie gewohnt ab“). Job 20261129-prio1-necklace1-…-r2-material-auswahl-…
+   * Die „ab“-Beträge rechnet die Vorlage aus den Shopify-Preisen der
+   * lieferbaren Längen (nichts neu bepreist). Rückweg: Feld entfernen, dann
+   * zeigt die Vorlage wieder die flache Kettenwahl.
+   */
+  materialAuswahl: {
+    auszeichnung: 'Material.',
+    titel: 'Am Baumwollband oder an Necklace 2.',
+    zeile: 'Das Baumwollband ist immer dabei. Necklace 2 ist ideal geeignet für Qi Alpha® und QiOne® 2 Pro.',
+    band: {
+      titel: 'Baumwollband',
+      text: 'Standard, ohne Kette.',
+      preis: 'inklusive',
+      bild: {
+        url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/box-baumwollband.webp?v=1793303086',
+        alt: 'Schwarzes Baumwollband für den QiOne® 2 Pro, aufgerollt und geknotet',
+      },
+    },
+    // Längenspanne aus den lieferbaren Shopify-Varianten (cm aufsteigend).
+    stahl: {titel: 'Chirurgenstahl', text: (cm) => `Necklace 2, ${laengenSpanne(cm)}.`},
+    gold: {titel: 'Ethisches Vollgold', text: (cm) => `Necklace 2, 750er Gold, ${laengenSpanne(cm)}.`},
+    laengeTitel: 'Wähle die Länge.',
+    vorwahlCm: 60,
+    hinweis: 'Kette: Lieferung März 2027. Dein QiOne® 2 Pro kommt sofort, die Kette separat.',
+  },
   bilder: [
     {
       url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-stahl-3-ganze-kette.jpg?v=1793799944',
