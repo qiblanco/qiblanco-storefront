@@ -14,7 +14,11 @@ export const meta = ({data}) => {
   // darunter Flaeche verschenkt und darueber abschneidet. Aussage vorn, Marke
   // hinten, keine Kurs-Nummerierung und keine Minutenangabe: beides sagt dem
   // Suchenden nicht, was er auf der Seite bekommt.
-  const titel = 'Entgiftung: was Umweltgifte mit deinem Körper machen | Qi Blanco';
+  // GEO R3 (2026-11-29, Job 20261128-geo-de-laenge-5-us-zwillinge-b): hoechstens
+  // 60 Zeichen (seo-manager/geo/conf/seitenregeln.yaml R3), der US-Zwilling
+  // /pages/detoxification folgt 1:1. Vorher (64): „Entgiftung: was Umweltgifte
+  // mit deinem Körper machen | Qi Blanco“.
+  const titel = 'Entgiftung: was Umweltgifte in deinem Körper tun | Qi Blanco';
   return [
     {title: titel},
     ...beschreibungTags('/pages/entgiftung', data?.page?.seo?.description),

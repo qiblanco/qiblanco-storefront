@@ -14,10 +14,11 @@
  */
 export const INHALT = {
   slug: 'best-wearables-for-longevity-2027',
-  seo_title:
-    'Die besten Wearables für Longevity und Langlebigkeit (Guide 2027) | Qi Blanco',
+  // GEO R3/R4 (2026-11-29, Job 20261128-geo-de-laenge-5-us-zwillinge-b): Title <= 60,
+  // Meta 120-160 mit Zahl (2027 steht in der H1). guide.json "de" im selben Zug.
+  seo_title: 'Die besten Wearables für Longevity (Guide 2027) | Qi Blanco',
   meta_description:
-    'Welches Wearable ist das beste für Langlebigkeit? Smart Ring, Uhr, Glukosesensor oder Qi Blanco: worauf du bei der Auswahl achtest und was in deinen Zellen wirkt.',
+    'Welches Wearable ist 2027 das beste für Langlebigkeit? Smart Ring, Uhr, Glukosesensor oder Qi Blanco: worauf du achtest und was in deinen Zellen wirkt.',
   hero: {
     eyebrow: 'Longevity-Guide 2027',
     h1: 'Die besten Wearables für Longevity und Langlebigkeit (Guide 2027)',

@@ -60,7 +60,9 @@ const STAND = '7. Oktober 2026';
 
 export const SEITE = {
   pfad: PFAD,
-  titel: 'Healy Alternative ohne Akku und App: der Vergleich | Qi Blanco',
+  // GEO R3 (2026-11-29, Job 20261128-geo-de-laenge-5-us-zwillinge-b): <= 60 Zeichen.
+  // Vorher (62): „Healy Alternative ohne Akku und App: der Vergleich | Qi Blanco“.
+  titel: 'Healy Alternative ohne Akku und App im Vergleich | Qi Blanco',
   vorspann: 'Healy im Vergleich',
   h1: 'Healy Alternative ohne Akku und App',
   beschreibung:
