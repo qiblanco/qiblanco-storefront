@@ -1,6 +1,11 @@
 /*
- * DATENSTELLE der Kaufseite /products/necklace-2 (Necklace 2 für den Qi Alpha®
- * und QiOne®; Christian 04.11.2026, Job 20261104-prio5-neues-produkt-necklace-2).
+ * DATENSTELLE der Kaufseite /products/necklace-2 (Necklace 2 für Qi Alpha®
+ * und QiOne® 2 Pro; Christian 04.11.2026, Job 20261104-prio5-neues-produkt-necklace-2).
+ * TEXTE NEUTRAL SEIT 29.11.2026 (Christian: „bei Necklace 2 stört mich …, dass
+ * da Logo von Qi Alpha und sowas draufsteht. Das einfach nicht erwähnen …
+ * ideal geeignet für Qi Alpha und QiOne 2 Pro … keinen Schwerpunkt setzen“;
+ * „Das Lieferdatum ist jetzt offiziell März 2027“). Kein Logo-Bezug, kein
+ * Vergleich mit Necklace 1 (ausverkauft), beide Geräte gleichwertig.
  * Gerüst: product-pages/AlphaVorlage.jsx. Neu ist die STUFEN-WAHL: erst das
  * Material, dann die Länge, die es in diesem Material gibt.
  *
@@ -20,14 +25,14 @@ export const BAND = null;
 export const PRODUKT = {
   overline: null,
   modus: null,
-  name: 'Necklace 2 für den Qi Alpha® und QiOne®',
-  claim: 'Das Logo des Qi Alpha® auf dem Verschluss.',
+  name: 'Necklace 2 für Qi Alpha® und QiOne® 2 Pro',
+  claim: 'Ideal geeignet für Qi Alpha® und QiOne® 2 Pro.',
   kurzzeile: '750er ethisches Vollgold oder Chirurgenstahl',
   punkte: [
+    {zeichen: 'wellen', text: 'Ideal geeignet für Qi Alpha® und QiOne® 2 Pro'},
     {zeichen: 'schutz', text: '6-fache Laserung am Verschluss'},
     {zeichen: 'material', text: 'Sehr stabil und sehr langlebig'},
-    {zeichen: 'wellen', text: 'Ideal für den Qi Alpha®, passt auch zum QiOne®'},
-    {zeichen: 'material', text: 'Liegt dem Qi Alpha® in 60 cm bei'},
+    {zeichen: 'neu', text: 'Lieferung März 2027'},
   ],
   vergleichLink: null,
   herkunft: ['Designed in Germany.', 'Made in Germany.'],
@@ -61,16 +66,16 @@ export const VARIANTE = {
       titel: 'Wähle dein Metall.',
       werte: {
         [GOLD]: {
-          zeile: 'Lieferbar ab Januar 2027',
-          liefertext: 'Vorbestellung: lieferbar ab Januar 2027',
-          zusammenfassung: ['Vorbestellung: lieferbar ab Januar 2027', ...ZEILEN_GEMEINSAM],
-          zeilenAttribute: [{key: 'Lieferbar', value: 'ab Januar 2027'}],
+          zeile: 'Lieferung März 2027',
+          liefertext: 'Vorbestellung: Lieferung März 2027',
+          zusammenfassung: ['Vorbestellung: Lieferung März 2027', ...ZEILEN_GEMEINSAM],
+          zeilenAttribute: [{key: 'Lieferbar', value: 'März 2027'}],
         },
         [STAHL]: {
-          zeile: 'Lieferbar ab 1. Quartal 2027',
-          liefertext: 'Vorbestellung: lieferbar ab 1. Quartal 2027',
-          zusammenfassung: ['Vorbestellung: lieferbar ab 1. Quartal 2027', ...ZEILEN_GEMEINSAM],
-          zeilenAttribute: [{key: 'Lieferbar', value: 'ab 1. Quartal 2027'}],
+          zeile: 'Lieferung März 2027',
+          liefertext: 'Vorbestellung: Lieferung März 2027',
+          zusammenfassung: ['Vorbestellung: Lieferung März 2027', ...ZEILEN_GEMEINSAM],
+          zeilenAttribute: [{key: 'Lieferbar', value: 'März 2027'}],
         },
       },
     },
@@ -80,7 +85,7 @@ export const VARIANTE = {
       auszeichnung: 'Länge.',
       titel: 'Wähle, wo sie liegen soll.',
       anleitung:
-        'Leg ein Maßband locker um deinen Hals und lass es so tief fallen, wie dein Qi Alpha® liegen soll. Die Zahl an dieser Stelle ist deine Länge.',
+        'Leg ein Maßband locker um deinen Hals und lass es so tief fallen, wie dein Qi Alpha® oder QiOne® 2 Pro liegen soll. Die Zahl an dieser Stelle ist deine Länge.',
       vorwahl: '60 cm',
       werte: LAENGEN,
       grenzregel: 'Zwischen zwei Längen? Nimm die kürzere. Dann liegt er nah an der Haut.',
@@ -105,7 +110,7 @@ export const BEZAHLART = {
 
 export const ZUSAMMENFASSUNG = {
   auszeichnung: 'Dein Necklace 2.',
-  titel: 'Bereit für deinen Qi Alpha® oder QiOne®.',
+  titel: 'Bereit für deinen Qi Alpha® oder QiOne® 2 Pro.',
   zeilen: ZEILEN_GEMEINSAM,
   knopf: 'Vorbestellen',
   ruecknahme: null,
@@ -130,16 +135,16 @@ export const FAKTEN = {
     },
     {
       icon: 'material',
-      zahl: 'Logo',
-      titel: 'Dasselbe wie auf dem Qi Alpha®',
-      satz: 'Die feinen Striche laufen in Richtung der Kette.',
+      zahl: '2',
+      titel: 'Metalle zur Wahl',
+      satz: '750er ethisches Vollgold oder Chirurgenstahl.',
     },
     {
       // Zeichen neu statt wellen (Zeichen-Prüfung 16.11.2026: Wellen stehen sonst für Wasserfest).
       icon: 'neu',
-      zahl: 'Neu',
-      titel: 'Der Unterschied zum Necklace 1',
-      satz: 'Necklace 2 hat Logo und 6-fache Laserung am Verschluss. Necklace 1 hat beides nicht.',
+      zahl: 'März',
+      titel: 'Lieferung im März 2027',
+      satz: 'Jetzt vorbestellen, geliefert wird im März 2027.',
     },
   ],
 };
@@ -158,23 +163,19 @@ export const FAQ = {
   fragen: [
     {
       f: 'Wann wird meine Kette geliefert?',
-      a: '750er ethisches Vollgold ist lieferbar ab Januar 2027, Chirurgenstahl ab dem 1. Quartal 2027.',
+      a: 'Im März 2027, in beiden Metallen. Bestellst du sie mit einem QiOne® 2 Pro, kommt dein QiOne® 2 Pro sofort und die Kette separat im März 2027. Versandkosten zahlst du nur einmal.',
     },
     {
       f: 'Welche Längen gibt es?',
       a: 'In 750er ethischem Vollgold 45, 50 und 60 cm. In Chirurgenstahl 40, 45, 50, 60 und 75 cm.',
     },
     {
-      f: 'Was unterscheidet Necklace 2 vom Necklace 1?',
-      a: 'Necklace 2 trägt das Logo des Qi Alpha® und die 6-fache Laserung am Verschluss, in beiden Metallen. Necklace 1 ist das bisherige Necklace für QiOne®, es hat weder Logo noch Laserung.',
+      f: 'Passt die Kette zu meinem Gerät?',
+      a: 'Ja. Necklace 2 ist ideal geeignet für Qi Alpha® und QiOne® 2 Pro.',
     },
     {
-      f: 'Liegt die Kette meinem Qi Alpha® bei?',
+      f: 'Liegt dem Qi Alpha® eine Kette bei?',
       a: 'Ja. Dem Qi Alpha® liegt ein Necklace 2 in 60 cm bei.',
-    },
-    {
-      f: 'Passt die Kette auch an meinen QiOne®?',
-      a: 'Ja. Sie ist ideal für den Qi Alpha® und passt auch zum QiOne®.',
     },
   ],
 };

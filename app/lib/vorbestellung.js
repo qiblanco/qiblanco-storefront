@@ -59,10 +59,17 @@ export const VORBESTELLUNGEN = {
 // Seite, necklace-2-alpha-daten.js).
 // `reif` ist der sortierbare Termin-Schlüssel (YYYY-MM, ein Quartal zählt mit
 // seinem letzten Monat): der Sammelhinweis vergleicht ihn, nie den Text.
-const NECKLACE_2_NAME = 'Necklace 2 für den Qi Alpha® und QiOne®';
+// Seit 29.11.2026 (Christian: „Das Lieferdatum ist jetzt offiziell März 2027“)
+// gilt für beide Metalle März 2027. TEILLIEFERUNG (Christian 29.11.: „wenn einer
+// einen QiOne und eine Kette kauft, dann wird erst der QiOne zur Auslieferung
+// gegeben und dann, wenn wir das Necklace 2 auf Lager haben, das dann auch
+// dazu“): liegt daneben Sofortware im Warenkorb, nennt der Hinweis beide Teile
+// (`teillieferung`), die Bestellung geht in zwei Sendungen raus
+// (versanddienstmeister/bin/vdm_teilversand.py), Versand wird einmal berechnet.
+const NECKLACE_2_NAME = 'Necklace 2 für Qi Alpha® und QiOne® 2 Pro';
 export const NECKLACE_2_TERMIN = {
-  '750er ethisches Vollgold': {text: 'ab Januar 2027', reif: '2027-01'},
-  Chirurgenstahl: {text: 'ab 1. Quartal 2027', reif: '2027-03'},
+  '750er ethisches Vollgold': {text: 'März 2027', reif: '2027-03'},
+  Chirurgenstahl: {text: 'März 2027', reif: '2027-03'},
 };
 
 /** Eintrag der Necklace 2 zu einer Warenkorb-Zeile: Termin je Material. */
@@ -73,8 +80,9 @@ function necklace2Eintrag(line) {
   if (!termin) return null;
   return {
     warenkorbTitel: NECKLACE_2_NAME,
-    unterzeile: `${wert('Material')} · ${wert('Länge')} · Vorbestellung, lieferbar ${termin.text}`,
+    unterzeile: `${wert('Material')} · ${wert('Länge')} · Vorbestellung, Lieferung ${termin.text}`,
     versandhinweis: `Lieferbar für Dich: ${termin.text}`,
+    teillieferung: `Sofort Lieferbares in 2 bis 3 Tagen bei dir, die Kette separat im ${termin.text}`,
     reif: termin.reif,
   };
 }
@@ -128,11 +136,17 @@ export function warenkorbUnterzeile(line) {
 const OHNE_REIF = '9999-12';
 export function versandhinweisFürLinien(lines) {
   let treffer = null;
+  let sofortware = false;
   for (const eintrag of (lines ?? []).map(vorbestellungFürLinie)) {
-    if (!eintrag?.versandhinweis) continue;
+    if (!eintrag?.versandhinweis) {
+      sofortware = true;
+      continue;
+    }
     if (!treffer || (eintrag.reif || OHNE_REIF) > (treffer.reif || OHNE_REIF)) {
       treffer = eintrag;
     }
   }
+  // Teillieferung (Necklace 2 neben Sofortware, Christian 29.11.2026): beide Teile nennen.
+  if (treffer?.teillieferung && sofortware) return treffer.teillieferung;
   return treffer?.versandhinweis || STANDARD_VERSANDHINWEIS;
 }

@@ -330,3 +330,20 @@ test('Wieder lieferbar (20261109): gewählte Variante und ausverkauft aus der Au
   const ersatz = L.laengenKacheln(null, ['60']);
   assert.deepEqual(L.lieferbarWunsch(set, ersatz, 60), {variantId: 'set', ausverkauft: false});
 });
+
+test('kettenKacheln: Material-Filter (Necklace 2) und Lieferhinweis an der Kettenzeile', () => {
+  const n2 = {variants: {nodes: [
+    {id: 'g45', title: '750er ethisches Vollgold / 45 cm', availableForSale: true},
+    {id: 's40', title: 'Chirurgenstahl / 40 cm', availableForSale: true},
+    {id: 's75', title: 'Chirurgenstahl / 75 cm', availableForSale: true},
+  ]}};
+  const attr = [{key: 'Lieferbar', value: 'März 2027, kommt separat'}];
+  const stahl = L.kettenKacheln(n2, 'stahl', {material: /chirurgenstahl/i, name: (c) => `${c}`, box: (c) => `${c}`, attribute: attr});
+  assert.deepEqual(stahl.map((k) => k.cm), [40, 75]);
+  const gold = L.kettenKacheln(n2, 'gold', {material: /vollgold/i, name: (c) => `${c}`, box: (c) => `${c}`});
+  assert.deepEqual(gold.map((k) => k.schluessel), ['gold-45']);
+  assert.equal('attribute' in gold[0], false);
+  const z = L.warenkorbZeilen(EINS, stahl[0]);
+  assert.deepEqual(z[1].attributes, attr);
+  assert.equal('attributes' in L.warenkorbZeilen(EINS, gold[0])[1], false);
+});

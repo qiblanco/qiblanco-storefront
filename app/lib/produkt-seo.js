@@ -148,8 +148,8 @@ export const PRODUKT_BESCHREIBUNGEN = {
     'Karabinerverschluss. Fünf Längen von 40 bis 75 cm, Made in Germany, ' +
     '20 Tage testen.',
   '/products/necklace-2':
-    'Necklace 2 für den Qi Alpha® und QiOne®: 750er ethisches Vollgold oder Chirurgenstahl, ' +
-    'Logo des Qi Alpha® und 6-fache Laserung am Verschluss.',
+    'Necklace 2, ideal geeignet für Qi Alpha® und QiOne® 2 Pro: 750er ethisches Vollgold ' +
+    'oder Chirurgenstahl, 6-fache Laserung am Verschluss. Lieferung März 2027.',
   '/products/crystal-cacao-awake':
     'Crystal Cacao® Awake: Zeremonie-Kakao in Bio-Qualität (DE-ÖKO-006), sanft ' +
     'im Sortenprofil und vollmundig im Geschmack. Für deine besondere Kakao-Zeit.',

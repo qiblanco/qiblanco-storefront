@@ -1,4 +1,4 @@
-import {Link, useLoaderData} from 'react-router';
+import {Link, redirect, useLoaderData} from 'react-router';
 import {
   getSelectedProductOptions,
   Analytics,
@@ -44,6 +44,9 @@ import wissenStyles from '~/styles/the-alpha-shop.css?url';
 import faqStyles from '~/styles/the-alpha-faq.css?url';
 import alphaQiOneStyles from '~/styles/alpha-qione.css?url';
 import alphaKetteStyles from '~/styles/alpha-kette.css?url';
+/** Necklace 1 ausverkauft: Seite leitet auf /products/necklace-2 (Christian 29.11.2026). */
+const NECKLACE1_WEITERLEITUNG = true;
+
 /**
  * Kauf zuerst: Preis, Variante und Kaufknopf im ersten Fenster, der
  * Beschreibungstext darunter (components/product-pages/pdpKaufZuerst.js).
@@ -80,6 +83,16 @@ export const meta = ({data}) => {
  * @param {LoaderFunctionArgs} args
  */
 export async function loader(args) {
+  // NECKLACE 1 AUSVERKAUFT (Christian 29.11.2026: „wir nehmen jetzt Necklace 1
+  // aus dem Shop raus und Necklace 2 rein“; Job 20261129-prio1-necklace1-raus-
+  // necklace2-zum-qione2pro-…): die Seite zieht per 301 auf Necklace 2, Parameter
+  // (fbclid/gclid/UTM) bleiben. Das Produkt bleibt in Shopify aktiv (Rückläufer,
+  // Komponente des BF-Bündels), nur der Verkaufsweg vorne entfällt.
+  // RÜCKWEG: NECKLACE1_WEITERLEITUNG = false (oder git revert).
+  if (NECKLACE1_WEITERLEITUNG) {
+    const ein = new URL(args.request.url);
+    throw redirect(`/products/necklace-2${ein.search}`, 301);
+  }
   // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
 
