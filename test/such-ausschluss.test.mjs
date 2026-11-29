@@ -31,6 +31,22 @@ test('die Kakao-Dublette steht mit Grund in der Liste', () => {
   assert.ok(eintrag.grund && eintrag.grund.length > 30);
 });
 
+test('Necklace 1 steht mit Grund in der Liste (Christian 29.11.2026)', () => {
+  const eintrag = SUCH_AUSSCHLUSS_HANDLES.find((e) => e.handle === 'qione-kette');
+  assert.ok(eintrag, 'qione-kette fehlt in SUCH_AUSSCHLUSS_HANDLES');
+  assert.ok(eintrag.grund && eintrag.grund.length > 30);
+  // Raster und ItemList von /collections/all lesen dieselbe gefilterte Liste.
+  const knoten = [
+    {handle: 'qione-2-pro'},
+    {handle: 'qione-kette'},
+    {handle: 'necklace-2'},
+  ];
+  assert.deepEqual(
+    ohneAusgeschlossene(knoten).map((k) => k.handle),
+    ['qione-2-pro', 'necklace-2'],
+  );
+});
+
 test('AUSSCHLUSS über die Handle-Liste', () => {
   assert.equal(istSuchAusgeschlossen({handle: 'crystal-cacao-adfiefiale'}), true);
 });
