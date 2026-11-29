@@ -29,7 +29,6 @@ export const PRODUKT = {
   claim: 'Ideal geeignet für Qi Alpha® und QiOne® 2 Pro.',
   kurzzeile: '750er ethisches Vollgold oder Chirurgenstahl',
   punkte: [
-    {zeichen: 'wellen', text: 'Ideal geeignet für Qi Alpha® und QiOne® 2 Pro'},
     {zeichen: 'schutz', text: '6-fache Laserung am Verschluss'},
     {zeichen: 'material', text: 'Sehr stabil und sehr langlebig'},
     {zeichen: 'neu', text: 'Lieferung März 2027'},

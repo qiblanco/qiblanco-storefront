@@ -358,7 +358,7 @@ export const FAQ = {
     },
     {
       f: 'Wie trage ich den QiOne® 2 Pro?',
-      a: 'Du trägst ihn, wo du willst: an der Kette um den Hals oder in der Hosentasche, nah am Körper. Manche erleben die ersten Tage als intensiv. Dann trag ihn über der Kleidung oder leg ihn nachts ab, bis du dich an ihn gewöhnt hast. Seine Öse misst 2,5 mm, unsere Edelstahlkette passt dazu.',
+      a: 'Du trägst ihn, wo du willst: an der Kette um den Hals oder in der Hosentasche, nah am Körper. Manche erleben die ersten Tage als intensiv. Dann trag ihn über der Kleidung oder leg ihn nachts ab, bis du dich an ihn gewöhnt hast. Seine Öse misst 2,5 mm, Necklace 2 passt dazu.',
     },
     {
       f: 'Kann ich ihn zurückgeben, wenn er nicht zu mir passt?',
