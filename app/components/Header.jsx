@@ -1741,7 +1741,7 @@ function useAktionImFenster(aktion, serverJetzt) {
       const n = uhr();
       setJetzt(imFenster(n) ? n : 0);
       const bis = n < startMs ? startMs - n : n < endeMs ? endeMs - n : null;
-      // setTimeout traegt hoechstens ~24,8 Tage; danach erneut planen.
+      // setTimeout trägt höchstens ~24,8 Tage; danach erneut planen.
       if (bis !== null) t = setTimeout(takt, Math.min(bis + 50, 2 ** 31 - 1));
     };
     takt();
