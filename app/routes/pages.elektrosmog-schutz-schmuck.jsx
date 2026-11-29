@@ -45,6 +45,9 @@ const PRODUKTE_QUERY = `#graphql
         amount
         currencyCode
       }
+      maxVariantPrice {
+        amount
+      }
     }
     variants(first: 1) {
       nodes {
@@ -63,7 +66,7 @@ const PRODUKTE_QUERY = `#graphql
   @inContext(country: $country, language: $language) {
     bracelet: product(handle: "qibracelet") { ...EssProdukt }
     qione: product(handle: "qione-2-pro") { ...EssProdukt }
-    kette: product(handle: "qione-kette") { ...EssProdukt }
+    kette: product(handle: "necklace-2") { ...EssProdukt }
   }
 `;
 

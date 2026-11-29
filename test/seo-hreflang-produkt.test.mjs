@@ -119,7 +119,10 @@ test('mehrdeutige Paare (reverse:false) fallen heraus', () => {
 test('die belegten Produkt- und Studienpaare sind ausgezeichnet', () => {
   assert.equal(SEITEN_PAARE['/products/qione-2-pro'], '/products/qione');
   assert.equal(SEITEN_PAARE['/products/qihome-air'], '/products/qihome');
-  assert.equal(SEITEN_PAARE['/products/qione-kette'], '/products/necklace');
+  // Necklace 1 raus (29.11.2026): qione-kette leitet auf necklace-2 und faellt aus der hreflang-Gruppe,
+  // das Paar necklace-2 <-> necklace-2 trägt sie (beide indexierbar, canonical auf sich selbst).
+  assert.equal(SEITEN_PAARE['/products/qione-kette'], undefined);
+  assert.equal(SEITEN_PAARE['/products/necklace-2'], '/products/necklace-2');
   assert.equal(SEITEN_PAARE['/pages/studien'], '/pages/studies');
 });
 

@@ -793,7 +793,7 @@ export const FRAGEN = [
       "In der Sauna geht es um etwas anderes: Metall wird dort warm. Es leitet Wärme viel besser als Stoff oder Haut und kann sich in der Kabine bis auf die Raumtemperatur aufheizen, während ein Baumwollband kühler bleibt.",
       "Deshalb legen wir dir nur eine Vorsichtsmaßnahme ans Herz: Trag den Schmuck in der Sauna mit Hautkontakt und lass ihn nicht frei baumeln. Liegt er auf der Haut, merkst du rechtzeitig, wenn er dir zu warm wird. Ein Stück, das lose hängt und dann an die Haut schlägt, kommt dagegen ohne Vorwarnung.",
       "Beim Armband kommt es auch auf das Band an. Silikon und Kautschuk sind hitzebeständig, nehmen kaum Feuchtigkeit auf und sind für Sauna und Schwimmbad die einfachste Wahl. Leder mag dauernde Nässe nicht, und ein Metallband wird genauso warm wie das Gehäuse.",
-      "Beim QiOne® 2 Pro liegt ein Baumwollbändchen bei. Baumwolle saugt sich voll und bleibt lange feucht, das schadet ihr nicht, ist aber unangenehm. Wenn du viel schwimmst oder oft in die Sauna gehst, nimm lieber ein Band aus Silikon oder unsere Edelstahlkette.",
+      "Beim QiOne® 2 Pro liegt ein Baumwollbändchen bei. Baumwolle saugt sich voll und bleibt lange feucht, das schadet ihr nicht, ist aber unangenehm. Wenn du viel schwimmst oder oft in die Sauna gehst, nimm lieber ein Band aus Silikon oder Necklace 2. Die Kette aus 750er ethischem Vollgold oder Chirurgenstahl ist ideal geeignet für Qi Alpha® und QiOne® 2 Pro und kommt im März 2027.",
       "Nach dem Meer oder dem Schwimmbad spülst du ihn kurz mit klarem Wasser ab und trocknest ihn, wie jeden Schmuck aus Edelstahl."
     ],
     "beleg": [

@@ -151,7 +151,13 @@ export function ElektrosmogSchutzSchmuckSeite({products = [], land = 'DE'}) {
   const apiVon = (handle) => products.find((x) => x?.handle === handle) || null;
   const preisVon = (handle) => {
     const p = apiVon(handle);
-    return p ? preisMitStreichVon(p) : null;
+    if (!p) return null;
+    const preis = preisMitStreichVon(p);
+    // Necklace 2 (Christian 29.11.2026): zwei Metalle, zwei Preise. Liegt der
+    // höchste Variantenpreis über dem niedrigsten, steht "ab" davor.
+    const min = Number.parseFloat(p?.priceRange?.minVariantPrice?.amount);
+    const max = Number.parseFloat(p?.priceRange?.maxVariantPrice?.amount);
+    return preis && Number.isFinite(max) && max > min ? <>ab {preis}</> : preis;
   };
 
   return (

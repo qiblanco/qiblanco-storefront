@@ -66,7 +66,8 @@ test('NÄCHSTPASSEND: Produktfamilie, Kollektion, Blog statt Startseite', () => 
   assert.equal(switchTarget('/products/qione-1', 'us'), 'https://qi-blanco.com/products/qione');
   assert.equal(switchTarget('/blogs/wissen/neu', 'us'), 'https://qi-blanco.com/blogs/knowledge');
   assert.equal(switchTarget('/blogs/knowledge/new', 'de'), 'https://qiblanco.com/blogs/wissen');
-  assert.equal(switchTarget('/products/irgendein-necklace', 'de'), 'https://qiblanco.com/products/qione-kette');
+  // Necklace 1 raus (Christian 29.11.2026): nächstpassend für Ketten ist Necklace 2.
+  assert.equal(switchTarget('/products/irgendein-necklace', 'de'), 'https://qiblanco.com/products/necklace-2');
 });
 
 test('BF-DEAL: Deal-Seite führt auf die Deal-Seite desselben Deals, beide Richtungen', () => {

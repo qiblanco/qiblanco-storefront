@@ -87,11 +87,11 @@ export const PRODUKTE = [
     haupt: true,
   },
   {
-    handle: 'qione-kette',
+    handle: 'necklace-2',
     art: 'Kette',
-    titel: 'Kette für den QiOne®',
-    text: 'Die Kette aus Chirurgenstahl macht deinen QiOne® zur Halskette. Hast du schon einen QiOne®, ist sie der einfachste Weg, ihn jeden Tag zu tragen.',
-    linktext: 'Zur Kette',
+    titel: 'Necklace 2',
+    text: 'Die Kette aus 750er ethischem Vollgold oder Chirurgenstahl ist ideal geeignet für Qi Alpha® und QiOne® 2 Pro. Lieferung im März 2027.',
+    linktext: 'Zu Necklace 2',
   },
 ];
 
