@@ -196,11 +196,11 @@ export const INHALT = {
         cta: 'QiBracelet® entdecken',
       },
       {
-        name: 'Necklace für den QiOne®',
-        nutzen: 'Dein QiOne® 2 Pro bleibt Tag und Nacht am Körper.',
-        text: 'Die Kette aus Chirurgenstahl, gefertigt in Deutschland, macht den Anhänger zum Begleiter für jeden Tag.',
-        link: '/products/qione-kette',
-        cta: 'Necklace ansehen',
+        name: 'Necklace 2',
+        nutzen: 'Dein Anhänger bleibt Tag und Nacht am Körper.',
+        text: 'Die Kette aus 750er ethischem Vollgold oder Chirurgenstahl, gefertigt in Deutschland, ist ideal geeignet für Qi Alpha® und QiOne® 2 Pro. Lieferung im März 2027.',
+        link: '/products/necklace-2',
+        cta: 'Necklace 2 ansehen',
       },
       {
         name: 'Qi Alpha®',

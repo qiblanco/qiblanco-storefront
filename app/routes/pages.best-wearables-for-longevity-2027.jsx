@@ -433,7 +433,7 @@ function ProduktKarte({p, bild}) {
 const ALT = {
   '/products/qione-2-pro': 'QiOne® 2 Pro Anhänger, Vorderseite',
   '/products/qibracelet': 'QiBracelet® offener Armreif, Vorderansicht',
-  '/products/qione-kette': 'Necklace, Kette für den QiOne®',
+  '/products/necklace-2': 'Necklace 2 für Qi Alpha® und QiOne® 2 Pro',
   '/products/qi-alpha':
     'Qi Alpha®, Vorderseite mit Diamant in goldener Fassung',
 };
@@ -465,7 +465,7 @@ const GUIDE_PRODUKTE_QUERY = `#graphql
     bracelet: product(handle: "qibracelet") {
       ...GuideProdukt
     }
-    kette: product(handle: "qione-kette") {
+    kette: product(handle: "necklace-2") {
       ...GuideProdukt
     }
     alpha: product(handle: "qi-alpha") {
