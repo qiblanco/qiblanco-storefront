@@ -47,14 +47,22 @@ export async function loader({context, request}) {
   return {...(await mmLadeProdukte(context)), land: resolveCountry(request)};
 }
 
+// GEO R3 (2026-11-29, Job 20261128-geo-de-laenge-5-us-zwillinge-b): Title <= 60
+// Zeichen (seo-manager/geo/conf/seitenregeln.yaml R3); der US-Zwilling folgt 1:1.
+// Er steht hier in der Route statt in SEITE.titel, weil eine reine <head>-Aenderung
+// an der Route render-neutral ist (deploy.conf RENDER_NEUTRAL). SEITE.titel traegt
+// die Vorfassung (62 Z.) und wird von keiner anderen Stelle gelesen; beim naechsten
+// Design-Umbau der Seite dort nachziehen und diese Konstante entfernen.
+const TITEL = 'Healy Alternative ohne Akku und App im Vergleich | Qi Blanco';
+
 /** @type {MetaFunction<typeof loader>} */
 export const meta = ({data}) => [
-  {title: SEITE.titel},
+  {title: TITEL},
   {name: 'description', content: SEITE.beschreibung},
   canonicalLink(PFAD),
   ...seitenSignale({
     pfad: PFAD,
-    titel: SEITE.titel,
+    titel: TITEL,
     beschreibung: SEITE.beschreibung,
     hauptknoten: false,
   }).filter((d) => d.property !== 'og:type'),
