@@ -125,10 +125,8 @@ export const BESCHREIBUNGEN = {
   // Der Blog selbst führt kein `seo.description` und hat keinen excerpt; die
   // sieben ARTIKEL brauchen hier nichts, sie tragen alle einen redaktionellen
   // excerpt in Meta-Länge (140–157 Zeichen) und werden daraus bedient.
-  // GEO R4 (2026-11-29, Job 20261128-geo-de-laenge-5-us-zwillinge-b): 120-160
-  // Zeichen mit Faktwort. Vorher (111): „… – und was dazu tatsächlich gemessen ist.“
   '/blogs/wissen':
-    'Wissen von Qi Blanco: Beiträge zu Wasser, Schlaf, Zellen und Strahlung – und was Studien dazu tatsächlich gemessen haben.',
+    'Wissen von Qi Blanco: Beiträge zu Wasser, Schlaf, Zellen und Strahlung – und was dazu tatsächlich gemessen ist.',
 
   // --- Kollektionen --------------------------------------------------------
   // BEWUSST NUR EINE: /collections/blackfriday-sale-artikel,
