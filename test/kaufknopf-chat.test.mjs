@@ -550,3 +550,31 @@ test('s06: die Komponente reicht die Fensterbreite durch (sonst gälte fest auch
   const quelle = await readFile(new URL('../app/components/KaufknopfChatSignal.jsx', import.meta.url), 'utf8');
   assert.match(quelle, /fensterBreite:\s*window\.innerWidth/);
 });
+
+// Job 20261129-anna-desktop-einwilligungsleiste-ecke: live gemessen 29.11.2026 auf qiblanco.com/.
+// Desktop 1440x900: Leiste #qb-einwilligung [0,831 1440x69], Annas Kugel [1351,811 82x82].
+// iPhone 390x844: Blatt [0,582 390x262], Kugel unten rechts 74x74 im Rand 7.
+test('Einwilligungsleiste: Anna steht ganz über dem offenen Hinweis, Desktop und Handy', async () => {
+  const lib = await import('../app/lib/kaufknopf-chat.js');
+  assert.equal(lib.EINWILLIGUNG_HEBT_AN, true);
+  assert.equal(lib.EINWILLIGUNG_LEISTE_SELEKTOR, '#qb-einwilligung:not([hidden])');
+  const desktopKugel = r(1351, 811, 1433, 893);
+  const desktopLeiste = r(0, 831, 1440, 900);
+  const d = lib.ausweichStrecke({
+    ruhe: desktopKugel, leisten: [desktopLeiste], knoepfe: [], fensterHoehe: 900,
+    fensterBreite: 1440, angedockt: false,
+  });
+  assert.equal(d.hub, 893 - 831 + lib.ABSTAND_PX);
+  assert.equal(d.frei, true);
+  // Ziellage deckt die Leiste nicht mehr: Unterkante ABSTAND_PX über ihrer Oberkante.
+  assert.equal(desktopKugel.bottom - d.hub, desktopLeiste.top - lib.ABSTAND_PX);
+  const handyKugel = r(309, 763, 383, 837);
+  const handyBlatt = r(0, 582, 390, 844);
+  const h = lib.ausweichStrecke({
+    ruhe: handyKugel, leisten: [handyBlatt], knoepfe: [], fensterHoehe: 844,
+    fensterBreite: 390, angedockt: false,
+  });
+  assert.equal(h.hub, 837 - 582 + lib.ABSTAND_PX);
+  // Geschlossen hat die Leiste kein Rechteck: kein Hub.
+  assert.equal(lib.chatHub({ruhe: desktopKugel, leisten: [r(0, 0, 0, 0)], fensterHoehe: 900, angedockt: false}), 0);
+});

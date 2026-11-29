@@ -247,6 +247,42 @@ export const HOCHRUTSCHEN_AN = true;
 /** Die Leisten, über die das geschlossene Widget ausweicht (Eigenschaft). */
 export const AUSWEICH_SELEKTOR = '[data-qb-chat-weicht]';
 
+/**
+ * DER OFFENE EINWILLIGUNGSHINWEIS IST EINE LEISTE WIE DIE KAUFLEISTE (Job
+ * 20261129-anna-desktop-einwilligungsleiste-ecke).
+ *
+ * Gemessen live am 29.11.2026 auf qiblanco.com/ (Erstbesuch, ?markt=DE):
+ * auf 1440x900 lag #qb-einwilligung voll breit unten (y 831–900), Annas
+ * Kugel (1351,811 82x82) halb darunter; elementFromPoint in Annas Ecke traf
+ * den Knopf „Alle akzeptieren“. Annas Auftritt wartet, solange ihre Ecke
+ * verdeckt ist (qi-salesbot, AUFTRITT_WARTE_DECKEL_MS): 31 s lang, auch nach
+ * dem Scrollen, kam keine Einblendung. Auf 390x844 deckt das Blatt (y 582,
+ * 262 hoch) die Ecke ebenso. Der Hinweis sagt „Du kannst sofort
+ * weiterlesen“, und wer das auf dem Desktop tut, sieht Anna nie. Seit dem
+ * eigenen Einwilligungs-Motor (#1157, 31.10.) fiel der Anteil der
+ * Startseiten-Besuchertage mit Einblendung auf dem Desktop von 0,66 auf 0,20.
+ *
+ * Darum hebt sich Annas geschlossener Rahmen über den offenen Hinweis, mit
+ * derselben Strecke und Regel wie über eine Kaufleiste (chatHub, ABSTAND_PX).
+ * Der Hinweis selbst bleibt, wo er ist, und behält seine Ebene; keiner seiner
+ * Knöpfe wird gedeckt, weil der Rahmen ganz über seiner Oberkante steht. Liegt
+ * Anna frei, gibt ihr Ecken-Hit-Test im Loader die Uhr frei, ohne dass der
+ * Loader etwas über den Hinweis wissen muss. Christians Kaufknopf-Tor der
+ * Frontseite (Blase erst unter dem Hero-Kaufknopf) bleibt im Loader unberührt.
+ *
+ * Nur die Leiste, nicht der Einstellungs-Dialog (#qb-einwilligung-dialog):
+ * dort wählt der Besucher gerade, und eine Kugel über einem bis zu fenster-
+ * hohen Dialog hätte keinen Platz. Geschlossen trägt die Leiste [hidden] und
+ * hat kein Rechteck, also hebt sie nichts.
+ *
+ * RÜCKWEG: EINWILLIGUNG_HEBT_AN = false (Stand vor diesem Bau).
+ */
+export const EINWILLIGUNG_HEBT_AN = true;
+export const EINWILLIGUNG_LEISTE_SELEKTOR = '#qb-einwilligung:not([hidden])';
+
+/** Das Attribut, das public/qb-einwilligung.js bei offener Leiste an <html> setzt. */
+export const EINWILLIGUNG_OFFEN_ATTRIBUT = 'data-qb-einwilligung-offen';
+
 /** Am <html>: das Widget steht verschoben. Die Strecke trägt HUB_VARIABLE. */
 export const HUB_ATTRIBUT = 'data-chat-rutscht';
 export const HUB_VARIABLE = '--qb-chat-hub';
