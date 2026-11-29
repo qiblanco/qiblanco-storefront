@@ -199,6 +199,26 @@ export function AlphaVorlage({
     : [];
   const [ketteWahl, setKetteWahl] = useState(null);
   const kette = kacheln.find((k) => k.schluessel === ketteWahl) ?? null;
+  /*
+   * MATERIAL-AUSWAHL (Christian 29.11.2026, Nachtrag 2: „beim G1 2 Pro … kann
+   * man doch das Material oben auswählen, also genauso wie beim G-Alpha …
+   * mit Baumwollband ist Standard. Dann als zweites ist eben mit
+   * Chirurgenstahl und dann mit ethisches Vollgold. Und da steht dann schon
+   * wie gewohnt ab“). Nur wo die Datenstelle KETTE.materialAuswahl setzt:
+   * erst drei Materialkarten (Band inklusive, Stahl und Gold mit „ab“ = die
+   * günstigste lieferbare Länge aus Shopify), dann die Längen des gewählten
+   * Metalls. Ohne das Feld bleibt der Ketten-Schritt wie bisher.
+   */
+  const MATERIAL = KETTE?.materialAuswahl ?? null;
+  const material = MATERIAL ? (kette ? kette.art : 'band') : null;
+  const materialKacheln = (art) => kacheln.filter((k) => k.art === art);
+  const waehleMaterial = (art) => {
+    if (art === 'band') return setKetteWahl(null);
+    if (kette?.art === art) return;
+    const reihe = materialKacheln(art);
+    const vorwahl = reihe.find((k) => k.cm === MATERIAL?.vorwahlCm) ?? reihe[0] ?? null;
+    setKetteWahl(vorwahl ? vorwahl.schluessel : null);
+  };
 
   // BF-Funnel-Seite (Elina EL-20261112-5f5fab2e): ausverkaufte Kettenlängen
   // nicht zeigen, automatisch aus der Lieferbarkeit der Kettenvarianten. Gilt
@@ -591,7 +611,109 @@ export function AlphaVorlage({
             </Schritt>
           ) : null}
 
-          {kacheln.length ? (
+          {kacheln.length && MATERIAL ? (
+            <Schritt
+              name="kette"
+              erster={erster === 'kette'}
+              auszeichnung={MATERIAL.auszeichnung}
+              titel={MATERIAL.titel}
+            >
+              {MATERIAL.zeile ? <p className="av-anleitung">{mitMarkeR(MATERIAL.zeile)}</p> : null}
+              <div
+                className="tas-karten"
+                role="radiogroup"
+                aria-label={MATERIAL.auszeichnung}
+                data-av-material-auswahl=""
+              >
+                <Karte
+                  an={material === 'band'}
+                  onClick={() => waehleMaterial('band')}
+                  titel={MATERIAL.band.titel}
+                  text={MATERIAL.band.text}
+                  preis={MATERIAL.band.preis}
+                  data={{'data-av-material': 'band'}}
+                />
+                {['stahl', 'gold'].map((art) => {
+                  const reihe = materialKacheln(art);
+                  if (!reihe.length) return null;
+                  const ab = Math.min(...reihe.map((k) => kettenPreis(k)));
+                  return (
+                    <Karte
+                      key={art}
+                      an={material === art}
+                      onClick={() => waehleMaterial(art)}
+                      titel={MATERIAL[art].titel}
+                      text={
+                        typeof MATERIAL[art].text === 'function'
+                          ? MATERIAL[art].text(reihe.map((k) => k.cm))
+                          : MATERIAL[art].text
+                      }
+                      preis={`ab ${betragText(ab, waehrung)}`}
+                      data={{'data-av-material': art}}
+                    />
+                  );
+                })}
+              </div>
+              {material && material !== 'band' ? (
+                <>
+                  <p className="av-anleitung" data-av-laenge-titel="">
+                    {MATERIAL.laengeTitel}
+                  </p>
+                  <div
+                    className="tas-karten"
+                    role="radiogroup"
+                    aria-label={MATERIAL.laengeTitel}
+                  >
+                    {materialKacheln(material).map((k) => (
+                      <Karte
+                        key={k.schluessel}
+                        an={kette?.schluessel === k.schluessel}
+                        onClick={() => setKetteWahl(k.schluessel)}
+                        titel={`${k.cm} cm`}
+                        preis={betragText(kettenPreis(k), waehrung)}
+                        data={{'data-av-kette': k.schluessel}}
+                      />
+                    ))}
+                  </div>
+                  {MATERIAL.hinweis ? (
+                    <p className="av-grenzregel" data-av-kette-lieferung="">
+                      {mitMarkeR(MATERIAL.hinweis)}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+              {material === 'band' && MATERIAL.band.bild ? (
+                <div className="tas-bildpaar">
+                  <figure className="tas-kette-bild av-kette-bild">
+                    <img
+                      src={mitBreite(MATERIAL.band.bild.url, 900)}
+                      alt={MATERIAL.band.bild.alt}
+                      width="900"
+                      height="900"
+                      loading="lazy"
+                    />
+                  </figure>
+                </div>
+              ) : null}
+              {material !== 'band' && kettenBilder.length ? (
+                <div className="tas-bildpaar">
+                  {kettenBilder.map((b) => (
+                    <figure key={b.url} className="tas-kette-bild av-kette-bild">
+                      <img
+                        src={mitBreite(b.url, 900)}
+                        alt={b.alt}
+                        width="900"
+                        height="900"
+                        loading="lazy"
+                      />
+                    </figure>
+                  ))}
+                </div>
+              ) : null}
+            </Schritt>
+          ) : null}
+
+          {kacheln.length && !MATERIAL ? (
             <Schritt
               name="kette"
               erster={erster === 'kette'}
