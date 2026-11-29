@@ -116,11 +116,12 @@ export const ZUSAMMENFASSUNG = {
   ruecknahme: null,
 };
 
-/* Box nur mit Bild und Bildunterschrift (Christian 29.10.2026); Bild 3 ist die ganze Kette. */
+/* Box nur mit Bild und Bildunterschrift (Christian 29.10.2026). Seit 29.11.2026 steht die ganze Kette
+   je Metall als Bild 1 (Hauptmotiv ohne Logo, Nachtrag Christian), daher Bild 1. */
 export const BOX = {
   titel: "What's in the Box",
   haupt: 'Necklace 2',
-  bild: 2,
+  bild: 0,
   kacheln: [],
 };
 
