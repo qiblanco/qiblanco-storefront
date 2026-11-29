@@ -14,8 +14,7 @@ import {createAppLoadContext} from '~/lib/context';
 import {mitAbwehr} from '~/lib/abwehr/abwehr';
 import {
   laenderWeiche,
-  sitzungMerken,
-  SITZUNGS_COOKIE_ZEILE,
+  merkZeile,
 } from '~/lib/laender-weiche';
 
 /**
@@ -90,12 +89,12 @@ export default {
           );
         }
 
-        // ?markt=DE (oder Klick vom US-Shop) merkt sich die Sitzung: die
-        // Länder-Weiche bleibt für diesen Browser aus. Wirft nie.
+        // ?markt=DE (oder Klick vom US-Shop) merkt sich die Sitzung, ?land=de
+        // dauerhaft (ein Jahr, EL-20261128-c295ce1d): die Länder-Weiche bleibt
+        // für diesen Browser aus. ?land=us löscht die Merkung. Wirft nie.
         try {
-          if (sitzungMerken(request)) {
-            response.headers.append('Set-Cookie', SITZUNGS_COOKIE_ZEILE);
-          }
+          const zeile = merkZeile(request);
+          if (zeile) response.headers.append('Set-Cookie', zeile);
         } catch {
           // unveränderliche Kopfzeilen — Merken entfällt, Seite bleibt
         }

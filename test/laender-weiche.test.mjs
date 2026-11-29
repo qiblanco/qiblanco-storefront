@@ -8,6 +8,9 @@ import {
   usGegenseite,
   istRoboter,
   WEICHE_AKTIV_AB,
+  merkZeile,
+  DAUER_COOKIE_ZEILE,
+  VERGESSEN_COOKIE_ZEILE,
 } from '../app/lib/laender-weiche.js';
 
 const NACH = Date.parse('2026-11-13T20:36:00Z');
@@ -157,4 +160,54 @@ test('TikTok-App-Seite und alle Rechtstexte /policies/* bleiben für jedes Land 
   for (const p of ['/pages/apple-test', '/pages/app-x', '/policies-x', '/pages/policies', '/']) {
     assert.equal(ent(req(p, {land: 'US'})).art, 'weiter', p);
   }
+});
+
+// ?land=de (Elina EL-20261128-c295ce1d): Deutschsprachige im Ausland, Links aus DE-Mails.
+
+test('?land=de: bleibt im DE-Shop und merkt sich das ein Jahr', () => {
+  for (const w of ['de', 'DE', ' De ']) {
+    const r = req('/pages/live?land=' + encodeURIComponent(w), {land: 'TH'});
+    assert.equal(ent(r).art, 'bleiben', w);
+    assert.equal(laenderWeiche(r, {jetzt: NACH}), null, w);
+    assert.equal(merkZeile(r, {jetzt: NACH}), DAUER_COOKIE_ZEILE, w);
+  }
+  assert.match(DAUER_COOKIE_ZEILE, /^qb_markt=DE; Path=\/; Max-Age=31536000; Secure; SameSite=Lax$/);
+  // mit weiteren Parametern (Mail-Link mit utm_*)
+  assert.equal(ent(req('/pages/bf-deals?utm_source=klaviyo&land=de', {land: 'US'})).art, 'bleiben');
+});
+
+test('nach ?land=de: nächster Besuch ohne Parameter bleibt per Cookie im DE-Shop', () => {
+  const r = req('/pages/live', {land: 'TH', cookie: 'qb_markt=DE'});
+  assert.equal(ent(r).art, 'bleiben');
+  assert.equal(merkZeile(r, {jetzt: NACH}), null);
+});
+
+test('ohne ?land=de und ohne Cookie: Weiche wie bisher', () => {
+  assert.equal(ent(req('/pages/live', {land: 'TH'})).art, 'weiter');
+  assert.equal(ent(req('/pages/live?land=xx', {land: 'TH'})).art, 'weiter');
+  assert.equal(merkZeile(req('/pages/live', {land: 'TH'}), {jetzt: NACH}), null);
+});
+
+test('?markt=DE bleibt Sitzungs-Cookie, Klick vom US-Shop ebenso', () => {
+  const zeile = merkZeile(req('/?markt=DE'), {jetzt: NACH});
+  assert.ok(zeile && !/Max-Age/.test(zeile), zeile);
+  const vonUs = merkZeile(req('/', {referer: 'https://qi-blanco.com/pages/why-qi-blanco'}), {jetzt: NACH});
+  assert.ok(vonUs && !/Max-Age/.test(vonUs), vonUs);
+});
+
+test('?land=us löscht die Merkung und die Weiche greift wieder', () => {
+  const r = req('/pages/live?land=us', {land: 'TH', cookie: 'qb_markt=DE'});
+  assert.equal(ent(r).art, 'weiter');
+  const a = laenderWeiche(r, {jetzt: NACH});
+  assert.equal(a.status, 302);
+  assert.equal(a.headers.get('set-cookie'), VERGESSEN_COOKIE_ZEILE);
+  // im DACH-Raum: bleibt, Cookie wird trotzdem gelöscht
+  const d = req('/pages/live?land=us', {land: 'DE', cookie: 'qb_markt=DE'});
+  assert.equal(ent(d).art, 'bleiben');
+  assert.equal(merkZeile(d, {jetzt: NACH}), VERGESSEN_COOKIE_ZEILE);
+});
+
+test('?land=de wirkt auch vor der Startzeit / bei Schalter aus ohne Fehler', () => {
+  assert.equal(merkZeile(req('/?land=de'), {jetzt: VOR}), DAUER_COOKIE_ZEILE);
+  assert.equal(ent(req('/?land=de'), VOR).art, 'bleiben');
 });

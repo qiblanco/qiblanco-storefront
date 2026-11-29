@@ -14,6 +14,10 @@
  *   - die Adresse einen ?markt=-Parameter trägt (Prüf-Ausnahme). ?markt=DE
  *     schaltet die Weiche zusätzlich für die ganze Sitzung ab (Sitzungs-Cookie
  *     qb_markt=DE, ohne Ablaufdatum = endet mit dem Browser);
+ *   - die Adresse ?land=de trägt (Elina EL-20261128-c295ce1d: Deutschsprachige
+ *     im Ausland, Links aus DE-Mails). Gemerkt wird das als DAUER-Cookie
+ *     qb_markt=DE (ein Jahr), damit auch der nächste Besuch ohne Parameter
+ *     im DE-Shop bleibt. ?land=us (oder en) löscht die Merkung wieder;
  *   - ein Warenkorb läuft (Hydrogen-Cookie `cart`): Warenkorb und Kasse
  *     laufender Sitzungen werden nicht unterbrochen. Die Kasse selbst liegt
  *     ohnehin auf Shopifys Kassen-Domain und läuft nie durch diese Weiche;
@@ -49,6 +53,9 @@ const AKTIV_AB_MS = Date.parse(WEICHE_AKTIV_AB);
 
 export const US_ORIGIN = SHOP_ORIGIN.us;
 export const SITZUNGS_COOKIE = 'qb_markt';
+/** ?land=de: Weiche aus und dauerhaft merken (EL-20261128-c295ce1d). */
+export const LAND_PARAMETER = 'land';
+export const DAUER_COOKIE_SEK = 365 * 24 * 60 * 60;
 
 /**
  * Länder, die im DE-Shop bleiben: die 27 EU-Staaten (Österreich ist EU),
@@ -223,12 +230,31 @@ export function laenderWeicheEntscheiden(request, opt = {}) {
       sitzungMerken: markt.trim().toUpperCase() === 'DE',
     };
   }
-  if (!schalter || jetzt < AKTIV_AB_MS) return {art: 'bleiben', grund: 'aus'};
+  const landWunsch = (url.searchParams.get(LAND_PARAMETER) || '').trim().toUpperCase();
+  if (landWunsch === 'DE') {
+    return {art: 'bleiben', grund: 'land-parameter', sitzungMerken: true, merken: 'dauer'};
+  }
+  const vergessen = landWunsch === 'US' || landWunsch === 'EN';
+  if (!schalter || jetzt < AKTIV_AB_MS) {
+    return vergessen
+      ? {art: 'bleiben', grund: 'aus', merken: 'vergessen'}
+      : {art: 'bleiben', grund: 'aus'};
+  }
 
   const cookies = kopf.get('cookie') || '';
+  if (vergessen) {
+    // ?land=us: die gemerkte DE-Wahl gilt für diesen Aufruf nicht mehr.
+    const e = weicheOhneMerkung(url, kopf, cookies, jetzt);
+    return {...e, merken: 'vergessen'};
+  }
   if ((cookieWert(cookies, SITZUNGS_COOKIE) || '').toUpperCase() === 'DE') {
     return {art: 'bleiben', grund: 'sitzung-de'};
   }
+  return weicheOhneMerkung(url, kopf, cookies, jetzt);
+}
+
+/** Der Rest der Entscheidung ab Warenkorb (ohne Markt-/Land-Parameter und Merkung). */
+function weicheOhneMerkung(url, kopf, cookies, jetzt) {
   if (cookieWert(cookies, 'cart')) return {art: 'bleiben', grund: 'warenkorb'};
   if (istRoboter(kopf.get('user-agent'))) return {art: 'bleiben', grund: 'roboter'};
 
@@ -253,6 +279,28 @@ export function laenderWeicheEntscheiden(request, opt = {}) {
 /** Set-Cookie-Zeile der Sitzungs-Ausnahme (Sitzungs-Cookie, kein Ablaufdatum). */
 export const SITZUNGS_COOKIE_ZEILE = `${SITZUNGS_COOKIE}=DE; Path=/; Secure; SameSite=Lax`;
 
+/** Dauer-Cookie für ?land=de (ein Jahr). */
+export const DAUER_COOKIE_ZEILE = `${SITZUNGS_COOKIE}=DE; Path=/; Max-Age=${DAUER_COOKIE_SEK}; Secure; SameSite=Lax`;
+/** Löscht die Merkung (?land=us). */
+export const VERGESSEN_COOKIE_ZEILE = `${SITZUNGS_COOKIE}=; Path=/; Max-Age=0; Secure; SameSite=Lax`;
+
+/**
+ * Set-Cookie-Zeile, die die Antwort tragen soll, oder null.
+ * ?land=de -> Dauer-Cookie; ?markt=DE / Klick vom US-Shop -> Sitzungs-Cookie;
+ * ?land=us -> Cookie löschen. Wirft nie.
+ */
+export function merkZeile(request, opt) {
+  try {
+    const e = laenderWeicheEntscheiden(request, opt);
+    if (e.merken === 'dauer') return DAUER_COOKIE_ZEILE;
+    if (e.merken === 'vergessen') return VERGESSEN_COOKIE_ZEILE;
+    if (e.sitzungMerken) return SITZUNGS_COOKIE_ZEILE;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Weiche am Rand: liefert eine 302-Antwort oder null (= normal weiter).
  * Wirft nie: jeder Fehler heißt "DE-Shop antwortet wie bisher".
@@ -261,14 +309,13 @@ export function laenderWeiche(request, opt) {
   try {
     const e = laenderWeicheEntscheiden(request, opt);
     if (e.art !== 'weiter') return null;
-    return new Response(null, {
-      status: 302,
-      headers: {
-        Location: e.ziel,
-        'Cache-Control': 'no-store',
-        'X-QB-Laender-Weiche': 'us',
-      },
+    const headers = new Headers({
+      Location: e.ziel,
+      'Cache-Control': 'no-store',
+      'X-QB-Laender-Weiche': 'us',
     });
+    if (e.merken === 'vergessen') headers.append('Set-Cookie', VERGESSEN_COOKIE_ZEILE);
+    return new Response(null, {status: 302, headers});
   } catch {
     return null;
   }
