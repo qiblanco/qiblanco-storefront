@@ -821,6 +821,7 @@ export function AlphaVorlage({
         wurzel={seite}
         name={<MarkeR text={PRODUKT.name} />}
         betrag={betragText(summe.summe, waehrung)}
+        streich={leistenStreich(summe.summe, streichPreis(variante, hauptPreis, preis, handle), hauptPreis, waehrung)}
         abschnitt={schrittAbschnitt('schlussleiste')}
       >
         {kaufknopf}
@@ -1323,4 +1324,15 @@ export default AlphaVorlage;
 function streichPreis(variante, hauptPreis, preis, handle) {
   const alt = variante?.compareAtPrice ? preis(variante.compareAtPrice, handle) : 0;
   return alt > hauptPreis ? alt : null;
+}
+
+/**
+ * Streichpreis der Schlussleiste (Christian 29.11.2026): die Leiste zeigt die
+ * Summe der Auswahl (Gerät + Kette). Gestrichen wird deshalb die Summe mit dem
+ * Vergleichspreis des Geräts statt seines Preises; die Kette trägt keinen
+ * Vergleichspreis und steht in beiden Beträgen gleich. Ohne Vergleichspreis null.
+ */
+function leistenStreich(summe, alt, hauptPreis, waehrung) {
+  if (!alt || !(alt > hauptPreis)) return null;
+  return betragText(summe + (alt - hauptPreis), waehrung);
 }

@@ -84,6 +84,12 @@ html[data-dialog-offen] .qb-kaufleiste { display: none; }
 .qb-kaufleiste .product-price s {
   font-size: var(--qb-text-klein);
   font-weight: var(--qb-fw-fliess);
+  /* Streichpreis schwarz statt gedämpft, der Angebotspreis darüber bleibt rot
+     (.gradient-price); Christian 29.11.2026: „der Preis in Rot und der
+     Streichpreis in Schwarz“. Die dunklen BF-Deal-Seiten behalten ihre Farbe. */
+  color: var(--qb-text);
+}
+.bf-deal-seite .qb-kaufleiste .product-price s {
   color: var(--qb-text-gedaempft);
 }
 

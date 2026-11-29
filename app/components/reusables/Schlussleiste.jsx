@@ -23,11 +23,19 @@ import {SCHLUSSLEISTE_AN, schlussleisteSichtbar} from './schlussleiste-lage';
  *   wurzel: {current: HTMLElement | null},
  *   name: import('react').ReactNode,
  *   betrag: import('react').ReactNode,
+ *   streich?: import('react').ReactNode,
  *   abschnitt?: string,
  *   children: import('react').ReactNode,
  * }} props
  */
-export function Schlussleiste({wurzel, name, betrag, abschnitt = 'schlussleiste', children}) {
+export function Schlussleiste({
+  wurzel,
+  name,
+  betrag,
+  streich = null,
+  abschnitt = 'schlussleiste',
+  children,
+}) {
   const sichtbar = useKaufleisteSicht(
     () => {
       const seite = wurzel?.current;
@@ -58,7 +66,24 @@ export function Schlussleiste({wurzel, name, betrag, abschnitt = 'schlussleiste'
         <>
           <p className="tas-schlussleiste-auswahl">
             <span className="tas-schlussleiste-name">{name}</span>
-            <span className="tas-schlussleiste-betrag">{betrag}</span>
+            {/* PREIS ROT, STREICHPREIS SCHWARZ DANEBEN (Christian 29.11.2026: „der Preis in
+                Rot und der Streichpreis in Schwarz“). Nur mit `streich`, also nur wenn
+                Shopify einen höheren Vergleichspreis führt; sonst der Preis wie bisher. */}
+            <span className="tas-schlussleiste-preise">
+              <span
+                className={`tas-schlussleiste-betrag${
+                  streich ? ' tas-schlussleiste-betrag--angebot' : ''
+                }`}
+                data-qb-leiste-preis=""
+              >
+                {betrag}
+              </span>
+              {streich ? (
+                <s className="tas-schlussleiste-streich" data-qb-leiste-streich="">
+                  {streich}
+                </s>
+              ) : null}
+            </span>
           </p>
           <div className="tas-schlussleiste-knopf">{children}</div>
         </>
