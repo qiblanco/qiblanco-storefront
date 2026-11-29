@@ -73,6 +73,16 @@ export const SUCH_AUSSCHLUSS_HANDLES = [
       'weiter funktionieren —, soll aber nicht mehr neben dem Hauptprodukt ' +
       'in Ergebnisliste und Vorschlaegen stehen.',
   },
+  {
+    handle: 'qione-kette',
+    grund:
+      'Necklace 1 (Necklace für QiOne®), abgelöst durch Necklace 2 ' +
+      '(Christian 29.11.2026, Nachtrag 3): bleibt im Shop aktiv für ' +
+      'Bestand, Retoure, Umtausch und als Komponente des BF-Bundles, wird ' +
+      'aber im Verkaufs-Frontend nicht mehr gezeigt (Raster und ItemList ' +
+      'von /collections/all und jeder Kollektion, Suche). Die Adresse ' +
+      'leitet per 301 auf /products/necklace-2 (products.qione-kette.jsx).',
+  },
 ];
 
 const HANDLE_SET = new Set(SUCH_AUSSCHLUSS_HANDLES.map((e) => e.handle));
