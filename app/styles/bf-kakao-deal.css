@@ -207,14 +207,17 @@
   min-height: 48px;
   padding: var(--bkd-a1) var(--bkd-a3);
 }
-.bkd__leistenpreis {
-  /* Die Leiste steht außerhalb von .bkd: ohne eigene Werte wären Abstand und Farben leer
-     (gemessen 29.11.2026: „152 €76 €“ ohne Abstand, Preis creme statt Gold). Werte 1:1 aus .bkd. */
+/* Die Leiste steht außerhalb von .bkd: ohne eigene Werte waren Abstand, Knopf-Innenabstand und Farben leer
+   (gemessen 29.11.2026: „152 €76 €“ ohne Abstand, Preis creme statt Gold, Knopfschrift am Rand). Werte 1:1 aus .bkd. */
+.bf-deal-seite .qb-kaufleiste {
   --bkd-a1: 8px;
+  --bkd-a3: 24px;
   --bkd-t-klein: var(--bft-2, 14px);
   --bkd-t-set: var(--bft-4, 20px);
   --bkd-gold: #f2bf72;
   --bkd-matt: rgba(245, 239, 230, 0.72);
+}
+.bkd__leistenpreis {
   display: flex;
   align-items: baseline;
   gap: var(--bkd-a1);
