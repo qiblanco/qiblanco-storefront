@@ -1768,6 +1768,16 @@ const AKTIONS_LEISTE_CSS = `
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 .Header-AnnouncementBanner--aktion a p { color: #ffffff; }
+/* Bis zur Hydrierung kennt der Seitenanfang nur die Erstbild-Tabelle (app.css);
+   die Leiste kommt als Zuschlag dazu, danach misst der Kopf selbst. */
+body > main:not([data-film-seite], [data-qa-funnel])::before {
+  margin-bottom: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + 34px))) - var(--header-height) - 40px));
+}
+@media (min-width: 750px) {
+  body > main:not([data-film-seite], [data-qa-funnel])::before {
+    margin-bottom: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + 46px))) - var(--header-height) - 40px));
+  }
+}
 body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
   margin-top: calc(var(--qb-nr1-hoehe, 46px) + var(--qb-aktion-hoehe, 46px));
 }
