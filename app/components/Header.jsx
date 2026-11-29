@@ -481,7 +481,6 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}) {
       data-scroll-dir={richtung}
       data-kopfleiste-aus={leiste === 'keine' ? leistenWahl?.appleQuelle || 'vorgabe' : undefined}
     >
-      {aktion ? <AktionsBanner aktion={aktion} /> : null}
       {leiste === 'keine' ? null : leiste === 'qi-alpha' ? (
         <AnnouncementBanner
           variante="qi-alpha"
@@ -548,6 +547,10 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}) {
           attr={leiste === 'qi-alpha' ? undefined : leistenAttr}
         />
       ) : null}
+      {/* Aktions-Leiste als LETZTE Kopfleiste, unter der Nr.-1-Leiste
+          (Christian 29.11.2026: „als letzten Knopf ... unterhalb von den Studien
+          und in der schwarzen Farbe von Qi Alpha“ = dunkel, hell, dunkel). */}
+      {aktion ? <AktionsBanner aktion={aktion} /> : null}
       <GoogleRezensionenPopup
         offen={rezensionenPopupOffen}
         onSchliessen={() => setRezensionenPopupOffen(false)}
@@ -1755,8 +1758,9 @@ function useAktionImFenster(aktion, serverJetzt) {
  * Stil der Aktions-Leiste, nur ausgeliefert, solange sie steht (wie im
  * US-Theme sections/header.liquid). Gleiche Höhe, Schrift und Abstände wie die
  * Qi-Alpha-Leiste (.Header-AnnouncementBanner in app.css), Fläche schwarz,
- * Text weiß (Kontrast 21:1), eine Haarlinie wie an der Nr.-1-Leiste trennt sie
- * von der schwarzen Leiste darunter. Die Apple-Startseite hält ihren Abstand
+ * Text weiß (Kontrast 21:1). Seit 29.11.2026 die LETZTE Kopfleiste (unter der
+ * Nr.-1-Leiste, Schwarz wie die Qi-Alpha-Leiste); eine Haarlinie oben wie an der
+ * Nr.-1-Leiste trennt sie von der Leiste darüber. Die Apple-Startseite hält ihren Abstand
  * zum Kopf selbst (app.css, .as-seite): sie rückt zusätzlich um die gemessene
  * Höhe dieser Leiste (--qb-aktion-hoehe; Rückfall 46 px Desktop, 34 px Handy).
  */
@@ -1765,7 +1769,7 @@ const AKTIONS_LEISTE_CSS = `
 .Header-AnnouncementBanner--aktion a:hover {
   background: #000000;
   color: #ffffff!important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .Header-AnnouncementBanner--aktion a p { color: #ffffff; }
 /* Bis zur Hydrierung kennt der Seitenanfang nur die Erstbild-Tabelle (app.css);
@@ -1817,7 +1821,10 @@ function AktionsBanner({aktion}) {
       data-aktion-art={aktion.art}
       data-aktion-ende={new Date(aktion.endeMs).toISOString()}
     >
-      <style>{AKTIONS_LEISTE_CSS}</style>
+      {/* Rohtext über dangerouslySetInnerHTML: als React-Kind escapt der SSR
+          das ">" im Selektor zu "&gt;", der Browser dekodiert in <style> nicht,
+          die Regel wird ungültig und die Hydrierung bricht (React #418/#423/#425). */}
+      <style dangerouslySetInnerHTML={{__html: AKTIONS_LEISTE_CSS}} />
       <Link prefetch="intent" to={aktion.link}>
         <p>
           <span className="banner-line">{aktion.text}</span>
