@@ -50,6 +50,21 @@
   font-weight: 400;
   color: var(--tas-grau);
 }
+/* Christian 29.11.2026 („der Preis in Rot und der Streichpreis in Schwarz“, Streichpreis
+   rechts, normal): mit Vergleichspreis Preis rot und fett, Streichpreis Tinte. Dieselben
+   Werte wie die Kaufleiste (Schlussleiste) und PreisMitStreich (preis-schild.css).
+   Die dunklen BF-Deal-Seiten behalten ihr Gold und den gedämpften Streichpreis. */
+.av-preiszeile .tas-preis.av-preis--angebot {
+  color: var(--tas-rot, #b92200);
+  font-weight: 600;
+}
+.av-preiszeile .av-streichpreis {
+  color: var(--tas-tinte, #1d1d1f);
+  text-decoration: line-through;
+}
+.bf-deal-seite .av-preiszeile .av-streichpreis {
+  color: var(--tas-grau);
+}
 
 /* Bühne im Band: die 360-Drehung füllt die Mitte, Poster bzw. Ersatzbild
    zuerst (nie Schwarz). */

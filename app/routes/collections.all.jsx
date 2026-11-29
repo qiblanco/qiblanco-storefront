@@ -217,6 +217,17 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
         ...MoneyCollectionItem
       }
     }
+    # Streichpreis auf der Kachel (Christian 29.11.2026), nur wenn gepflegt.
+    variants(first: 1) {
+      nodes {
+        price {
+          ...MoneyCollectionItem
+        }
+        compareAtPrice {
+          ...MoneyCollectionItem
+        }
+      }
+    }
   }
 `;
 
