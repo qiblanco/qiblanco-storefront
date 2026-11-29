@@ -39,6 +39,7 @@ import {
   menueMitQiAlpha,
   zeigeNrEinsLeiste,
 } from '~/lib/qi-alpha-freischaltung';
+import {zeigeAktionsLeiste} from '~/lib/aktions-leiste';
 
 /**
  * Qi-Alpha-Freischaltung 01.11.2026 10:11Z (app/lib/qi-alpha-freischaltung.js).
@@ -397,6 +398,18 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}) {
   // auf jeder anderen Seite mit Leiste statt der 4,8-Sterne-Leiste (trägt die
   // Sterne). Kakao-Welt und Seiten ohne Leiste bleiben, wie sie sind.
   const nrEins = zeigeNrEinsLeiste({pathname, leiste, kakao: isCacaoPage});
+  // Aktions-Leiste ganz oben (Christian 29.11.2026, app/lib/aktions-leiste.js):
+  // nur auf Seiten mit Kopfleiste, nie in der Kakao-Welt, nur im Zeitfenster.
+  const aktionAn = useAktionImFenster(leistenWahl?.aktion, leistenWahl?.jetzt);
+  const aktion = aktionAn && zeigeAktionsLeiste({
+    aktion: leistenWahl?.aktion,
+    jetztMs: aktionAn,
+    pathname,
+    hatLeiste: leiste !== 'keine' || nrEins,
+    kakao: isCacaoPage,
+  })
+    ? leistenWahl.aktion
+    : null;
 
   // 4,8-Klick (Job 20260731-google-rezensionen): Klick auf die Sterne im
   // schwarzen Banner scrollt zum Google-Rezensionsbereich DIESER Seite;
@@ -454,7 +467,7 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}) {
    */
   useSterneSprungDelegation(onRezensionenKlick);
   // Mit der Leiste ändert sich die Kopfhöhe auch beim Seitenwechsel ohne Scroll.
-  useKopfHoeheVariable(`${leiste}|${nrEins ? 'nr1' : ''}`);
+  useKopfHoeheVariable(`${leiste}|${nrEins ? 'nr1' : ''}|${aktion ? 'aktion' : ''}`);
   // Ruhelage ohne den Scroll-Rand (--qb-kopf-hoehe-oben) für jeden ABSTAND im Seitenfluss, auf jeder
   // Seite (Christian Z4 „kein Springen“). Seit 20.11.2026 ruft der Kopf den Hook, nicht mehr die
   // AlphaVorlage: deren Aufräumen nahm die Variable beim Seitenwechsel weg, und alle übrigen Seiten
@@ -468,6 +481,7 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}) {
       data-scroll-dir={richtung}
       data-kopfleiste-aus={leiste === 'keine' ? leistenWahl?.appleQuelle || 'vorgabe' : undefined}
     >
+      {aktion ? <AktionsBanner aktion={aktion} /> : null}
       {leiste === 'keine' ? null : leiste === 'qi-alpha' ? (
         <AnnouncementBanner
           variante="qi-alpha"
@@ -1700,6 +1714,115 @@ function NrEinsBanner({onRezensionenKlick, attr, start = false}) {
           </span>
         </p>
       </a>
+    </div>
+  );
+}
+
+/**
+ * Zeitfenster der Aktions-Leiste. Anfangswert aus der SERVERZEIT des
+ * Root-Loaders (Server und Hydrierung rendern dasselbe). Danach laufen Zeitgeber
+ * bis Start bzw. Ende: die Leiste geht zum Ende von selbst weg, auch auf einer
+ * offen stehenden Seite. Gibt die geltende Zeit (ms) oder 0 zurück.
+ */
+function useAktionImFenster(aktion, serverJetzt) {
+  const startMs = aktion?.startMs;
+  const endeMs = aktion?.endeMs;
+  const imFenster = (t) => Number.isFinite(t) && t >= startMs && t < endeMs;
+  const [jetzt, setJetzt] = useState(() => (imFenster(serverJetzt) ? serverJetzt : 0));
+  useEffect(() => {
+    if (!Number.isFinite(startMs) || !Number.isFinite(endeMs) || !Number.isFinite(serverJetzt)) {
+      setJetzt(0);
+      return undefined;
+    }
+    const versatz = serverJetzt - Date.now();
+    const uhr = () => Date.now() + versatz;
+    let t;
+    const takt = () => {
+      const n = uhr();
+      setJetzt(imFenster(n) ? n : 0);
+      const bis = n < startMs ? startMs - n : n < endeMs ? endeMs - n : null;
+      // setTimeout trägt höchstens ~24,8 Tage; danach erneut planen.
+      if (bis !== null) t = setTimeout(takt, Math.min(bis + 50, 2 ** 31 - 1));
+    };
+    takt();
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startMs, endeMs, serverJetzt]);
+  return jetzt;
+}
+
+/*
+ * Stil der Aktions-Leiste, nur ausgeliefert, solange sie steht (wie im
+ * US-Theme sections/header.liquid). Gleiche Höhe, Schrift und Abstände wie die
+ * Qi-Alpha-Leiste (.Header-AnnouncementBanner in app.css), Fläche schwarz,
+ * Text weiß (Kontrast 21:1), eine Haarlinie wie an der Nr.-1-Leiste trennt sie
+ * von der schwarzen Leiste darunter. Die Apple-Startseite hält ihren Abstand
+ * zum Kopf selbst (app.css, .as-seite): sie rückt zusätzlich um die gemessene
+ * Höhe dieser Leiste (--qb-aktion-hoehe; Rückfall 46 px Desktop, 34 px Handy).
+ */
+const AKTIONS_LEISTE_CSS = `
+.Header-AnnouncementBanner--aktion a,
+.Header-AnnouncementBanner--aktion a:hover {
+  background: #000000;
+  color: #ffffff!important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.Header-AnnouncementBanner--aktion a p { color: #ffffff; }
+/* Bis zur Hydrierung kennt der Seitenanfang nur die Erstbild-Tabelle (app.css);
+   die Leiste kommt als Zuschlag dazu, danach misst der Kopf selbst. */
+body > main:not([data-film-seite], [data-qa-funnel])::before {
+  margin-bottom: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + 34px))) - var(--header-height) - 40px));
+}
+@media (min-width: 750px) {
+  body > main:not([data-film-seite], [data-qa-funnel])::before {
+    margin-bottom: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + 46px))) - var(--header-height) - 40px));
+  }
+}
+body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
+  margin-top: calc(var(--qb-nr1-hoehe, 46px) + var(--qb-aktion-hoehe, 46px));
+}
+@media (max-width: 749px) {
+  body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
+    margin-top: calc(var(--qb-nr1-hoehe, 89px) + var(--qb-aktion-hoehe, 34px));
+  }
+}
+`;
+
+/**
+ * Aktions-Leiste (Black Friday, Pre-Sale). Ganze Leiste ein Link auf die
+ * Aktionsseite. Stil wie die Qi-Alpha-Leiste (gleiche Höhe, Schrift, Abstand),
+ * Fläche schwarz, Text weiß. Höhe als --qb-aktion-hoehe für die Apple-Startseite.
+ */
+function AktionsBanner({aktion}) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof document === 'undefined') return undefined;
+    const html = document.documentElement;
+    const setze = () =>
+      html.style.setProperty('--qb-aktion-hoehe', `${Math.round(el.offsetHeight)}px`);
+    setze();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(setze) : null;
+    if (ro) ro.observe(el);
+    return () => {
+      if (ro) ro.disconnect();
+      html.style.removeProperty('--qb-aktion-hoehe');
+    };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className="Header-AnnouncementBanner Header-AnnouncementBanner--aktion"
+      data-kopfleiste="aktion"
+      data-aktion-art={aktion.art}
+      data-aktion-ende={new Date(aktion.endeMs).toISOString()}
+    >
+      <style>{AKTIONS_LEISTE_CSS}</style>
+      <Link prefetch="intent" to={aktion.link}>
+        <p>
+          <span className="banner-line">{aktion.text}</span>
+        </p>
+      </Link>
     </div>
   );
 }
