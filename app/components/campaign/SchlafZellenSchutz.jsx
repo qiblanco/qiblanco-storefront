@@ -1,5 +1,4 @@
 import {createContext, useContext} from 'react';
-import {PreisMitStreich, streichWennHoeher} from '~/components/reusables/PreisMitStreich';
 import {useKaufleisteSicht} from '~/lib/kaufleiste-sicht';
 import {Bewertungsblock} from '~/components/reusables/Bewertungsblock';
 import {YoutubeTimestamp} from '~/components/reusables/YoutubeTimestamp';
@@ -439,7 +438,7 @@ function Hero() {
               {QIONE_CTA}
             </a>
             <span className="lp-a-hero__price">
-              <PreisMitStreich preis={priceLabel} streich={streichWennHoeher(priceLabel, compareLabel)} />
+              {compareLabel && <s>{compareLabel}</s>} {priceLabel}
               {/* Christian, 21.09.2026: die Ratenzeile endet nach dem Betrag. Der
                   Finanzierungs-Zusatz hinter dem Betrag ist weg — er stand zwei
                   Zeilen tiefer in der Vertrauenszeile unter den Klarna-/PayPal-

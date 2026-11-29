@@ -1,5 +1,4 @@
 import {Bewertungsblock} from '~/components/reusables/Bewertungsblock';
-import {PreisMitStreich, streichWennHoeher} from '~/components/reusables/PreisMitStreich';
 import {CdnBild} from '~/components/reusables/CdnBild';
 import {PeerReviewStudies} from '~/components/reusables/PeerReviewStudies';
 import {YoutubeTimestamp} from '~/components/reusables/YoutubeTimestamp';
@@ -150,7 +149,7 @@ function Kopf({products}) {
           <div className="lp-a-hero__cta-row">
             <Kaufknopf />
             <span className="lp-a-hero__price">
-              <PreisMitStreich preis={priceLabel} streich={streichWennHoeher(priceLabel, compareLabel)} />
+              {compareLabel && <s>{compareLabel}</s>} {priceLabel}
               {waehrung === 'EUR' && <> · oder 12 Raten à {monthly}&nbsp;€</>}
             </span>
           </div>
