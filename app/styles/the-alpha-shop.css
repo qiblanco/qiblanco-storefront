@@ -336,6 +336,17 @@
   color: var(--tas-tinte);
   white-space: nowrap;
 }
+/* Mit Streichpreis wird der Preisblock rund 47 px breiter (gemessen 390 px:
+   106 statt 59). Damit „In den Warenkorb legen“ in einer Zeile bleibt, rücken
+   Preis und Knopf eine Rasterstufe enger zusammen und der Knopf spart seinen
+   seitlichen Innenabstand auf eine Stufe (Höhe bleibt das Tippziel). */
+.tas-schlussleiste:has(.tas-schlussleiste-streich) {
+  gap: var(--tas-s-1);
+}
+.tas-schlussleiste:has(.tas-schlussleiste-streich) .tas-schlussleiste-knopf .btn--primary {
+  padding-left: var(--tas-s-1);
+  padding-right: var(--tas-s-1);
+}
 
 .tas-schlussleiste-knopf {
   flex: 1 1 auto;
