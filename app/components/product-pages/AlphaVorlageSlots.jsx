@@ -1,4 +1,5 @@
 import {useId, useState} from 'react';
+import {PreisMitStreich, streichWennHoeher} from '~/components/reusables/PreisMitStreich';
 import {MarkeR, mitMarkeR} from '~/components/reusables/MarkeR';
 import {CdnBild} from '~/components/reusables/CdnBild';
 import {produktLink, BLOCK_PUBLIC} from '~/components/reusables/blockLinks';
@@ -85,7 +86,7 @@ export function AlphaVergleich({handle, daten, preise = null, eigenerPreis = nul
               ) : null}
               {s.preis ? (
                 <p className="avv-preis" data-qb-vergleich-preis="">
-                  {s.preis}
+                  <PreisMitStreich preis={s.preis} streich={streichWennHoeher(s.preis, s.streich)} />
                 </p>
               ) : null}
               {s.eigenes ? (

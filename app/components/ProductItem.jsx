@@ -38,6 +38,7 @@ export function ProductItem({product, loading}) {
         <KachelPreis
           money={product.priceRange.minVariantPrice}
           handle={product.handle}
+          variante={product.variants?.nodes?.[0]}
         />
       </small>
     </Link>

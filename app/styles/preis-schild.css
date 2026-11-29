@@ -133,3 +133,68 @@
 .qb-schilder:empty {
   display: none;
 }
+
+/* PREIS MIT STREICHPREIS (Christian 29.11.2026: „der Preis in Rot und der Streichpreis in
+   Schwarz“, „Der Streichpreis steht immer rechts … Originalpreis in Fett, Streichpreis in
+   normal daneben durchgestrichen“, „Also auch an der Stelle.“). Komponente
+   components/reusables/PreisMitStreich.jsx; nur gerendert, wenn ein echter, hoeherer
+   Vergleichspreis gepflegt ist. Rot = Qi-Alpha-Rot wie in der Kaufleiste (--tas-rot),
+   Tinte = --tas-tinte. Die Groesse erbt jede Stelle; der Streichpreis eine Stufe kleiner. */
+:root {
+  --qb-preis-rot: #b92200;
+  --qb-preis-tinte: #1d1d1f;
+  --qb-preis-rot-dunkel: #ff3b30;
+}
+.qb-preis-paar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: inherit;
+  gap: 0 0.45em;
+}
+.qb-preis-paar .qb-preis-angebot {
+  color: var(--qb-preis-rot);
+  font-weight: 600;
+}
+.qb-preis-paar .qb-preis-streich {
+  color: var(--qb-preis-tinte);
+  font-weight: 400;
+  font-size: 0.85em;
+  text-decoration: line-through;
+}
+.as-dunkel .qb-preis-paar .qb-preis-angebot {
+  color: var(--qb-preis-rot-dunkel);
+}
+.as-dunkel .qb-preis-paar .qb-preis-streich {
+  color: inherit;
+}
+
+/* Dieselbe Regel auf den älteren Kampagnen-LPs (lp-a3/lp-b3/lp-d3/lp-ts3, Partner,
+   Zellschutz): dort steht der Streichpreis schon rechts als <sup>; hier nur Farbe,
+   Stärke und Grundlinie wie oben. Abschluss-Bänder dieser LPs sind dunkel: Rot hell,
+   Streichpreis in der Schrift des Bandes. */
+:is(.lp-a-product__price-row, .lp-b-product__price-row, .lp-d-product__price-row, .lp-vp-product__price-row):has(> sup[class$='__compare'])
+  > :is(.lp-a-product__price, .lp-b-product__price, .lp-d-product__price, .lp-vp-product__price) {
+  color: var(--qb-preis-rot);
+  font-weight: 700;
+}
+:is(.lp-a-product__price-row, .lp-b-product__price-row, .lp-d-product__price-row, .lp-vp-product__price-row)
+  > sup:is(.lp-a-product__compare, .lp-b-product__compare, .lp-d-product__compare, .lp-vp-product__compare) {
+  color: var(--qb-preis-tinte);
+  font-weight: 400;
+  vertical-align: baseline;
+  text-decoration: line-through;
+}
+.lp-vp-final-cta__price-row:has(> sup.lp-vp-final-cta__compare) > .lp-vp-final-cta__price-value {
+  color: var(--qb-preis-rot);
+}
+:is(.lp-a3, .lp-b3, .lp-d3, .lp-ts3) .lp-vp-final-cta__price-row:has(> sup.lp-vp-final-cta__compare) > .lp-vp-final-cta__price-value {
+  color: var(--qb-preis-rot-dunkel);
+}
+.lp-vp-final-cta__price-row > sup.lp-vp-final-cta__compare {
+  color: var(--qb-preis-tinte);
+  font-weight: 400;
+}
+:is(.lp-a3, .lp-b3, .lp-d3, .lp-ts3) .lp-vp-final-cta__price-row > sup.lp-vp-final-cta__compare {
+  color: inherit;
+}

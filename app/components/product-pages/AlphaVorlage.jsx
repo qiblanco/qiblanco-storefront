@@ -418,7 +418,15 @@ export function AlphaVorlage({
                 löaschen“; Shop-Regel S6_apple_ohne_preisanker hält es fest. */}
             {variante?.price ? (
               <p className="tas-preiszeile av-preiszeile" data-qb-preis="">
-                <span className="tas-preis" data-tas-preis="" data-av-preis="">
+                {/* Mit Streichpreis: Preis links fett rot, Streichpreis rechts schwarz
+                    (Christian 29.11.2026, wie die Kaufleiste; alpha-vorlage.css). */}
+                <span
+                  className={`tas-preis${
+                    streichPreis(variante, hauptPreis, preis, handle) ? ' av-preis--angebot' : ''
+                  }`}
+                  data-tas-preis=""
+                  data-av-preis=""
+                >
                   {betragText(hauptPreis, waehrung)}
                 </span>
                 {streichPreis(variante, hauptPreis, preis, handle) ? (

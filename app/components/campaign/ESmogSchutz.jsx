@@ -1,4 +1,5 @@
 import {createContext, useContext} from 'react';
+import {PreisMitStreich, streichWennHoeher} from '~/components/reusables/PreisMitStreich';
 import {Bewertungsblock} from '~/components/reusables/Bewertungsblock';
 import {YoutubeTimestamp} from '~/components/reusables/YoutubeTimestamp';
 import {InfoSlider} from '~/components/index-components/InfoSlider';
@@ -122,7 +123,7 @@ function Hero() {
               20 Nächte risikofrei testen
             </a>
             <span className="lp-d-hero__price">
-              {compareLabel && <s>{compareLabel}</s>} {priceLabel}
+              <PreisMitStreich preis={priceLabel} streich={streichWennHoeher(priceLabel, compareLabel)} />
               {waehrung === 'EUR' && <> · oder 12 Raten à {monthly}&nbsp;€</>}
             </span>
           </div>

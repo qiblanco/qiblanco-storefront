@@ -1,5 +1,6 @@
 import {fallbackPreis} from '~/lib/campaign-fallback-prices';
 import {useLpPreis} from '~/lib/lp-preis';
+import {PreisMitStreich, streichWennHoeher} from '~/components/reusables/PreisMitStreich';
 
 /*
  * PREIS NEBEN JEDEM KAUFKNOPF DER STARTSEITE (s04). Ein Kaufknopf ohne Preis
@@ -10,8 +11,12 @@ import {useLpPreis} from '~/lib/lp-preis';
  * der zentrale Rückfallwert (lib/campaign-fallback-prices.js), die anderen
  * Geräte stehen dann ohne Preiszeile. Nie 0, nie leer.
  *
- * Das ist ein echter Preis, kein Preisanker: keine Nutzerzahl, keine Note,
- * kein Streichpreis.
+ * Das ist ein echter Preis, kein Preisanker: keine Nutzerzahl, keine Note.
+ * Seit 29.11.2026 (Christian: „Also auch an der Stelle.“) mit Streichpreis,
+ * wenn Shopify für die erste Variante einen höheren Vergleichspreis führt:
+ * Preis links fett rot, Streichpreis rechts schwarz durchgestrichen
+ * (components/reusables/PreisMitStreich.jsx). Ohne Vergleichspreis bleibt die
+ * Zeile der blosse Betrag wie bisher.
  */
 
 const PRODUKTE_QUERY = `#graphql
@@ -21,6 +26,14 @@ const PRODUKTE_QUERY = `#graphql
       minVariantPrice {
         amount
         currencyCode
+      }
+    }
+    variants(first: 1) {
+      nodes {
+        compareAtPrice {
+          amount
+          currencyCode
+        }
       }
     }
   }
@@ -62,12 +75,18 @@ export async function startseiteProdukte(context) {
  * @returns {Record<string, string>}
  */
 export function useStartseitePreise(produkte) {
-  const {preisLabelVon} = useLpPreis();
+  const {preisLabelVon, compareLabelVon} = useLpPreis();
   const zeilen = {};
   for (const p of produkte || []) {
     const label = preisLabelVon(p);
     // Nur der Betrag: kein MwSt-Hinweis (Shop-Regel S1, sales-manager).
-    if (label) zeilen[`/products/${p.handle}`] = label;
+    if (!label) continue;
+    const streich = streichWennHoeher(label, compareLabelVon(p));
+    zeilen[`/products/${p.handle}`] = streich ? (
+      <PreisMitStreich preis={label} streich={streich} />
+    ) : (
+      label
+    );
   }
   if (!zeilen['/products/qione-2-pro'] && !(produkte || []).length) {
     const ersatz = fallbackPreis('qione-2-pro');

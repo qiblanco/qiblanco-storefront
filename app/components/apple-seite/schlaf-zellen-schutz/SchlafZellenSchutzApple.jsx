@@ -7,7 +7,7 @@ import {ScrollScrubVideo} from '~/components/reusables/ScrollScrubVideo';
 import {YoutubeTimestamp} from '~/components/reusables/YoutubeTimestamp';
 import {BLOCK_LP, produktLink} from '~/components/reusables/blockLinks';
 import {fallbackPreis} from '~/lib/campaign-fallback-prices';
-import {useLpPreis} from '~/lib/lp-preis';
+import {usePreisMitStreichVon} from '~/components/reusables/PreisMitStreich';
 import {AppleSeite} from '../AppleSeite';
 import {AppleAnna, AppleBildBand, AppleFakten, AppleKapitel, AppleStimmen} from '../AppleSektionen';
 import {bildSrcSet, mitBreite} from '../apple-seite-logik';
@@ -55,10 +55,11 @@ const QIONE_CTA = 'Jetzt kaufen';
 const SCROLL_VH = 200;
 
 function usePreise(products) {
-  const {preisLabelVon} = useLpPreis();
+  const preisVon = usePreisMitStreichVon();
   const preis = (handle) => {
     const p = (products || []).find((x) => x?.handle === handle);
-    if (p?.priceRange?.minVariantPrice?.amount) return preisLabelVon(p);
+    // Preis links rot, Streichpreis rechts (Christian 29.11.2026), nur mit Vergleichspreis.
+    if (p?.priceRange?.minVariantPrice?.amount) return preisVon(p);
     return fallbackPreis(handle)?.label || null;
   };
   return preis;

@@ -1,5 +1,6 @@
 import {bruttoAnzeige, formatPreis} from '~/lib/markt-pricing';
 import {useMarktLand} from '~/lib/markt-land';
+import {PreisMitStreich, streichWennHoeher} from '~/components/reusables/PreisMitStreich';
 
 /**
  * Der Preis auf einer KACHEL — Kollektionsseite, Suchergebnis, Vorschlagsliste.
@@ -41,7 +42,7 @@ import {useMarktLand} from '~/lib/markt-land';
  * @param {{money?: {amount?: string|number, currencyCode?: string},
  *          handle?: string, stil?: 'lp'|'pdp'}} props
  */
-export function KachelPreis({money, handle, stil = 'lp'}) {
+export function KachelPreis({money, handle, stil = 'lp', variante = null}) {
   const marktLand = useMarktLand();
   if (!money) return null;
   const waehrung = money.currencyCode || 'EUR';
@@ -50,5 +51,27 @@ export function KachelPreis({money, handle, stil = 'lp'}) {
     waehrung,
     stil,
   );
-  return text ? <span className="kachel-preis">{text}</span> : null;
+  if (!text) return null;
+  // STREICHPREIS (Christian 29.11.2026): nur wenn die erste Variante den Kachelpreis
+  // trägt und einen höheren Vergleichspreis gepflegt hat; dieselbe Rechnung wie der Preis.
+  const vergleich = variante?.compareAtPrice;
+  const gleich =
+    vergleich &&
+    variante?.price &&
+    Math.abs(Number.parseFloat(variante.price.amount) - Number.parseFloat(money.amount)) < 0.005;
+  const streich = gleich
+    ? streichWennHoeher(
+        text,
+        formatPreis(
+          bruttoAnzeige(vergleich.amount, handle, vergleich.currencyCode || waehrung, marktLand),
+          vergleich.currencyCode || waehrung,
+          stil,
+        ),
+      )
+    : null;
+  return (
+    <span className="kachel-preis">
+      <PreisMitStreich preis={text} streich={streich} />
+    </span>
+  );
 }
