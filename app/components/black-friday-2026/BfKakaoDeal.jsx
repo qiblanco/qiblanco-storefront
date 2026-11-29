@@ -153,8 +153,8 @@ export function BfKakaoDeal({setId}) {
               zwei Pillen, und ein Tipp öffnet den Chat statt das Set zu wählen. */}
           <div className="bkd__wahl" data-qb-preis="">
             <p className="bkd__preis">
-              <s className="bkd__alt">{uvp}</s>{' '}
-              <span className="bkd__neu">{preis}</span>
+              <span className="bkd__neu">{preis}</span>{' '}
+              <s className="bkd__alt">{uvp}</s>
             </p>
             <div className="bkd__pillen" role="group" aria-label="Set wählen">
               {BF_KAKAO_SETS.map((s) => (
@@ -193,9 +193,11 @@ export function BfKakaoDeal({setId}) {
       >
         {sichtbar && (
           <>
+            {/* Preis links fett, Streichpreis rechts daneben normal und durchgestrichen (Christian 29.11.2026:
+                „Der Streichpreis steht immer rechts.“). */}
             <div className="qb-kaufleiste__preis bkd__leistenpreis">
-              <s className="bkd__alt">{uvp}</s>{' '}
-              <span className="bkd__neu">{preis}</span>
+              <span className="bkd__neu">{preis}</span>{' '}
+              <s className="bkd__alt">{uvp}</s>
             </div>
             <KakaoWarenkorbKnopf
               setId={set.id}

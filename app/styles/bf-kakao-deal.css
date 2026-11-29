@@ -208,6 +208,13 @@
   padding: var(--bkd-a1) var(--bkd-a3);
 }
 .bkd__leistenpreis {
+  /* Die Leiste steht außerhalb von .bkd: ohne eigene Werte wären Abstand und Farben leer
+     (gemessen 29.11.2026: „152 €76 €“ ohne Abstand, Preis creme statt Gold). Werte 1:1 aus .bkd. */
+  --bkd-a1: 8px;
+  --bkd-t-klein: var(--bft-2, 14px);
+  --bkd-t-set: var(--bft-4, 20px);
+  --bkd-gold: #f2bf72;
+  --bkd-matt: rgba(245, 239, 230, 0.72);
   display: flex;
   align-items: baseline;
   gap: var(--bkd-a1);
