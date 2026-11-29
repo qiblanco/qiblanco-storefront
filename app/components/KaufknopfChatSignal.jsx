@@ -4,6 +4,9 @@ import {
   ausweichStrecke,
   BEREIT_ATTRIBUT,
   DOCK_KLASSE,
+  EINWILLIGUNG_HEBT_AN,
+  EINWILLIGUNG_LEISTE_SELEKTOR,
+  EINWILLIGUNG_OFFEN_ATTRIBUT,
   HUB_ATTRIBUT,
   HUB_VARIABLE,
   KAUFKNOPF_SELEKTOR,
@@ -285,6 +288,12 @@ export function KaufknopfChatSignal() {
         document.querySelectorAll(AUSWEICH_SELEKTOR).forEach((l) => {
           leisten.push(l.getBoundingClientRect());
         });
+        // Der offene Einwilligungshinweis zählt wie eine Kaufleiste: Anna
+        // steht über ihm statt halb darunter (lib, EINWILLIGUNG_LEISTE_SELEKTOR).
+        if (EINWILLIGUNG_HEBT_AN) {
+          const hinweis = document.querySelector(EINWILLIGUNG_LEISTE_SELEKTOR);
+          if (hinweis) leisten.push(hinweis.getBoundingClientRect());
+        }
       }
       const offen = rahmenOffen({rahmen: ruhe, fensterHoehe, angedockt});
       const knoepfe = rahmen ? knopfRechtecke() : [];
@@ -423,7 +432,22 @@ export function KaufknopfChatSignal() {
     const waechter = new MutationObserver(anfordern);
     waechter.observe(document.body, {subtree: true, childList: true});
     const wurzelWaechter = new MutationObserver(anfordern);
-    wurzelWaechter.observe(wurzel, {attributes: true, attributeFilter: ['class']});
+    // Dazu das Öffnen und Schließen des Einwilligungshinweises: die Leiste
+    // wechselt nur ihr hidden-Attribut, kein childList-Ereignis zeigt das an.
+    // Beobachtet wird hidden selbst, nicht nur das Attribut an <html>: live am
+    // 29.11.2026 stand die Leiste offen, ohne dass <html> es je trug.
+    wurzelWaechter.observe(wurzel, {
+      attributes: true,
+      attributeFilter: ['class', EINWILLIGUNG_OFFEN_ATTRIBUT],
+    });
+    const hinweisWaechter = new MutationObserver(anfordern);
+    if (EINWILLIGUNG_HEBT_AN) {
+      hinweisWaechter.observe(document.body, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['hidden'],
+      });
+    }
     const groesse =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sofort);
     groesse?.observe(document.body);
@@ -435,6 +459,7 @@ export function KaufknopfChatSignal() {
       waechter.disconnect();
       rahmenWaechter.disconnect();
       wurzelWaechter.disconnect();
+      hinweisWaechter.disconnect();
       groesse?.disconnect();
       if (angefordert) window.cancelAnimationFrame(angefordert);
       // Ein hängendes Attribut würde den Chat dauerhaft abschalten.
