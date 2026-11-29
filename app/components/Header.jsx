@@ -1763,6 +1763,9 @@ function useAktionImFenster(aktion, serverJetzt) {
  * Nr.-1-Leiste trennt sie von der Leiste darüber. Die Apple-Startseite hält ihren Abstand
  * zum Kopf selbst (app.css, .as-seite): sie rückt zusätzlich um die gemessene
  * Höhe dieser Leiste (--qb-aktion-hoehe; Rückfall 46 px Desktop, 34 px Handy).
+ * Das Mega-Menü (.submenu, app.css padding-top 150 px fest) rückt um dieselbe
+ * Höhe nach unten, sonst liegt es über der Hauptnavigation (Sicht-Tor
+ * 29.11.2026, 1440 px menue-offen).
  */
 const AKTIONS_LEISTE_CSS = `
 .Header-AnnouncementBanner--aktion a,
@@ -1804,6 +1807,9 @@ body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
   body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
     margin-top: calc(var(--qb-nr1-hoehe, 89px) + var(--qb-aktion-hoehe, 34px));
   }
+}
+:root:has(.Header-AnnouncementBanner--aktion) .submenu {
+  padding-top: calc(150px + var(--qb-aktion-hoehe, 46px)) !important;
 }
 `;
 
