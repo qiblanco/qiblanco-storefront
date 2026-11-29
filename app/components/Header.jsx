@@ -481,7 +481,6 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}) {
       data-scroll-dir={richtung}
       data-kopfleiste-aus={leiste === 'keine' ? leistenWahl?.appleQuelle || 'vorgabe' : undefined}
     >
-      {aktion ? <AktionsBanner aktion={aktion} /> : null}
       {leiste === 'keine' ? null : leiste === 'qi-alpha' ? (
         <AnnouncementBanner
           variante="qi-alpha"
@@ -548,6 +547,10 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}) {
           attr={leiste === 'qi-alpha' ? undefined : leistenAttr}
         />
       ) : null}
+      {/* Aktions-Leiste als LETZTE Kopfleiste, unter der Nr.-1-Leiste
+          (Christian 29.11.2026: „als letzten Knopf ... unterhalb von den Studien
+          und in der schwarzen Farbe von Qi Alpha“ = dunkel, hell, dunkel). */}
+      {aktion ? <AktionsBanner aktion={aktion} /> : null}
       <GoogleRezensionenPopup
         offen={rezensionenPopupOffen}
         onSchliessen={() => setRezensionenPopupOffen(false)}
@@ -1755,29 +1758,48 @@ function useAktionImFenster(aktion, serverJetzt) {
  * Stil der Aktions-Leiste, nur ausgeliefert, solange sie steht (wie im
  * US-Theme sections/header.liquid). Gleiche Höhe, Schrift und Abstände wie die
  * Qi-Alpha-Leiste (.Header-AnnouncementBanner in app.css), Fläche schwarz,
- * Text weiß (Kontrast 21:1), eine Haarlinie wie an der Nr.-1-Leiste trennt sie
- * von der schwarzen Leiste darunter. Die Apple-Startseite hält ihren Abstand
+ * Text weiß (Kontrast 21:1). Seit 29.11.2026 die LETZTE Kopfleiste (unter der
+ * Nr.-1-Leiste, Schwarz wie die Qi-Alpha-Leiste); eine Haarlinie oben wie an der
+ * Nr.-1-Leiste trennt sie von der Leiste darüber. Die Apple-Startseite hält ihren Abstand
  * zum Kopf selbst (app.css, .as-seite): sie rückt zusätzlich um die gemessene
  * Höhe dieser Leiste (--qb-aktion-hoehe; Rückfall 46 px Desktop, 34 px Handy).
+ * Das Mega-Menü (.submenu, app.css padding-top 150 px fest) rückt um dieselbe
+ * Höhe nach unten, sonst liegt es über der Hauptnavigation (Sicht-Tor
+ * 29.11.2026, 1440 px menue-offen).
  */
 const AKTIONS_LEISTE_CSS = `
 .Header-AnnouncementBanner--aktion a,
 .Header-AnnouncementBanner--aktion a:hover {
   background: #000000;
   color: #ffffff!important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .Header-AnnouncementBanner--aktion a p { color: #ffffff; }
-/* Bis zur Hydrierung kennt der Seitenanfang nur die Erstbild-Tabelle (app.css);
-   die Leiste kommt als Zuschlag dazu, danach misst der Kopf selbst. */
-body > main:not([data-film-seite], [data-qa-funnel])::before {
-  margin-bottom: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + 34px))) - var(--header-height) - 40px));
-}
-@media (min-width: 750px) {
-  body > main:not([data-film-seite], [data-qa-funnel])::before {
-    margin-bottom: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + 46px))) - var(--header-height) - 40px));
-  }
-}
+/* Bis zur Hydrierung kennt der Seitenanfang nur die Erstbild-Tabelle (app.css,
+   --qb-kopf-erstbild). Solange die Leiste steht, gilt dieselbe Tabelle plus die Höhe
+   der Leiste (34 px Handy, 46 px ab 750 px), damit JEDER Verbraucher der Tabelle
+   (main::before, Kaufseiten .av-seite, ...) schon vor der Hydrierung richtig steht.
+   Vorher glich nur main::before aus: die Kaufseiten sprangen am Desktop um 46 px
+   (gemessen 29.11.2026, /products/qione-2-pro 1440 px). Werte = app.css + Zuschlag;
+   ändert sich die Tabelle in app.css, hier nachziehen. */
+:root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 187px; }
+@media (min-width: 360px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 193px; } }
+@media (min-width: 375px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 204px; } }
+@media (min-width: 380px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 205px; } }
+@media (min-width: 390px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 208px; } }
+@media (min-width: 480px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 191px; } }
+@media (min-width: 750px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 222px; } }
+@media (min-width: 1000px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 199px; } }
+@media (min-width: 1280px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 177px; } }
+:root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 219px; }
+@media (min-width: 360px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 225px; } }
+@media (min-width: 375px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 237px; } }
+@media (min-width: 380px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 239px; } }
+@media (min-width: 390px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 241px; } }
+@media (min-width: 480px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 224px; } }
+@media (min-width: 750px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 266px; } }
+@media (min-width: 1000px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 244px; } }
+@media (min-width: 1280px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 222px; } }
 body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
   margin-top: calc(var(--qb-nr1-hoehe, 46px) + var(--qb-aktion-hoehe, 46px));
 }
@@ -1785,6 +1807,9 @@ body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
   body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
     margin-top: calc(var(--qb-nr1-hoehe, 89px) + var(--qb-aktion-hoehe, 34px));
   }
+}
+:root:has(.Header-AnnouncementBanner--aktion) .submenu {
+  padding-top: calc(150px + var(--qb-aktion-hoehe, 46px)) !important;
 }
 `;
 
@@ -1817,7 +1842,10 @@ function AktionsBanner({aktion}) {
       data-aktion-art={aktion.art}
       data-aktion-ende={new Date(aktion.endeMs).toISOString()}
     >
-      <style>{AKTIONS_LEISTE_CSS}</style>
+      {/* Rohtext über dangerouslySetInnerHTML: als React-Kind escapt der SSR
+          das ">" im Selektor zu "&gt;", der Browser dekodiert in <style> nicht,
+          die Regel wird ungültig und die Hydrierung bricht (React #418/#423/#425). */}
+      <style dangerouslySetInnerHTML={{__html: AKTIONS_LEISTE_CSS}} />
       <Link prefetch="intent" to={aktion.link}>
         <p>
           <span className="banner-line">{aktion.text}</span>
