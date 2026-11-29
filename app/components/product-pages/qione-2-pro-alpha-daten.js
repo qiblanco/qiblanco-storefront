@@ -58,46 +58,69 @@ export const VARIANTE = null;
 
 /*
  * KETTE (Christian Z6 „man qione 2 pro könnte man auch gleich die Kette mit
- * verkaufen“; Elina Punkt 6): die Chirurgenstahl-Kette `qione-kette` in jeder
- * Länge, die Shopify als kaufbar meldet (XS 40 · S 45 · M 50 · L 60 · XL 75 cm).
- * Gerät und Kette gehen in EINER LinesAdd-Aktion in den Warenkorb.
+ * verkaufen“; Elina Punkt 6). SEIT 29.11.2026 NECKLACE 2 (Christian: „Necklace 1
+ * aus dem Shop raus … beim QiOne 2 Pro macht man nur die Metallvarianten zur
+ * Auswahl, die 5 Längen, so wie es bisher halt auch war … Lieferdatum offiziell
+ * März 2027“, Job 20261129-prio1-necklace1-raus-necklace2-zum-qione2pro-…).
+ * Ein Produkt `necklace-2` trägt beide Metalle; `material` wählt die Varianten
+ * (Chirurgenstahl 40/45/50/60/75 cm, Vollgold 45/50/60 cm laut Shopify).
+ * Gerät und Kette gehen in EINER LinesAdd-Aktion in den Warenkorb; die
+ * Kettenzeile trägt den Lieferhinweis (Warenkorb, Kasse, Bestellmail). Der
+ * QiOne® 2 Pro geht sofort raus, die Kette folgt (Teillieferung,
+ * versanddienstmeister/bin/vdm_teilversand.py).
+ * Rückweg Necklace 1: handle 'qione-kette', ohne material/attribute, KETTE_GOLD
+ * sichtbar false (git revert dieses Commits).
  */
+const KETTE_LIEFERUNG = [{key: 'Lieferbar', value: 'März 2027, kommt separat'}];
+
 export const KETTE = {
-  handle: 'qione-kette',
+  handle: 'necklace-2',
+  material: /chirurgenstahl|surgical steel/i,
   auszeichnung: 'Kette.',
-  titel: 'Die passende Kette für deinen QiOne® 2 Pro.',
-  zeile: 'Aus Chirurgenstahl, im selben Glanz wie das Gehäuse des QiOne® 2 Pro.',
+  titel: 'Necklace 2 für deinen QiOne® 2 Pro.',
+  zeile:
+    'Chirurgenstahl oder 750er ethisches Vollgold. Dein QiOne® 2 Pro kommt sofort, die Kette im März 2027.',
   ohne: {
     titel: 'Ohne Kette',
     text: 'Das Baumwollband liegt bei.',
   },
-  // Kachelname aus der Länge der Shopify-Variante („S - 45cm“ -> 45 cm).
-  name: (cm) => `${cm} cm Kette aus Chirurgenstahl`,
-  box: (cm) => `${cm} cm Kette aus Chirurgenstahl`,
+  // Kachelname aus der Länge der Shopify-Variante („Chirurgenstahl / 45 cm“ -> 45 cm).
+  name: (cm) => `${cm} cm Chirurgenstahl`,
+  box: (cm) => `Necklace 2, ${cm} cm Chirurgenstahl (Lieferung März 2027)`,
+  attribute: KETTE_LIEFERUNG,
   bilder: [
     {
-      url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/products/necklace_06.png?v=1698259307',
-      alt: 'Kette von Qi Blanco aus Chirurgenstahl mit Karabinerverschluss',
+      url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-stahl-3-ganze-kette.jpg?v=1793799944',
+      alt: 'Necklace 2 aus Chirurgenstahl, ganze Kette mit Karabinerverschluss',
     },
     {
-      url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/products/2021-04-qiblanco-bali-16_e66b45ce-857c-4bd8-a123-05e0b2d4229e.jpg?v=1698259307',
-      alt: 'QiOne-Kette in der Hand',
+      url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-stahl-1-verschluss.jpg?v=1793799931',
+      alt: 'Necklace 2 aus Chirurgenstahl, Verschluss mit 6-facher Laserung',
     },
   ],
 };
 
 /*
- * GOLDKETTE FÜR DEN QIONE — VORBEREITET, AUSGEBLENDET (Elina Punkt 6).
- * Solange `sichtbar` false ist, fragt der Loader nichts ab und die Seite
- * rendert keine Goldkachel. Zum Einschalten: Shopify-Produkt anlegen, hier
- * `handle` eintragen und `sichtbar: true` setzen (ein Deploy, nach Elinas GO).
+ * GOLD: dasselbe Produkt `necklace-2`, Material 750er ethisches Vollgold
+ * (vorher vorbereitet und ausgeblendet, Elina Punkt 6).
  */
 export const KETTE_GOLD = {
-  sichtbar: false,
-  handle: 'qione-goldkette',
-  name: (cm) => `${cm} cm - 750iger ethisches Vollgold`,
-  box: (cm) => `${cm} cm - 750iger ethisches Vollgold`,
-  bilder: null,
+  sichtbar: true,
+  handle: 'necklace-2',
+  material: /vollgold|solid gold/i,
+  name: (cm) => `${cm} cm 750er ethisches Vollgold`,
+  box: (cm) => `Necklace 2, ${cm} cm 750er ethisches Vollgold (Lieferung März 2027)`,
+  attribute: KETTE_LIEFERUNG,
+  bilder: [
+    {
+      url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-gold-3-ganze-kette.jpg?v=1793799973',
+      alt: 'Necklace 2 aus 750er ethischem Vollgold, ganze Kette mit Karabinerverschluss',
+    },
+    {
+      url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/necklace-2-gold-1-verschluss.jpg?v=1793799960',
+      alt: 'Necklace 2 aus 750er ethischem Vollgold, Verschluss mit 6-facher Laserung',
+    },
+  ],
 };
 
 /*
@@ -335,7 +358,7 @@ export const FAQ = {
     },
     {
       f: 'Wie trage ich den QiOne® 2 Pro?',
-      a: 'Du trägst ihn, wo du willst: an der Kette um den Hals oder in der Hosentasche, nah am Körper. Manche erleben die ersten Tage als intensiv. Dann trag ihn über der Kleidung oder leg ihn nachts ab, bis du dich an ihn gewöhnt hast. Seine Öse misst 2,5 mm, unsere Edelstahlkette passt dazu.',
+      a: 'Du trägst ihn, wo du willst: an der Kette um den Hals oder in der Hosentasche, nah am Körper. Manche erleben die ersten Tage als intensiv. Dann trag ihn über der Kleidung oder leg ihn nachts ab, bis du dich an ihn gewöhnt hast. Seine Öse misst 2,5 mm, Necklace 2 passt dazu.',
     },
     {
       f: 'Kann ich ihn zurückgeben, wenn er nicht zu mir passt?',

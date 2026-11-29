@@ -232,8 +232,12 @@ export function laengeCm(titel) {
  */
 export function kettenKacheln(produkt, art, texte) {
   const nodes = produkt?.variants?.nodes ?? [];
+  // MATERIAL (Necklace 2, Christian 29.11.2026): ein Produkt trägt beide
+  // Metalle („Chirurgenstahl / 40 cm“). `texte.material` (RegExp) wählt die
+  // Varianten eines Metalls; ohne Angabe zählen alle Varianten wie bisher.
+  const passt = (v) => !texte?.material || texte.material.test(String(v?.title ?? ''));
   return nodes
-    .filter((v) => v?.availableForSale && v?.id)
+    .filter((v) => v?.availableForSale && v?.id && passt(v))
     .map((v) => ({v, cm: laengeCm(v.title)}))
     .filter((x) => x.cm)
     .sort((a, b) => a.cm - b.cm)
@@ -244,6 +248,8 @@ export function kettenKacheln(produkt, art, texte) {
       name: texte.name(cm),
       box: texte.box(cm),
       variante: v,
+      // Lieferhinweis an der Kettenzeile (Warenkorb, Kasse, Bestellmail).
+      ...(texte?.attribute?.length ? {attribute: texte.attribute} : {}),
     }));
 }
 
@@ -259,7 +265,9 @@ export function warenkorbZeilen(variante, kette = null, attribute = null) {
   if (attribute?.length) haupt.attributes = attribute;
   const zeilen = [haupt];
   if (kette?.variante?.id) {
-    zeilen.push({merchandiseId: kette.variante.id, quantity: 1, selectedVariant: kette.variante});
+    const ketteZeile = {merchandiseId: kette.variante.id, quantity: 1, selectedVariant: kette.variante};
+    if (kette.attribute?.length) ketteZeile.attributes = kette.attribute;
+    zeilen.push(ketteZeile);
   }
   return zeilen;
 }
