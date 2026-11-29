@@ -164,12 +164,12 @@ export const FAQ_ALLTAG = [
     q: 'Wo und wie trage ich den QiOne® 2 Pro?',
     a:
       'Da, wo es für dich angenehm ist. Eine feste Stelle am Körper gibt es nicht. Für eine Kette hat er ' +
-      'eine Bohrung von 2,5 mm Durchmesser. Das Baumwollbändchen, das dabeiliegt, schenken wir dir, ' +
-      'damit du ihn gleich tragen kannst, und du kannst es jederzeit gegen deine Lieblingskette ' +
-      'tauschen. Denk nur daran, dass Ketten aus Metall, auch aus Edelstahl, härter sind als das ' +
-      'Gehäuse und es verkratzen können. Für diesen Fall gibt es unser Necklace, die Edelstahlkette ' +
-      'für den QiOne®. Und wenn du gar nichts um den Hals tragen möchtest, steckst du ihn einfach ' +
-      'in die Hosentasche.',
+      'eine Bohrung von 2,5 mm Durchmesser. Dazu passt Necklace 2 in 750er ethischem Vollgold oder ' +
+      'Chirurgenstahl, ideal geeignet für Qi Alpha® und QiOne® 2 Pro, Lieferung im März 2027. Das ' +
+      'Baumwollbändchen, das dabeiliegt, schenken wir dir, damit du ihn gleich tragen kannst, und du ' +
+      'kannst es jederzeit gegen deine Lieblingskette tauschen. Denk nur daran, dass Ketten aus Metall, ' +
+      'auch aus Edelstahl, härter sind als das Gehäuse und es verkratzen können. Und wenn du gar nichts ' +
+      'um den Hals tragen möchtest, steckst du ihn einfach in die Hosentasche.',
     quelle:
       'app/data/product-faqs.js, Items „Wie sollte ich den QiOne® tragen?" und „Kann ich den QiOne® ' +
       'an einer anderen Kette tragen?". BEWUSST WEGGELASSEN: der Satz „Der Effekt wird mit ' +
@@ -608,9 +608,9 @@ export const FAQ_KAUF = [
       'einzelnes Necklace oder eine Packung Crystal Cacao® und 21 € für alles andere. Die Kasse ' +
       'rechnet das zum Tageskurs in Franken um, auf ganze Franken gerundet. Zoll ' +
       'und Einfuhrabgaben sind dort schon im Preis enthalten. ' +
-      'Wie lange die Lieferung dauert, steht auf jeder Produktseite. QiOne® 2 Pro, QiBracelet®, ' +
-      'QiHome® Air und das Necklace sind in 2 bis 3 Tagen bei dir, die Crystal Cacao®-Sorten in 1 ' +
-      'bis 3 Tagen.',
+      'Wie lange die Lieferung dauert, steht auf jeder Produktseite. QiOne® 2 Pro, QiBracelet® und ' +
+      'QiHome® Air sind in 2 bis 3 Tagen bei dir, die Crystal Cacao®-Sorten in 1 bis 3 Tagen. ' +
+      'Necklace 2 kommt im März 2027.',
     quelle:
       'Versandkosten JE PRODUKT aus der rechnenden Instanz, nicht aus der Prosa: Storefront-API ' +
       'cartCreate/deliveryGroups mit Lieferadresse DE/AT/CH, gemessen 2026-09-23 (Job ' +

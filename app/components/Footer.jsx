@@ -10,7 +10,9 @@ const PRODUCT_LINKS = [
   {to: '/products/qione-2-pro', label: 'QiOne® 2 Pro'},
   {to: '/products/qibracelet', label: 'QiBracelet®'},
   {to: '/products/qihome-air', label: 'QiHome® Air'},
-  {to: '/products/qione-kette', label: 'Necklace für QiOne®'},
+  // Christian 29.11.2026: Necklace 1 raus, Necklace 2 für Qi Alpha® und QiOne® 2 Pro
+  // (Job 20261129-prio2-necklace1-reste-kundentexte-links-auf-necklace2-de-us).
+  {to: '/products/necklace-2', label: 'Necklace 2'},
   // Christian 01.11.2026 (Grossjob 20261101-GROSSJOB-crystal-cacao-apple-stil-1zu1-
   // spiegel-videos-selbst-hosten-r2, Z16): "unten im Futter steht Zeremonie-Kakao ...
   // Da muss Crystal-Kakao stehen." Ziel ist die Übersicht beider Sorten; der Pfad

@@ -50,7 +50,7 @@ test('Gegenseiten: Produkt, bf-deals, Pre-Access, Startseite, Deals', () => {
   const z = (p) => ent(req(p)).ziel;
   assert.equal(z('/'), 'https://qi-blanco.com/');
   assert.equal(z('/products/qione-2-pro'), 'https://qi-blanco.com/products/qione');
-  assert.equal(z('/products/qione-kette'), 'https://qi-blanco.com/products/necklace');
+  assert.equal(z('/products/qione-kette'), 'https://qi-blanco.com/products/necklace-2');
   assert.equal(z('/products/qihome-air'), 'https://qi-blanco.com/products/qihome');
   assert.equal(z('/products/qibracelet'), 'https://qi-blanco.com/products/qibracelet');
   assert.equal(z('/pages/bf-deals'), 'https://qi-blanco.com/pages/bf-deals');

@@ -55,10 +55,10 @@ export const HREFLANG_PAARE = {
   "/policies/refund-policy": "/policies/refund-policy",
   "/policies/shipping-policy": "/policies/shipping-policy",
   "/policies/terms-of-service": "/policies/terms-of-service",
+  "/products/necklace-2": "/products/necklace-2",
   "/products/qibracelet": "/products/qibracelet",
   "/products/qihome-air": "/products/qihome",
-  "/products/qione-2-pro": "/products/qione",
-  "/products/qione-kette": "/products/necklace"
+  "/products/qione-2-pro": "/products/qione"
 };
 
 const MAP_DE_US = {
@@ -155,7 +155,7 @@ const MAP_DE_US = {
   "/products/qibracelet": "/products/qibracelet",
   "/products/qihome-air": "/products/qihome",
   "/products/qione-2-pro": "/products/qione",
-  "/products/qione-kette": "/products/necklace",
+  "/products/qione-kette": "/products/necklace-2",
   "/search": "/search"
 };
 
@@ -219,7 +219,7 @@ const MAP_US_DE = {
   "/policies/terms-of-service": "/policies/terms-of-service",
   "/products/crystal-cacao-awake": "/products/crystal-cacao-awake",
   "/products/crystal-cacao-create": "/products/crystal-cacao-create",
-  "/products/necklace": "/products/qione-kette",
+  "/products/necklace": "/products/necklace-2",
   "/products/necklace-2": "/products/necklace-2",
   "/products/qi-alpha": "/products/qi-alpha",
   "/products/qibracelet": "/products/qibracelet",
@@ -268,12 +268,12 @@ const REGELN_DE_US = [
   [
     "/products/",
     "kette",
-    "/products/necklace"
+    "/products/necklace-2"
   ],
   [
     "/products/",
     "necklace",
-    "/products/necklace"
+    "/products/necklace-2"
   ],
   [
     "/products/",
@@ -375,7 +375,7 @@ const REGELN_US_DE = [
   [
     "/products/",
     "necklace",
-    "/products/qione-kette"
+    "/products/necklace-2"
   ],
   [
     "/products/",
