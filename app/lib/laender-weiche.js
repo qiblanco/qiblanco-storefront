@@ -301,6 +301,28 @@ export function merkZeile(request, opt) {
   }
 }
 
+/** Abfrage-Parameter, der dem US-Shop die DE-Herkunftsseite nennt (Hinweis „Zum deutschen Shop“). */
+export const HERKUNFT_PARAMETER = 'qb_de';
+
+/**
+ * Hängt die DE-Herkunftsseite als ?qb_de=<pfad> an das US-Ziel (Elina
+ * EL-20261128-c295ce1d, Punkt 2): viele DE-Seiten teilen sich eine US-Seite
+ * (/pages/live, /pages/coming-home ... -> /pages/why-qi-blanco). Der Hinweis
+ * „Zum deutschen Shop“ im US-Shop führt damit auf GENAU die Seite zurück, von
+ * der der Besuch kam, statt auf die Rück-Zuordnung der US-Seite.
+ */
+export function mitHerkunft(ziel, pathname) {
+  try {
+    const u = new URL(ziel);
+    const pfad = String(pathname || '/');
+    if (!/^\/[^\s?#]*$/.test(pfad) || pfad.length > 300) return ziel;
+    u.searchParams.set(HERKUNFT_PARAMETER, pfad);
+    return u.toString();
+  } catch {
+    return ziel;
+  }
+}
+
 /**
  * Weiche am Rand: liefert eine 302-Antwort oder null (= normal weiter).
  * Wirft nie: jeder Fehler heißt "DE-Shop antwortet wie bisher".
@@ -310,7 +332,7 @@ export function laenderWeiche(request, opt) {
     const e = laenderWeicheEntscheiden(request, opt);
     if (e.art !== 'weiter') return null;
     const headers = new Headers({
-      Location: e.ziel,
+      Location: mitHerkunft(e.ziel, new URL(request.url).pathname),
       'Cache-Control': 'no-store',
       'X-QB-Laender-Weiche': 'us',
     });

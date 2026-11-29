@@ -11,6 +11,7 @@ import {
   merkZeile,
   DAUER_COOKIE_ZEILE,
   VERGESSEN_COOKIE_ZEILE,
+  mitHerkunft,
 } from '../app/lib/laender-weiche.js';
 
 const NACH = Date.parse('2026-11-13T20:36:00Z');
@@ -142,7 +143,7 @@ test('Klick vom US-Shop: bleibt und merkt sich die Sitzung', () => {
 test('Antwort: 302, no-store, Location', () => {
   const a = laenderWeiche(req('/pages/pre-access'), {jetzt: NACH});
   assert.equal(a.status, 302);
-  assert.equal(a.headers.get('location'), 'https://qi-blanco.com/pages/pre-access');
+  assert.equal(a.headers.get('location'), 'https://qi-blanco.com/pages/pre-access?qb_de=%2Fpages%2Fpre-access' /* Herkunft für den Hinweis „Zum deutschen Shop“ (EL-20261128-c295ce1d) */);
   assert.equal(a.headers.get('cache-control'), 'no-store');
   assert.equal(laenderWeiche(req('/pages/pre-access', {land: 'CH'}), {jetzt: NACH}), null);
 });
@@ -210,4 +211,16 @@ test('?land=us löscht die Merkung und die Weiche greift wieder', () => {
 test('?land=de wirkt auch vor der Startzeit / bei Schalter aus ohne Fehler', () => {
   assert.equal(merkZeile(req('/?land=de'), {jetzt: VOR}), DAUER_COOKIE_ZEILE);
   assert.equal(ent(req('/?land=de'), VOR).art, 'bleiben');
+});
+
+test('302 nennt dem US-Shop die DE-Herkunftsseite (?qb_de=, Hinweis „Zum deutschen Shop“)', () => {
+  const a = laenderWeiche(req('/pages/live', {land: 'TH'}), {jetzt: NACH});
+  assert.equal(a.headers.get('location'), 'https://qi-blanco.com/pages/why-qi-blanco?qb_de=%2Fpages%2Flive');
+  const b = laenderWeiche(req('/pages/live?utm_source=meta&fbclid=abc', {land: 'US'}), {jetzt: NACH});
+  assert.equal(
+    b.headers.get('location'),
+    'https://qi-blanco.com/pages/why-qi-blanco?utm_source=meta&fbclid=abc&qb_de=%2Fpages%2Flive',
+  );
+  assert.equal(mitHerkunft('kaputt', '/x'), 'kaputt');
+  assert.equal(mitHerkunft('https://qi-blanco.com/', 'ohne-schraegstrich'), 'https://qi-blanco.com/');
 });
