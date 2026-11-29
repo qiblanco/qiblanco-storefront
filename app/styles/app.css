@@ -182,7 +182,7 @@ body > main:not([data-film-seite], [data-qa-funnel])::before {
   display: block;
   margin-bottom: max(
     0px,
-    calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + var(--qb-aktion-erstbild, 0px)))) - var(--header-height) - 40px)
+    calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, var(--qb-kopf-erstbild, 135px))) - var(--header-height) - 40px)
   );
 }
 body > main:has(
@@ -1430,32 +1430,6 @@ aside h3 {
 }
 .Header-AnnouncementBanner--qi-alpha a p {
   color: var(--qb-kopfleiste-rot);
-}
-/* Aktions-Leiste ganz oben (Christian 29.11.2026: Black Friday, Pre-Sale;
-   app/lib/aktions-leiste.js, Inhalt und Laufzeit aus dem Metafeld
-   qb_kopfleiste.aktion). Gleiche Höhe, Schrift und Abstände wie die Qi-Alpha-
-   Leiste, Fläche schwarz, Text weiß (Kontrast 21:1). Eine Haarlinie wie an der
-   Nr.-1-Leiste trennt sie von der schwarzen Leiste darunter. Bis zur Hydrierung
-   rechnet der Seitenanfang ihre Höhe als Zuschlag (gemessen wie die Qi-Alpha-
-   Leiste: 45 px Desktop, 33 px Handy), danach misst der Kopf selbst. */
-.Header-AnnouncementBanner--aktion a,
-.Header-AnnouncementBanner--aktion a:hover {
-  background: #000000;
-  color: #ffffff!important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-.Header-AnnouncementBanner--aktion a p {
-  color: #ffffff;
-}
-:root:has(.Header-AnnouncementBanner--aktion) { --qb-aktion-erstbild: 34px; }
-@media (min-width: 750px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-aktion-erstbild: 46px; } }
-body:has(.Header-AnnouncementBanner--nr1-start):has(.Header-AnnouncementBanner--aktion) > main > .as-seite {
-  margin-top: calc(var(--qb-nr1-hoehe, 46px) + var(--qb-aktion-hoehe, 46px));
-}
-@media (max-width: 749px) {
-  body:has(.Header-AnnouncementBanner--nr1-start):has(.Header-AnnouncementBanner--aktion) > main > .as-seite {
-    margin-top: calc(var(--qb-nr1-hoehe, 89px) + var(--qb-aktion-hoehe, 34px));
-  }
 }
 /* Nr.-1-Leiste der Startseite (Christian 14.11.2026), unter der Qi-Alpha-Leiste.
    Gleiche Fläche wie die 4,8-Leiste, eine Haarlinie trennt sie von der schwarzen

@@ -1751,6 +1751,33 @@ function useAktionImFenster(aktion, serverJetzt) {
   return jetzt;
 }
 
+/*
+ * Stil der Aktions-Leiste, nur ausgeliefert, solange sie steht (wie im
+ * US-Theme sections/header.liquid). Gleiche Höhe, Schrift und Abstände wie die
+ * Qi-Alpha-Leiste (.Header-AnnouncementBanner in app.css), Fläche schwarz,
+ * Text weiß (Kontrast 21:1), eine Haarlinie wie an der Nr.-1-Leiste trennt sie
+ * von der schwarzen Leiste darunter. Die Apple-Startseite hält ihren Abstand
+ * zum Kopf selbst (app.css, .as-seite): sie rückt zusätzlich um die gemessene
+ * Höhe dieser Leiste (--qb-aktion-hoehe; Rückfall 46 px Desktop, 34 px Handy).
+ */
+const AKTIONS_LEISTE_CSS = `
+.Header-AnnouncementBanner--aktion a,
+.Header-AnnouncementBanner--aktion a:hover {
+  background: #000000;
+  color: #ffffff!important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.Header-AnnouncementBanner--aktion a p { color: #ffffff; }
+body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
+  margin-top: calc(var(--qb-nr1-hoehe, 46px) + var(--qb-aktion-hoehe, 46px));
+}
+@media (max-width: 749px) {
+  body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
+    margin-top: calc(var(--qb-nr1-hoehe, 89px) + var(--qb-aktion-hoehe, 34px));
+  }
+}
+`;
+
 /**
  * Aktions-Leiste (Black Friday, Pre-Sale). Ganze Leiste ein Link auf die
  * Aktionsseite. Stil wie die Qi-Alpha-Leiste (gleiche Höhe, Schrift, Abstand),
@@ -1780,6 +1807,7 @@ function AktionsBanner({aktion}) {
       data-aktion-art={aktion.art}
       data-aktion-ende={new Date(aktion.endeMs).toISOString()}
     >
+      <style>{AKTIONS_LEISTE_CSS}</style>
       <Link prefetch="intent" to={aktion.link}>
         <p>
           <span className="banner-line">{aktion.text}</span>
