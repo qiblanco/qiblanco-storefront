@@ -1772,16 +1772,31 @@ const AKTIONS_LEISTE_CSS = `
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .Header-AnnouncementBanner--aktion a p { color: #ffffff; }
-/* Bis zur Hydrierung kennt der Seitenanfang nur die Erstbild-Tabelle (app.css);
-   die Leiste kommt als Zuschlag dazu, danach misst der Kopf selbst. */
-body > main:not([data-film-seite], [data-qa-funnel])::before {
-  margin-bottom: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + 34px))) - var(--header-height) - 40px));
-}
-@media (min-width: 750px) {
-  body > main:not([data-film-seite], [data-qa-funnel])::before {
-    margin-bottom: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, calc(var(--qb-kopf-erstbild, 135px) + 46px))) - var(--header-height) - 40px));
-  }
-}
+/* Bis zur Hydrierung kennt der Seitenanfang nur die Erstbild-Tabelle (app.css,
+   --qb-kopf-erstbild). Solange die Leiste steht, gilt dieselbe Tabelle plus die Höhe
+   der Leiste (34 px Handy, 46 px ab 750 px), damit JEDER Verbraucher der Tabelle
+   (main::before, Kaufseiten .av-seite, ...) schon vor der Hydrierung richtig steht.
+   Vorher glich nur main::before aus: die Kaufseiten sprangen am Desktop um 46 px
+   (gemessen 29.11.2026, /products/qione-2-pro 1440 px). Werte = app.css + Zuschlag;
+   ändert sich die Tabelle in app.css, hier nachziehen. */
+:root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 187px; }
+@media (min-width: 360px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 193px; } }
+@media (min-width: 375px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 204px; } }
+@media (min-width: 380px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 205px; } }
+@media (min-width: 390px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 208px; } }
+@media (min-width: 480px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 191px; } }
+@media (min-width: 750px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 222px; } }
+@media (min-width: 1000px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 199px; } }
+@media (min-width: 1280px) { :root:has(.Header-AnnouncementBanner--aktion) { --qb-kopf-erstbild: 177px; } }
+:root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 219px; }
+@media (min-width: 360px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 225px; } }
+@media (min-width: 375px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 237px; } }
+@media (min-width: 380px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 239px; } }
+@media (min-width: 390px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 241px; } }
+@media (min-width: 480px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 224px; } }
+@media (min-width: 750px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 266px; } }
+@media (min-width: 1000px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 244px; } }
+@media (min-width: 1280px) { :root:has(.Header-AnnouncementBanner--aktion):has(.Header-AnnouncementBanner--qi-alpha) { --qb-kopf-erstbild: 222px; } }
 body:has(.Header-AnnouncementBanner--nr1-start) > main > .as-seite {
   margin-top: calc(var(--qb-nr1-hoehe, 46px) + var(--qb-aktion-hoehe, 46px));
 }
