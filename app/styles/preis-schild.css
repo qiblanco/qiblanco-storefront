@@ -168,6 +168,11 @@
 .as-dunkel .qb-preis-paar .qb-preis-streich {
   color: inherit;
 }
+/* Warenkorbzeile: app.css graut dort jedes <s> (.cart-line .product-price s, 50 % Schwarz);
+   im Paar bleibt der Streichpreis schwarz wie an jeder anderen Preisstelle. */
+.cart-line .product-price .qb-preis-paar .qb-preis-streich {
+  color: var(--qb-preis-tinte, #1d1d1f);
+}
 
 /* Dieselbe Regel auf den älteren Kampagnen-LPs (lp-a3/lp-b3/lp-d3/lp-ts3, Partner,
    Zellschutz): dort steht der Streichpreis schon rechts als <sup>; hier nur Farbe,

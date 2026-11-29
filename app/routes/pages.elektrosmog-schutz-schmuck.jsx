@@ -46,6 +46,18 @@ const PRODUKTE_QUERY = `#graphql
         currencyCode
       }
     }
+    variants(first: 1) {
+      nodes {
+        price {
+          amount
+          currencyCode
+        }
+        compareAtPrice {
+          amount
+          currencyCode
+        }
+      }
+    }
   }
   query EssProdukte($country: CountryCode, $language: LanguageCode)
   @inContext(country: $country, language: $language) {
