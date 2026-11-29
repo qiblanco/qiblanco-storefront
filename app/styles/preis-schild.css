@@ -183,6 +183,7 @@
   color: var(--qb-preis-tinte, #1d1d1f);
   font-weight: 400;
   vertical-align: baseline;
+  line-height: inherit;
   text-decoration: line-through;
 }
 .lp-vp-final-cta__price-row:has(> sup.lp-vp-final-cta__compare) > .lp-vp-final-cta__price-value {
@@ -194,6 +195,7 @@
 .lp-vp-final-cta__price-row > sup.lp-vp-final-cta__compare {
   color: var(--qb-preis-tinte, #1d1d1f);
   font-weight: 400;
+  line-height: inherit;
 }
 :is(.lp-a3, .lp-b3, .lp-d3, .lp-ts3) .lp-vp-final-cta__price-row > sup.lp-vp-final-cta__compare {
   color: inherit;
