@@ -41,14 +41,23 @@ export function links() {
 
 export const meta = () => {
   const url = absoluteCanonical(PFAD);
+  // GEO R3/R4 (2026-11-29, Job 20261128-geo-de-laenge-5-us-zwillinge-b): Title
+  // höchstens 60, Meta 120 bis 160 Zeichen mit Zahl (2027 steht in der H1); der
+  // US-Zwilling folgt 1:1. Steht hier statt in INHALT, damit die Änderung eine
+  // reine Kopf-Änderung der Route bleibt. INHALT.seo_title/meta_description und
+  // guide.json tragen die Vorfassung (77 bzw. 162 Z.): beim nächsten Umbau der
+  // Seite dort nachziehen und diese zwei Konstanten entfernen.
+  const titel = 'Die besten Wearables für Longevity (Guide 2027) | Qi Blanco';
+  const beschreibung =
+    'Welches Wearable ist 2027 das beste für Langlebigkeit? Smart Ring, Uhr, Glukosesensor oder Qi Blanco: worauf du achtest und was in deinen Zellen wirkt.';
   return [
-    {title: INHALT.seo_title},
-    {name: 'description', content: INHALT.meta_description},
+    {title: titel},
+    {name: 'description', content: beschreibung},
     canonicalLink(PFAD),
     ...seitenSignale({
       pfad: PFAD,
-      titel: INHALT.seo_title,
-      beschreibung: INHALT.meta_description,
+      titel,
+      beschreibung,
       hauptknoten: false,
     }),
     {'script:ld+json': artikelSchema(url)},
