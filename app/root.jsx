@@ -179,6 +179,7 @@ import {
 } from '~/lib/einwilligung-schalter';
 import {EINWILLIGUNG_FASSUNG} from '~/lib/einwilligung-texte';
 import {freischaltungsDaten, ladeLeistenWahl} from '~/lib/qi-alpha-freischaltung';
+import {ladeAktion} from '~/lib/aktions-leiste';
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
  * @type {ShouldRevalidateFunction}
@@ -268,7 +269,7 @@ export async function loader(args) {
   // eigenen Rundweg zur Storefront-API (DE 82 ms, TH 261 ms). Fehlerverhalten
   // wie zuvor: die Kopfzeile darf werfen, die Bewertung fällt auf den
   // Schnappschuss zurück, die Leiste wirft nie.
-  const [criticalData, googleRating, leistenWahl, lokalisierung] = await Promise.all([
+  const [criticalData, googleRating, leistenWahl, lokalisierung, aktion] = await Promise.all([
     loadCriticalData(args),
     ladeGoogleRating(args.context).catch(() => ({
       ...GOOGLE_RATING_FALLBACK_VOLL,
@@ -281,6 +282,9 @@ export async function loader(args) {
       .query(LOKALISIERUNG_QUERY, {cache: args.context.storefront.CacheLong()})
       .then((d) => d?.localization ?? null)
       .catch(() => null),
+    // Aktions-Leiste ganz oben (Black Friday, Pre-Sale; Metafeld
+    // qb_kopfleiste.aktion, app/lib/aktions-leiste.js). Wirft nie.
+    ladeAktion(args.context.storefront),
   ]);
 
   const {storefront, env} = args.context;
@@ -330,6 +334,7 @@ export async function loader(args) {
         istProduktion: isQiblancoProductionHost(args.request.url),
       }),
       ...leistenWahl,
+      aktion,
     },
     enableTrackingInPreview: env.PUBLIC_ENABLE_TRACKING_IN_PREVIEW === 'true',
     // Region-aware Consent-Policy (Job 20260718): Oxygen-Geo-Land + Streng-
