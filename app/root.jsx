@@ -179,7 +179,8 @@ import {
 } from '~/lib/einwilligung-schalter';
 import {EINWILLIGUNG_FASSUNG} from '~/lib/einwilligung-texte';
 import {freischaltungsDaten, ladeLeistenWahl} from '~/lib/qi-alpha-freischaltung';
-import {ladeAktion} from '~/lib/aktions-leiste';
+import {ladeAktion, AKTION_MESSFIXTUR_NAME} from '~/lib/aktions-leiste';
+import {istMessfixtur} from '~/lib/coming-home-live.server';
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
  * @type {ShouldRevalidateFunction}
@@ -269,6 +270,11 @@ export async function loader(args) {
   // eigenen Rundweg zur Storefront-API (DE 82 ms, TH 261 ms). Fehlerverhalten
   // wie zuvor: die Kopfzeile darf werfen, die Bewertung fällt auf den
   // Schnappschuss zurück, die Leiste wirft nie.
+  // Messfixtur des Formate-Prüfers nur auf der lokalen Bank (Kopf
+  // x-hbfmt-messfixtur an localhost; app/lib/coming-home-live.server.js):
+  // die zeitgesteuerte Aktions-Leiste bleibt dort aus, damit Gate 12 nicht
+  // an jeder Aktion kippt. Auf Oxygen immer false.
+  const aktionMessfixtur = istMessfixtur(args.request);
   const [criticalData, googleRating, leistenWahl, lokalisierung, aktion] = await Promise.all([
     loadCriticalData(args),
     ladeGoogleRating(args.context).catch(() => ({
@@ -284,7 +290,8 @@ export async function loader(args) {
       .catch(() => null),
     // Aktions-Leiste ganz oben (Black Friday, Pre-Sale; Metafeld
     // qb_kopfleiste.aktion, app/lib/aktions-leiste.js). Wirft nie.
-    ladeAktion(args.context.storefront),
+    // Messfixtur der lokalen Bank (Gate 12): fester Zustand „keine Aktion“.
+    ladeAktion(args.context.storefront, {messfixtur: aktionMessfixtur}),
   ]);
 
   const {storefront, env} = args.context;
@@ -336,6 +343,7 @@ export async function loader(args) {
       ...leistenWahl,
       aktion,
     },
+    aktionMessfixtur,
     enableTrackingInPreview: env.PUBLIC_ENABLE_TRACKING_IN_PREVIEW === 'true',
     // Region-aware Consent-Policy (Job 20260718): Oxygen-Geo-Land + Streng-
     // Regionen-Konfig als data-Attribute an den Client (tracker/qpx-loader).
@@ -721,6 +729,10 @@ export function Layout({children}) {
         <link rel="stylesheet" href={mehrErfahrenAStyles}></link>
         <link rel="stylesheet" href={landWaehrungStyles}></link>
         <link rel="stylesheet" href={kopfKnoepfeStyles}></link>
+        {/* Messfixtur der lokalen Bank (Gate 12): Beleg-Marke, kein Pixel. */}
+        {data?.aktionMessfixtur ? (
+          <meta name="qb-messfixtur" data-messfixtur={AKTION_MESSFIXTUR_NAME} />
+        ) : null}
       </head>
       <body>
         {einwilligungEigen && (

@@ -1,7 +1,7 @@
 // Aktions-Leiste (lib/aktions-leiste.js). Lauf: node --test.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {pruefeAktion, aktionLaeuft, zeigeAktionsLeiste, ladeAktion} from './aktions-leiste.js';
+import {pruefeAktion, aktionLaeuft, zeigeAktionsLeiste, ladeAktion, AKTION_MESSFIXTUR_NAME} from './aktions-leiste.js';
 
 const roh = JSON.stringify({
   text: 'Black Friday – spare jetzt 500 €', link: '/pages/bf-deals', art: 'aktion',
@@ -42,4 +42,16 @@ test('ladeAktion wirft nie', async () => {
   assert.equal((await ladeAktion(gut)).link, '/pages/bf-deals');
   assert.equal(await ladeAktion({query: async () => { throw new Error('x'); }}), null);
   assert.equal(await ladeAktion({query: async () => ({shop: {aktion: null}})}), null);
+});
+
+test('Messfixtur der Bank: kein Abruf, fester Zustand keine Aktion; ohne Fixtur unveraendert', async () => {
+  let abrufe = 0;
+  const sf = {query: async () => { abrufe += 1; return {shop: {aktion: {value: roh}}}; }};
+  assert.equal(await ladeAktion(sf, {messfixtur: true}), null);
+  assert.equal(abrufe, 0);
+  // Nur genau true schaltet: ein Wahrheitswert anderer Art (z. B. Kopf-Text) nie.
+  assert.equal((await ladeAktion(sf, {messfixtur: '1'}))?.text, 'Black Friday – spare jetzt 500 €');
+  assert.equal((await ladeAktion(sf))?.text, 'Black Friday – spare jetzt 500 €');
+  assert.equal(abrufe, 2);
+  assert.equal(AKTION_MESSFIXTUR_NAME, 'aktions-leiste');
 });
