@@ -1,5 +1,6 @@
 import {Link} from 'react-router';
 import {useLpPreis, waehrungVon} from '~/lib/lp-preis';
+import {usePreisMitStreichVon} from '~/components/reusables/PreisMitStreich';
 import {bruttoAnzeige, formatPreis} from '~/lib/markt-pricing';
 import {absoluteCanonical} from '~/lib/seo';
 import {isoMitZone} from '~/lib/datum';
@@ -380,11 +381,20 @@ function ZellQuelle({nummern = []}) {
  */
 export function HealyAlternativeSeite({products = []}) {
   const {preisLabelVon} = useLpPreis();
+  // Preisschild mit Streichpreis rechts (Karte, Vergleichstabelle), nur bei gepflegtem
+  // höherem Vergleichspreis (PreisMitStreich, Christian 29.11.2026); sonst byte-gleich.
+  const preisMitStreichVon = usePreisMitStreichVon();
+  const produktVon = (handle) => products.find((x) => x?.handle === handle);
   const preisVon = (handle) => {
-    const p = products.find((x) => x?.handle === handle);
+    const p = produktVon(handle);
     return p ? preisLabelVon(p) : null;
   };
+  const schildVon = (handle) => {
+    const p = produktVon(handle);
+    return p ? preisMitStreichVon(p) : null;
+  };
   const preis = preisVon('qione-2-pro');
+  const preisSchild = schildVon('qione-2-pro');
   const qione = products.find((x) => x?.handle === 'qione-2-pro');
   const preisEuro = qione && waehrungVon(qione) === 'EUR' ? preis : null;
 
@@ -434,9 +444,13 @@ export function HealyAlternativeSeite({products = []}) {
                   </td>
                   <td data-label="QiOne® 2 Pro">
                     {z.qione ??
-                      (preis
-                        ? `${preis} einmalig, ohne Folgekosten.`
-                        : 'Einmal bezahlt, ohne Folgekosten.')}
+                      (preisSchild ? (
+                        <>
+                          {preisSchild} einmalig, ohne Folgekosten.
+                        </>
+                      ) : (
+                        'Einmal bezahlt, ohne Folgekosten.'
+                      ))}
                     <ZellQuelle nummern={z.quellen.qione} />
                   </td>
                 </tr>
@@ -457,7 +471,7 @@ export function HealyAlternativeSeite({products = []}) {
           <h2>Healy oder Qi Blanco: für wen passt was?</h2>
           <ul className="hea__karten">
             {WAHL.map((k) => {
-              const p = k.handle ? preisVon(k.handle) : null;
+              const p = k.handle ? schildVon(k.handle) : null;
               return (
                 <li className="hea__karte" key={k.id} id={`wahl-${k.id}`}>
                   <h3>{k.titel}</h3>

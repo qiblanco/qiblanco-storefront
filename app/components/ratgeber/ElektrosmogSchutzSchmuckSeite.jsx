@@ -1,7 +1,8 @@
 import {useRef} from 'react';
 import {Link} from 'react-router';
 import {Image} from '@shopify/hydrogen';
-import {useLpPreis, waehrungVon} from '~/lib/lp-preis';
+import {waehrungVon} from '~/lib/lp-preis';
+import {usePreisMitStreichVon} from '~/components/reusables/PreisMitStreich';
 import {bruttoAnzeige, formatPreis} from '~/lib/markt-pricing';
 import {absoluteCanonical} from '~/lib/seo';
 import {istSchemaSicher} from '~/lib/koerpersperre';
@@ -144,11 +145,13 @@ function ProduktKarte({produkt, api, preis}) {
 export function ElektrosmogSchutzSchmuckSeite({products = [], land = 'DE'}) {
   const wurzel = useRef(null);
   useElinaBewegung(wurzel);
-  const {preisLabelVon} = useLpPreis();
+  // Kartenpreis mit Streichpreis rechts, nur bei gepflegtem höherem Vergleichspreis
+  // (PreisMitStreich, Christian 29.11.2026); ohne ihn byte-gleich wie bisher.
+  const preisMitStreichVon = usePreisMitStreichVon();
   const apiVon = (handle) => products.find((x) => x?.handle === handle) || null;
   const preisVon = (handle) => {
     const p = apiVon(handle);
-    return p ? preisLabelVon(p) : null;
+    return p ? preisMitStreichVon(p) : null;
   };
 
   return (

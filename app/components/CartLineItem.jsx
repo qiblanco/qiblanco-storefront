@@ -15,7 +15,8 @@ import {
   vorteilJeStueck,
   wunschnummerGratisText,
 } from '~/lib/qi-alpha-reservierung';
-import {formatPreis} from '~/lib/markt-pricing';
+import {formatPreis, streichAnzeige} from '~/lib/markt-pricing';
+import {PreisMitStreich, streichWennHoeher} from '~/components/reusables/PreisMitStreich';
 import {mitMarkeR} from '~/components/reusables/MarkeR';
 /**
  * A single line item in the cart. It displays the product image, title, price.
@@ -51,6 +52,27 @@ export function CartLineItem({layout, line}) {
   const betrag = (wert) => formatPreis(wert, waehrung, 'cart-cent');
   const wertGratis = addon ? gratisWert(line) : null;
   const vorteil = addon ? null : vorteilJeStueck(line);
+  // STREICHPREIS IM WARENKORB (Christian 29.11.2026: „überall da, wo der Preis vom
+  // QiOne 2 Pro gezeigt wird“): nur wenn die Variante einen höheren Vergleichspreis
+  // gepflegt hat. Vergleichspreis je Stück auf derselben Satz-Achse wie die Seite
+  // (streichAnzeige), mal Menge; ohne ihn bleibt die Zeile wie bisher (ProductPrice).
+  const vergleich = merchandise?.compareAtPrice;
+  const vergleichHoeher =
+    vergleich &&
+    merchandise?.price &&
+    Number.parseFloat(vergleich.amount) >
+      Number.parseFloat(merchandise.price.amount) + 0.005;
+  const streichJeStueck = vergleichHoeher
+    ? streichAnzeige(vergleich, product?.handle, marktLand)
+    : null;
+  const zeilenBetrag = Number.parseFloat(displayPrice.price.amount);
+  const zeilenStreich =
+    streichJeStueck != null && zeilenBetrag > 0 && !wertGratis
+      ? streichWennHoeher(
+          betrag(zeilenBetrag),
+          betrag(streichJeStueck * (line?.quantity || 1)),
+        )
+      : null;
 
   return (
     <li
@@ -98,7 +120,14 @@ export function CartLineItem({layout, line}) {
         {/* Nie "0 €" (Register F-056): eine Zeile, die der Server noch nicht
             bestätigt hat (isOptimistic), trägt noch keinen Preis. Bis dahin
             steht ein Platzhalter in Preishöhe da, damit nichts springt. */}
-        {parseFloat(displayPrice.price.amount) > 0 ? (
+        {zeilenStreich ? (
+          <div className="product-price" data-qb-preis="">
+            <PreisMitStreich
+              preis={betrag(zeilenBetrag)}
+              streich={zeilenStreich}
+            />
+          </div>
+        ) : parseFloat(displayPrice.price.amount) > 0 ? (
           <ProductPrice
             price={displayPrice.price}
             taxRate={displayPrice.taxRate}

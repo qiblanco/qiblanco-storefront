@@ -198,7 +198,11 @@ function SearchResultsPredictiveProducts({term, products, closeSearch}) {
                   <p>{product.title}</p>
                   <small>
                     {price && (
-                      <KachelPreis money={price} handle={product.handle} />
+                      <KachelPreis
+                        money={price}
+                        handle={product.handle}
+                        variante={product?.selectedOrFirstAvailableVariant}
+                      />
                     )}
                   </small>
                 </div>
