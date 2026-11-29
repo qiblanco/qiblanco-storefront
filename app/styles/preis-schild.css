@@ -153,17 +153,17 @@
   gap: 0 0.45em;
 }
 .qb-preis-paar .qb-preis-angebot {
-  color: var(--qb-preis-rot);
+  color: var(--qb-preis-rot, #b92200);
   font-weight: 600;
 }
 .qb-preis-paar .qb-preis-streich {
-  color: var(--qb-preis-tinte);
+  color: var(--qb-preis-tinte, #1d1d1f);
   font-weight: 400;
   font-size: 0.85em;
   text-decoration: line-through;
 }
 .as-dunkel .qb-preis-paar .qb-preis-angebot {
-  color: var(--qb-preis-rot-dunkel);
+  color: var(--qb-preis-rot-dunkel, #ff3b30);
 }
 .as-dunkel .qb-preis-paar .qb-preis-streich {
   color: inherit;
@@ -175,24 +175,24 @@
    Streichpreis in der Schrift des Bandes. */
 :is(.lp-a-product__price-row, .lp-b-product__price-row, .lp-d-product__price-row, .lp-vp-product__price-row):has(> sup[class$='__compare'])
   > :is(.lp-a-product__price, .lp-b-product__price, .lp-d-product__price, .lp-vp-product__price) {
-  color: var(--qb-preis-rot);
+  color: var(--qb-preis-rot, #b92200);
   font-weight: 700;
 }
 :is(.lp-a-product__price-row, .lp-b-product__price-row, .lp-d-product__price-row, .lp-vp-product__price-row)
   > sup:is(.lp-a-product__compare, .lp-b-product__compare, .lp-d-product__compare, .lp-vp-product__compare) {
-  color: var(--qb-preis-tinte);
+  color: var(--qb-preis-tinte, #1d1d1f);
   font-weight: 400;
   vertical-align: baseline;
   text-decoration: line-through;
 }
 .lp-vp-final-cta__price-row:has(> sup.lp-vp-final-cta__compare) > .lp-vp-final-cta__price-value {
-  color: var(--qb-preis-rot);
+  color: var(--qb-preis-rot, #b92200);
 }
 :is(.lp-a3, .lp-b3, .lp-d3, .lp-ts3) .lp-vp-final-cta__price-row:has(> sup.lp-vp-final-cta__compare) > .lp-vp-final-cta__price-value {
-  color: var(--qb-preis-rot-dunkel);
+  color: var(--qb-preis-rot-dunkel, #ff3b30);
 }
 .lp-vp-final-cta__price-row > sup.lp-vp-final-cta__compare {
-  color: var(--qb-preis-tinte);
+  color: var(--qb-preis-tinte, #1d1d1f);
   font-weight: 400;
 }
 :is(.lp-a3, .lp-b3, .lp-d3, .lp-ts3) .lp-vp-final-cta__price-row > sup.lp-vp-final-cta__compare {
