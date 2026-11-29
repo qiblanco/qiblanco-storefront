@@ -316,6 +316,27 @@
   white-space: nowrap;
 }
 
+/* PREIS ROT, STREICHPREIS SCHWARZ DANEBEN (Christian 29.11.2026, Job 20261129-prio1-
+   shop-sticky-kaufleiste-preis-rot-streichpreis-schwarz-de-us): nur wenn die
+   Aufrufstelle einen Streichpreis reicht (Shopify-Vergleichspreis höher als der
+   Preis). Ohne ihn bleibt der Preis in der Grundfarbe. Rot = Qi-Alpha-Rot
+   (--tas-rot, the-alpha-produkt.css), Streichpreis in der Tinte, eine Stufe kleiner. */
+.tas-schlussleiste-preise {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tas-s-1);
+  white-space: nowrap;
+}
+.tas-schlussleiste-betrag--angebot {
+  color: var(--tas-rot);
+}
+.tas-schlussleiste-streich {
+  font-size: var(--tas-fs-1);
+  font-weight: 400;
+  color: var(--tas-tinte);
+  white-space: nowrap;
+}
+
 .tas-schlussleiste-knopf {
   flex: 1 1 auto;
   min-width: 0;
