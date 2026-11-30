@@ -198,8 +198,10 @@ test('produktMeta setzt KEIN twitter:card ohne og:image', () => {
   // Die Deckungsbedingung: `summary_large_image` sagt ein großes Bild zu.
   // Ohne og:image wäre das eine Zusage ohne Träger, und die Karte fällt beim
   // Teilen auf einen nackten Link zurück.
+  // Pfad OHNE eigenes Teilbild (app/lib/teilen-vorschau.js, 30.11.2026):
+  // qione-2-pro traegt seitdem immer seine 1200x630-Karte.
   const m = produktMeta({
-    pfad: '/products/qione-2-pro',
+    pfad: '/products/ohne-teilbild',
     titel: 'QiOne® 2 Pro | Qi Blanco',
     produkt: PRODUKT,
   });
