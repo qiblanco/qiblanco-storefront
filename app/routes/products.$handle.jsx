@@ -33,6 +33,7 @@ import {
 import {istVorlageOhneIndexwert} from '~/lib/vorlagen-ohne-indexwert';
 import {brotkrumeSchema, produktSchema} from '~/lib/produkt-schema';
 import {MARKE, produktBeschreibung} from '~/lib/produkt-seo';
+import {teilenBildTags} from '~/lib/teilen-vorschau';
 import {StarRating, SterneSprung} from '~/components/reusables/StarRating';
 import {fremdHtmlMitBildAuszeichnung} from '~/lib/fremd-html-bilder';
 import {appleSeiteLaden, appleSeiteFuerPfad} from '~/lib/apple-seiten';
@@ -122,7 +123,12 @@ export const meta = ({data}) => {
   const bildUrl =
     data?.product?.selectedOrFirstAvailableVariant?.image?.url ??
     data?.product?.images?.nodes?.[0]?.url;
-  if (bildUrl) {
+  // Eigene 1200x630-Karte je Produkt (Christian 30.11.2026, ~/lib/teilen-
+  // vorschau, z. B. Necklace 2) vor dem quadratischen Produktbild.
+  const karteTags = teilenBildTags(`/products/${data?.product?.handle}`);
+  if (karteTags.length) {
+    descriptoren.push(...karteTags);
+  } else if (bildUrl) {
     descriptoren.push({property: 'og:image', content: bildUrl});
     // Twitter-Karte in derselben Bedingung wie das og:image und in derselben
     // Form wie in produktMeta() (app/lib/produkt-seo.js) — Begründung dort.

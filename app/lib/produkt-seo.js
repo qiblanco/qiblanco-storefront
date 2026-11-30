@@ -47,6 +47,7 @@
 // könnte diese Datei sonst gar nicht laden.
 import {absoluteCanonical} from './seo.js';
 import {brotkrumeSchema, produktSchema} from './produkt-schema.js';
+import {teilenBild} from './teilen-vorschau.js';
 
 /**
  * Markenname für den Titel-Suffix im Suchergebnis.
@@ -444,7 +445,20 @@ export function produktMeta({pfad, titel, bildUrl, produkt, marktLand}) {
     descriptoren.splice(1, 0, {name: 'description', content: beschreibung});
     descriptoren.push({property: 'og:description', content: beschreibung});
   }
-  if (bildUrl) {
+  // Link-Vorschau 1200x630 je Produkt (Christian 30.11.2026, ~/lib/teilen-
+  // vorschau): gibt es für den Pfad eine eigene Karte, gewinnt sie vor dem
+  // quadratischen Shopify-Produktbild; sonst bleibt alles wie bisher.
+  const karte = teilenBild(pfad);
+  if (karte) {
+    descriptoren.push(
+      {property: 'og:image', content: karte.url},
+      {property: 'og:image:width', content: String(karte.breite)},
+      {property: 'og:image:height', content: String(karte.hoehe)},
+      {property: 'og:image:alt', content: karte.alt},
+      {name: 'twitter:image', content: karte.url},
+      {name: 'twitter:card', content: 'summary_large_image'},
+    );
+  } else if (bildUrl) {
     descriptoren.push({property: 'og:image', content: bildUrl});
     // Twitter-Karte. Sie steht ABSICHTLICH in derselben Bedingung wie das
     // og:image und nicht daneben: `summary_large_image` sagt einem Netzwerk
