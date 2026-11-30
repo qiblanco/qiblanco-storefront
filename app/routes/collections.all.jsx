@@ -9,7 +9,8 @@ import {
 } from '~/lib/seo';
 import {istVorlageOhneIndexwert} from '~/lib/vorlagen-ohne-indexwert';
 import {ohneAusgeschlossene} from '~/lib/such-ausschluss';
-import {kollektionSignale, teilbild} from '~/lib/kollektion-seo';
+import {kollektionSignale} from '~/lib/kollektion-seo';
+import {MARKENBILD} from '~/lib/teilen-vorschau';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
 import {AppleSeite} from '~/components/apple-seite/AppleSeite';
 import {AppleAnna} from '~/components/apple-seite/AppleSektionen';
@@ -50,7 +51,12 @@ export const meta = ({data}) => {
       pfad: '/collections/all',
       titel,
       name: 'Alle Produkte',
-      bild: teilbild({erstesProdukt: produkte[0], name: 'Alle Produkte'}),
+      // Link-Vorschau r2 (Christian 30.11.2026, PR-Manager letztes Wort): das
+      // erste Produkt der Seite lieferte ein altes 600x600-Bild des QiOne der
+      // ersten Generation. Beim Teilen zeigt die Übersicht jetzt das Markenbild
+      // 1200x630 (QiOne® 2 Pro im goldenen Lichtfeld) aus ~/lib/teilen-vorschau.
+      // Rückweg: diese Zeile wieder auf teilbild({erstesProdukt: …}) stellen.
+      bild: MARKENBILD,
       // KEIN AUSGESCHLOSSENES PRODUKT IN DER ItemList (Befund einer
       // unabhaengigen Gegenpruefung, 2026-09-12): /collections/all nannte auf
       // Position 7 und 8 die Handles pjdz538hgs0 und 8kendiw34hd — beide

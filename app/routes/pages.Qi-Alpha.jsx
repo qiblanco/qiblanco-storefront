@@ -97,7 +97,9 @@ function seitenSchema() {
 export const meta = () => [
   {title: 'Qi Alpha®, Limited 1st. Edition 111/111 | Qi Blanco'},
   {name: 'description', content: BESCHREIBUNG},
-  {property: 'og:title', content: 'Qi Alpha®, Limited 1st. Edition 111/111'},
+  // Link-Vorschau-Titel (30.11.2026, PR-Manager letztes Wort: der alte Titel lag über
+  // LIX 40; Text über qiblanco-texte, akte 8a7ec61a2cd3956c). <title> bleibt.
+  {property: 'og:title', content: 'Qi Alpha®: echter Diamant, nur 111 Stück | Qi Blanco'},
   {property: 'og:image', content: TEILBILD},
   canonicalLink(KANON_PFAD),
   ...seitenSchema(),
