@@ -76,6 +76,7 @@ export const TEXT = {
     plz: 'Postleitzahl',
     ort: 'Ort',
     land: 'Land',
+    telefon: 'Telefon',
     gkKnopf: 'Geschäftskonto anlegen und anmelden',
     gkSpeichern: 'Geschäftsadresse speichern',
     prueft: 'Wird bei der EU geprüft …',
@@ -125,6 +126,7 @@ export const TEXT = {
     plz: 'Postal code',
     ort: 'City',
     land: 'Country',
+    telefon: 'Phone',
     gkKnopf: 'Create business account and sign in',
     gkSpeichern: 'Save business address',
     prueft: 'Checking with the EU …',
@@ -195,6 +197,7 @@ export function datenAusFormular(form, sp) {
   const daten = {
     firma: feld('firma', 120),
     uid: uidNorm(feld('uid', 30)),
+    telefon: feld('telefon', 30),
     sprache: sp,
     adresse: {
       anschrift: feld('anschrift', 120),
@@ -204,7 +207,9 @@ export function datenAusFormular(form, sp) {
     },
   };
   const a = daten.adresse;
-  if (!daten.firma || !daten.uid || !a.anschrift || !a.plz || !a.ort || !LAND_CODES.has(a.land)) {
+  // Christian 30.11.2026: „Und Telefonnummer ist bei uns immer Pflicht.“ (mindestens 6 Ziffern, wie am Server)
+  const telefonOk = daten.telefon.replace(/\D/g, '').length >= 6;
+  if (!daten.firma || !daten.uid || !a.anschrift || !a.plz || !a.ort || !LAND_CODES.has(a.land) || !telefonOk) {
     return {fehler: t.fehlt, daten};
   }
   if (!uidFormOk(daten.uid)) return {fehler: t.uidForm, daten};

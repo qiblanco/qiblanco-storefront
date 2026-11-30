@@ -165,6 +165,10 @@ export function FirmenFormular({sp, action, knopf, vorbelegung, fehler, art}) {
           <input id="gk-ort" name="ort" type="text" autoComplete="address-level2" required defaultValue={a.ort || ''} />
         </label>
       </div>
+      <label htmlFor="gk-telefon">
+        <span>{t.telefon}</span>
+        <input id="gk-telefon" name="telefon" type="tel" autoComplete="tel" inputMode="tel" required defaultValue={v.telefon || ''} />
+      </label>
       {fehler ? (
         <p className="konto-fehler" role="alert">
           {fehler}
