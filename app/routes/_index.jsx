@@ -3,7 +3,6 @@ import {HomepageSections} from '~/components/homepage/HomepageSections';
 import externeStimmenStyles from '~/styles/externe-stimmen.css?url';
 import {canonicalLink, absoluteCanonical} from '~/lib/seo';
 import {entityGraph} from '~/lib/entity-schema';
-import {MARKENBILD} from '~/lib/teilen-vorschau';
 import startseiteStyles from '~/styles/startseite.css?url';
 import {entscheideSeitenExperiment} from '~/lib/experiment-weiche.server';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
@@ -71,8 +70,9 @@ const BESCHREIBUNG =
  * ausdrücklich mitgegeben, damit das ausgelieferte Bild eine feste, zu
  * og:image:width passende Größe hat und nicht von Shopify-Defaults abhängt.
  */
-// Bis 30.11.2026 stand hier OG_BILD (qiblanco-com-qione-2-pro-transparent_1
-// .webp, 1024x1024); seitdem ~/lib/teilen-vorschau MARKENBILD (1200x630).
+const OG_BILD =
+  'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
+  'qiblanco-com-qione-2-pro-transparent_1.webp?width=1024';
 
 /**
  * @type {MetaFunction}
@@ -120,15 +120,15 @@ export const meta = ({matches}) => {
     // Offen und bewusst so benannt: ein eigens gebautes 1200x630-Sharebild
     // wäre besser als ein freigestelltes Produktfoto. Das ist eine Gestaltungs-
     // aufgabe, kein Head-Tag — siehe RESULT des Auftrags.
-    // NACHTRAG 30.11.2026 (Christian: „starkes Markenbild mit Produkt statt
-    // Logo"): das offene 1200x630-Sharebild ist gebaut, ~/lib/teilen-vorschau.
-    // Querformat = große Karte in WhatsApp/Facebook statt kleinem Quadrat.
-    // Rückweg: das frühere Bild steht im Vermerk oben.
-    {property: 'og:image', content: MARKENBILD.url},
-    {property: 'og:image:width', content: String(MARKENBILD.breite)},
-    {property: 'og:image:height', content: String(MARKENBILD.hoehe)},
-    {property: 'og:image:alt', content: MARKENBILD.alt},
-    {name: 'twitter:image', content: MARKENBILD.url},
+    {property: 'og:image', content: OG_BILD},
+    {property: 'og:image:type', content: 'image/png'},
+    {property: 'og:image:width', content: '1024'},
+    {property: 'og:image:height', content: '1024'},
+    // Alt-Text in Kundensprache (Schutz/Alltag), nicht im Fachbegriff.
+    {
+      property: 'og:image:alt',
+      content: 'QiOne® 2 Pro von Qi Blanco – das Gerät für den Alltag',
+    },
     // Twitter-Karte (PR-#103-Restposten, 2026-09-05). Live gemessen trug am
     // 2026-09-05 nur die Studien-Familie ein `twitter:card`; die Startseite
     // hatte einen vollständigen og-Satz INKLUSIVE Bild und trotzdem keine
