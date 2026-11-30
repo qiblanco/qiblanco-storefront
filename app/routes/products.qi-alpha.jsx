@@ -18,6 +18,7 @@ import {TheAlphaWissen} from '~/components/the-alpha-shop/TheAlphaWissen';
 import {TheAlphaFaq} from '~/components/campaign/TheAlphaFaq';
 import {produktMeta, MARKE} from '~/lib/produkt-seo';
 import {istVorschauNoindex} from '~/lib/vorschau-noindex';
+import {teilenSatz} from '~/lib/teilen-vorschau';
 import {QM_ADDONS_QUERY, QM_HANDLES} from '~/lib/qi-master-addons';
 
 /** Der kanonische Pfad dieser Kaufseite (Christian Z4, 25.10.2026). */
@@ -138,6 +139,17 @@ export const meta = ({data}) => {
       // Statisch, nicht noindexMeta(): das Zufahrts-Gate (hb-deploy) liest
       // das Literal in meta() und erspart dann den Zufahrts-Beleg.
       {name: 'robots', content: 'noindex,nofollow'},
+      // Link-Vorschau r2 (Christian 30.11.2026, PR-Manager letztes Wort): ohne
+      // og:image fiel WhatsApp auf das Favicon zurück, also auf das Logo. Jetzt die
+      // Qi-Alpha-Karte 1200x630 plus Titel; Beschreibung = Bestandstext der Qi-Alpha-
+      // Seite (pages.Qi-Alpha.jsx). Kein canonical, noindex bleibt.
+      // Rückweg: diese Zeile entfernen.
+      ...teilenSatz(THE_ALPHA_PDP_PFAD, {
+        titel: `${data?.product?.title ?? 'Qi Alpha®'} | ${MARKE}`,
+        beschreibung:
+          'Qi Alpha® mit Diamant, Limited 1st. Edition: 111 Stück, jedes mit eigener Nummer der Alpha-Serie. Jetzt exklusiv reservieren.',
+        typ: 'product',
+      }),
     ];
   }
   return produktMeta({

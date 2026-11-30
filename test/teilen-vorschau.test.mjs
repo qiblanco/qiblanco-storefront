@@ -62,3 +62,11 @@ test('Produktseiten hängen an keiner Aktionsuhr', () => {
   const spaeter = Date.parse('2027-06-01T00:00:00Z');
   assert.match(teilenBildTags('/products/qibracelet', spaeter)[0].content, /qibracelet/);
 });
+
+test('Qi-Alpha-Vorschauseite: Karte statt Favicon-Logo', () => {
+  const t = teilenSatz('/products/qi-alpha', {titel: 'Qi Alpha® | Qi Blanco', typ: 'product'});
+  const bild = t.filter((x) => x.property === 'og:image').map((x) => x.content);
+  assert.equal(bild.length, 1);
+  assert.match(bild[0], /qialpha/);
+  assert.doesNotMatch(bild[0].toLowerCase(), /logo/);
+});
