@@ -167,9 +167,8 @@ export const FAQ_ALLTAG = [
       'eine Bohrung von 2,5 mm Durchmesser. Dazu passt Necklace 2 in 750er ethischem Vollgold oder ' +
       'Chirurgenstahl, ideal geeignet für Qi Alpha® und QiOne® 2 Pro, Lieferung im März 2027. Das ' +
       'Baumwollbändchen, das dabeiliegt, schenken wir dir, damit du ihn gleich tragen kannst, und du ' +
-      'kannst es jederzeit gegen deine Lieblingskette tauschen. Denk nur daran, dass Ketten aus Metall, ' +
-      'auch aus Edelstahl, härter sind als das Gehäuse und es verkratzen können. Und wenn du gar nichts ' +
-      'um den Hals tragen möchtest, steckst du ihn einfach in die Hosentasche.',
+      'kannst es jederzeit gegen eine andere Kette tauschen. Und wenn du gar nichts um den Hals tragen ' +
+      'möchtest, steckst du ihn einfach in die Hosentasche.',
     quelle:
       'app/data/product-faqs.js, Items „Wie sollte ich den QiOne® tragen?" und „Kann ich den QiOne® ' +
       'an einer anderen Kette tragen?". BEWUSST WEGGELASSEN: der Satz „Der Effekt wird mit ' +
