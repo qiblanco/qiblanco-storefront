@@ -23,6 +23,11 @@ const BF_DEAL_CODES = {
   // (bf-deals-daten.js linkJeLaenge). BF26-PRO-13GLX gilt nur noch für 2x QiOne
   // 2 Pro; der Code selbst bleibt unverändert (E1, Elina 13.11.).
   'qione-2-pro-necklace': [],
+  // Auswahl „Ohne Kette · mit Baumwollband“ desselben Deals (Christian 30.11.2026):
+  // QiOne® 2 Pro 1.238 € − 206 € je Stück = 1.032 € (= Deal-Preis 1.082 € − 50 €).
+  // Mindestmenge 1, Ende wie BF (03.12. 23:59 Berlin). Kennung aus bf-deals-daten
+  // (ohneKette.id), gesendet vom Kaufknopf nur bei dieser Wahl.
+  'qione-2-pro-baumwollband': ['BF26-BAND-K7Q4M'],
   qibracelet: ['BF26-BRACELET-GM5JJ'],
   'qihome-air': ['BF26-QIHOME-2DP8H'],
   // Kakao ohne Code seit 24.11.2026 (Christian, „wie US“): die BF-Bundles kosten
@@ -34,7 +39,8 @@ const BF_DEAL_CODES = {
 
 /** Codes eines Deals, nur im Zeitfenster; sonst leer. */
 export function bfDealCodes(dealId, jetzt = Date.now()) {
-  if (!bfDeal(dealId) || !bfDealZeitAktiv(jetzt)) return [];
+  const bekannt = Boolean(bfDeal(dealId)) || dealId === 'qione-2-pro-baumwollband';
+  if (!bekannt || !bfDealZeitAktiv(jetzt)) return [];
   return BF_DEAL_CODES[dealId] ?? [];
 }
 

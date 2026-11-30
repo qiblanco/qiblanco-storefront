@@ -333,6 +333,20 @@ export function laengenKacheln(produkt, ersatzCm = [], {nurLieferbar = false} = 
     .map((x) => ({schluessel: `laenge-${x.cm}`, ...x}));
 }
 
+/**
+ * „Ohne Kette · mit Baumwollband“ (BF-Deal QiOne® 2 Pro + Necklace, Christian
+ * 30.11.2026): eine Karte nach den Längen, immer lieferbar. Sind alle Längen
+ * ausverkauft, ist sie die einzige lieferbare und damit die Vorwahl
+ * (startLaenge). `ohne` = bf-deals-daten ohneKette, sonst unverändert.
+ */
+export function mitOhneKette(kacheln, ohne = null) {
+  if (!ohne) return kacheln ?? [];
+  return [
+    ...(kacheln ?? []),
+    {schluessel: 'laenge-ohne', cm: ohne.wert, verfuegbar: true, varianteId: null, ohne: true},
+  ];
+}
+
 /** Vorwahl: die gewünschte Länge, wenn lieferbar, sonst die erste lieferbare. */
 export function startLaenge(kacheln, vorwahl = null) {
   const lieferbar = (kacheln ?? []).filter((k) => k.verfuegbar);

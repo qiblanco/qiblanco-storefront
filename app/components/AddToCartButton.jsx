@@ -1,6 +1,6 @@
 import {CartForm} from '@shopify/hydrogen';
 import {useBfDealSeite} from '~/components/black-friday-2026/DealGalerie';
-import {bfDealZeilen} from '~/components/black-friday-2026/bf-deals-daten';
+import {bfDealKennung, bfDealZeilen} from '~/components/black-friday-2026/bf-deals-daten';
 
 /**
  * @param {{
@@ -40,7 +40,7 @@ export function AddToCartButton({
     return (
       <CartForm
         route="/cart"
-        inputs={{lines: dealZeilen, bfDeal: dealSeite.deal}}
+        inputs={{lines: dealZeilen, bfDeal: bfDealKennung(dealSeite, lines) ?? dealSeite.deal}}
         action={CartForm.ACTIONS.LinesAdd}
       >
         {(fetcher) => (

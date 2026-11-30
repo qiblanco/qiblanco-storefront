@@ -1,0 +1,73 @@
+// node --test app/components/black-friday-2026/bf-ohne-kette.test.mjs
+// „Ohne Kette · mit Baumwollband“ im Deal QiOne® 2 Pro + Necklace (Christian 30.11.2026):
+// Warenkorbzeile, Code-Kennung, Preis der Wahl. Die Längen bleiben unverändert.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {bfDeal, bfDealKennung, bfDealLink, bfDealZeilen, bfOhneKettePreis} from './bf-deals-daten.js';
+import {bfDealCodes, bfDealCodesNachHinzufuegen} from './bf-deal-codes.server.js';
+
+const JETZT = Date.parse('2026-12-01T12:00:00Z');
+const NACH_ENDE = Date.parse('2026-12-05T12:00:00Z');
+const SEITE = {handle: 'pjdz538hgs0', deal: 'qione-2-pro-necklace', basis: 'pjdz538hgs0', art: 'alpha-angebot'};
+const wahl = (wert) => [{attributes: [{key: 'Kettenlänge', value: wert}]}];
+
+test('Ohne Kette legt den QiOne 2 Pro allein in den Warenkorb, unter eigener Kennung', () => {
+  assert.equal(bfDealLink(SEITE, wahl('ohne')), '/cart/39680087326790:1');
+  assert.equal(bfDealKennung(SEITE, wahl('ohne')), 'qione-2-pro-baumwollband');
+  assert.deepEqual(bfDealZeilen(SEITE, wahl('ohne')), [
+    {
+      merchandiseId: 'gid://shopify/ProductVariant/39680087326790',
+      quantity: 1,
+      attributes: [{key: '_bf_deal', value: 'qione-2-pro-baumwollband'}],
+    },
+  ]);
+});
+
+test('Längen bleiben das Bündel, unter der Deal-Kennung', () => {
+  assert.equal(bfDealLink(SEITE, wahl('45 cm')), '/cart/53739513544972:1');
+  assert.equal(bfDealKennung(SEITE, wahl('45 cm')), 'qione-2-pro-necklace');
+  assert.equal(bfDealLink(SEITE, wahl('33 cm')), null);
+});
+
+test('Code nur für Ohne Kette und nur bis BF-Ende; Kette bleibt ohne Code', () => {
+  assert.deepEqual(bfDealCodes('qione-2-pro-baumwollband', JETZT), ['BF26-BAND-K7Q4M']);
+  assert.deepEqual(bfDealCodes('qione-2-pro-necklace', JETZT), []);
+  assert.deepEqual(bfDealCodes('qione-2-pro-baumwollband', NACH_ENDE), []);
+  assert.deepEqual(bfDealCodesNachHinzufuegen(['BF26-PRO-13GLX'], 'qione-2-pro-baumwollband', JETZT), [
+    'BF26-PRO-13GLX',
+    'BF26-BAND-K7Q4M',
+  ]);
+});
+
+test('Preis der Wahl: 1.032 statt 1.238 € in Euro, im Land im selben Verhältnis', () => {
+  const deal = bfDeal('qione-2-pro-necklace');
+  assert.deepEqual(bfOhneKettePreis(deal, 1082, 1332, 'EUR'), {preis: 1032, streich: 1238});
+  assert.equal(1082 - bfOhneKettePreis(deal, 1082, 1332, 'EUR').preis, 50);
+  const chf = bfOhneKettePreis(deal, 1100, 1354, 'CHF');
+  assert.equal(chf.preis, Math.round((1100 * 1032) / 1082));
+  assert.ok(chf.streich > chf.preis);
+  // ohne Daten: unverändert
+  assert.deepEqual(bfOhneKettePreis(bfDeal('2x-qione-2-pro'), 1976, 2476, 'EUR'), {preis: 1976, streich: 2476});
+});
+
+test('Letzte Kette weg: Ohne Kette bleibt wählbar und ist vorausgewählt; sonst bleibt die Länge Vorwahl', async () => {
+  const {laengenKacheln, mitOhneKette, startLaenge} = await import('../product-pages/alpha-vorlage-logik.js');
+  const ohne = bfDeal('qione-2-pro-necklace').ohneKette;
+  const kette = (verfuegbarS) => ({
+    variants: {
+      nodes: [
+        {id: 'v40', title: 'XS - 40 cm', availableForSale: false},
+        {id: 'v45', title: 'S - 45cm', availableForSale: verfuegbarS},
+        {id: 'v60', title: 'L - 60 cm', availableForSale: false},
+      ],
+    },
+  });
+  const mitS = mitOhneKette(laengenKacheln(kette(true), [], {nurLieferbar: true}), ohne);
+  assert.deepEqual(mitS.map((k) => k.cm), [45, 'ohne']);
+  assert.equal(startLaenge(mitS, 60), 45);
+  const ohneS = mitOhneKette(laengenKacheln(kette(false), [], {nurLieferbar: true}), ohne);
+  assert.deepEqual(ohneS.map((k) => k.cm), ['ohne']);
+  assert.equal(startLaenge(ohneS, 60), 'ohne');
+  // andere Seiten (ohne Daten): unverändert
+  assert.deepEqual(mitOhneKette(laengenKacheln(kette(false), [], {nurLieferbar: true}), null), []);
+});
