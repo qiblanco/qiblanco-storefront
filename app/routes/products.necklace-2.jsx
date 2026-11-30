@@ -87,7 +87,7 @@ const NECKLACE_2_QUERY = `#graphql
       handle
       descriptionHtml
       description
-      images(first: 10) { nodes { id url altText width height } }
+      images(first: 20) { nodes { id url altText width height } }
       options { name optionValues { name firstSelectableVariant { ...Necklace2Variante } } }
       selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {
         ...Necklace2Variante
