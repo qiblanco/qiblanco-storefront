@@ -6,8 +6,6 @@
 // noindex wie die B-Fassung: die Deals sind bis 27.11. nur für Pre-Access-Mitglieder gedacht.
 // Rückbau: diese Datei löschen, dann rendert pages.$handle.jsx wieder die Shopify-Seite.
 // loader mit (EL-20261111-f72ec899): er sagt der Seite, welche BF-Deal-Seiten der Shop schon ausliefert.
-import {teilenSatz} from '../lib/teilen-vorschau';
-
 export {default, links, loader} from './pages.bf-deals-b';
 
 // Geschlossene Funnel-Seite wie Qi Alpha: kein Menü, kein Fuß, Kopf nur mit Marke, Konto und Warenkorb
@@ -15,13 +13,9 @@ export {default, links, loader} from './pages.bf-deals-b';
 // Eigenes Merkmal dieser Adresse, unabhängig von pages.bf-deals-b. Rückweg: diese Zeile entfernen.
 export const handle = {bfFunnel: true};
 
-// Link-Vorschau (Christian 30.11.2026): beim Teilen per WhatsApp & Co. zeigte die Seite nur das Logo. Jetzt das
-// BF-Banner 1200x630 plus Titel/Beschreibung mit Nutzen aus ~/lib/teilen-vorschau; nur Meta, kein Seiteninhalt,
-// kein canonical (noindex bleibt). Rückweg: die teilenSatz-Zeile entfernen.
 export const meta = () => [
   {title: 'Black Friday Deals | Qi Blanco'},
   {name: 'robots', content: 'noindex,nofollow'},
-  ...teilenSatz('/pages/bf-deals', {titel: 'Black Friday Deals | Qi Blanco'}),
 ];
 
 export function headers() {
