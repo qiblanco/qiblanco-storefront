@@ -48,7 +48,7 @@ function formular(felder) {
   for (const [k, v] of Object.entries(felder)) f.set(k, v);
   return f;
 }
-const FIRMA = {firma: 'Empresa Teste Lda', uid: 'pt 500 697 256', anschrift: 'Rua Teste 1', plz: '1000-001', ort: 'Lisboa', land: 'PT', lang: 'en'};
+const FIRMA = {firma: 'Empresa Teste Lda', uid: 'pt 500 697 256', anschrift: 'Rua Teste 1', plz: '1000-001', ort: 'Lisboa', land: 'PT', telefon: '+351 21 000 0000', lang: 'en'};
 
 test('Privat: Knopf zur unveränderten Anmeldung, Rücksprung nur eigene Pfade', async () => {
   const r = await anm.ladeAnmelden({request: new Request('https://qiblanco.com/account/anmelden?return_to=%2Fproducts%2Fqi-alpha'), context: kontext()}, '');
@@ -87,6 +87,10 @@ test('Geschäftlich unvollständig: Satz statt Weiterleitung, nichts gemerkt', a
   assert.ok(res.fehler);
   assert.equal(ctx.session.get(lib.SESSION_SCHLUESSEL), undefined);
   assert.equal(lib.datenAusFormular(formular({...FIRMA, uid: '12345'}), 'de').fehler, lib.TEXT.de.uidForm);
+  // Telefon ist Pflicht (Christian 30.11.2026), mindestens 6 Ziffern
+  assert.equal(lib.datenAusFormular(formular({...FIRMA, telefon: ''}), 'de').fehler, lib.TEXT.de.fehlt);
+  assert.equal(lib.datenAusFormular(formular({...FIRMA, telefon: '+351'}), 'de').fehler, lib.TEXT.de.fehlt);
+  assert.equal(lib.datenAusFormular(formular(FIRMA), 'de').daten.telefon, '+351 21 000 0000');
 });
 
 test('NAHT zur Tür: Felder, Kundentoken und bestaetigt', async () => {
@@ -112,6 +116,7 @@ test('NAHT zur Tür: Felder, Kundentoken und bestaetigt', async () => {
     const b = JSON.parse(g2.init.body);
     assert.deepEqual(Object.keys(b.adresse).sort(), ['anschrift', 'land', 'ort', 'plz']);
     assert.equal(b.firma, 'Empresa Teste Lda');
+    assert.equal(b.telefon, '+351 21 000 0000');
     // ohne Kundentoken geht keine Anmeldung an die Tür
     const n = gesehen.length;
     const ohne = await srv.anmelden(kontext({token: ''}), daten);
