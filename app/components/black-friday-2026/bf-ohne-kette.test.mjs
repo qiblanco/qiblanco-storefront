@@ -91,3 +91,30 @@ test('NAHT Karte -> Zeile -> Deal-Knopf: Ohne Kette ist kaufbar, auch wenn das B
   assert.deepEqual(warenkorbZeilen(buendel, null, laengenAttribut(45)), []);
   assert.deepEqual(laengenAttribut(45), [{key: 'Kettenlänge', value: '45 cm'}]);
 });
+
+test('Letzte Kette weg: die Seite verspricht keine Kette mehr (Challenger-Befund 30.11.2026)', async () => {
+  const {laengenKacheln, mitOhneKette, nurOhneKette} = await import('../product-pages/alpha-vorlage-logik.js');
+  const ohne = bfDeal('qione-2-pro-necklace').ohneKette;
+  const kette = (verfuegbarS) => ({
+    variants: {
+      nodes: [
+        {id: 'v40', title: 'XS - 40 cm', availableForSale: false},
+        {id: 'v45', title: 'S - 45cm', availableForSale: verfuegbarS},
+      ],
+    },
+  });
+  // Nur noch „Ohne Kette“ (auch wenn ausverkaufte Längen sichtbar bleiben): Band-Schritt ohne Maßband.
+  assert.equal(nurOhneKette(mitOhneKette(laengenKacheln(kette(false), [], {nurLieferbar: true}), ohne)), true);
+  assert.equal(nurOhneKette(mitOhneKette(laengenKacheln(kette(false), [], {nurLieferbar: false}), ohne)), true);
+  // Eine Länge lieferbar: Längen-Schritt wie bisher.
+  assert.equal(nurOhneKette(mitOhneKette(laengenKacheln(kette(true), [], {nurLieferbar: true}), ohne)), false);
+  // Andere Seiten ohne Ohne-Karte: nie Band-Schritt.
+  assert.equal(nurOhneKette(laengenKacheln(kette(false), [], {nurLieferbar: false})), false);
+  assert.equal(nurOhneKette([]), false);
+  // Texte für „Ohne Kette“: keine Kette, kein Maßband, kein „+ Necklace“.
+  for (const t of [ohne.produkt, ohne.kurzzeile, ohne.summeTitel, ohne.schritt.auszeichnung, ohne.schritt.titel]) {
+    assert.ok(t && !/Kette|Necklace|Maßband|Länge/.test(t), t);
+  }
+  assert.match(ohne.summeTitel, /Baumwollband/);
+  assert.match(ohne.kurzzeile, /Baumwollband/);
+});

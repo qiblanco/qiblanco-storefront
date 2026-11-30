@@ -351,6 +351,17 @@ export function mitOhneKette(kacheln, ohne = null) {
   ];
 }
 
+/**
+ * Nur noch „Ohne Kette“ kaufbar? Wahr, wenn die Ohne-Karte da ist und keine
+ * Kettenlänge lieferbar ist. Dann zeigt der Schritt kein Maßband und keine
+ * Grenzregel „Zwischen zwei Längen …“ (Challenger-Befund 30.11.2026: eine Karte,
+ * aber Messanleitung für Längen).
+ */
+export function nurOhneKette(kacheln) {
+  const k = kacheln ?? [];
+  return k.some((l) => l.ohne) && !k.some((l) => !l.ohne && l.verfuegbar);
+}
+
 /** Vorwahl: die gewünschte Länge, wenn lieferbar, sonst die erste lieferbare. */
 export function startLaenge(kacheln, vorwahl = null) {
   const lieferbar = (kacheln ?? []).filter((k) => k.verfuegbar);

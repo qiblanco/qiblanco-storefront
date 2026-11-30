@@ -245,6 +245,15 @@ export const BF_DEALS = [
         url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/box-baumwollband.webp?v=1793303086',
         alt: 'Schwarzes Baumwollband für den QiOne® 2 Pro, aufgerollt und geknotet',
       },
+      // TEXTE DER SEITE BEI „OHNE KETTE“ (Challenger-Befund chm-20261130-15074b2c-r1,
+      // Nachbau -nb1): ist die Wahl „Ohne Kette“, nennt die Seite keine Kette mehr
+      // (Kopfzeile, Zusammenfassung über dem Kaufknopf); ist keine Länge lieferbar,
+      // wird der Längen-Schritt zum Band-Schritt ohne Maßband und Grenzregel.
+      // Kundentext über den Skill qiblanco-texte 2.0.0, Akte dec907aa89c2bcc5.
+      produkt: 'QiOne® 2 Pro',
+      kurzzeile: '2. Generation · mit schwarzem Baumwollband',
+      schritt: {auszeichnung: 'Band.', titel: 'Am Baumwollband trägst du ihn den ganzen Tag um den Hals.'},
+      summeTitel: 'Dein QiOne® 2 Pro mit Baumwollband.',
     },
   },
   {
