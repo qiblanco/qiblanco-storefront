@@ -222,6 +222,30 @@ export const BF_DEALS = [
       60: '/cart/53739513610508:1',
       75: '/cart/53739513643276:1',
     },
+    // OHNE KETTE · MIT BAUMWOLLBAND (Christian 30.11.2026, Job 20261130-prio1-bf-
+    // bundle-variante-ohne-kette-baumwollband-minus-50-eur-60-usd-de-us): eine
+    // weitere Karte neben den Längen, 50 € unter dem Deal-Preis. Sie bleibt
+    // wählbar, wenn keine Kettenlänge mehr lieferbar ist, und ist dann
+    // vorausgewählt. Warenkorb: der Originalartikel QiOne® 2 Pro (die
+    // Baumwollbänder liegen ab Werk in seiner Box) plus Stück-Code
+    // BF26-BAND-K7Q4M (−206 € auf 1.238 €), den nur der Server setzt
+    // (bf-deal-codes.server.js, Kennung `id`). Eine Variante im Bündel
+    // 734husd8hh ging nicht: das Bündel gehört der Shopify-Bundles-App, ihre
+    // Komponenten lassen sich über unseren Schreibweg nicht setzen.
+    ohneKette: {
+      id: 'qione-2-pro-baumwollband',
+      wert: 'ohne',
+      titel: 'Ohne Kette',
+      name: 'Ohne Kette · mit Baumwollband',
+      preis: 1032,
+      uvp: 1238,
+      link: '/cart/39680087326790:1',
+      box: 'Baumwollband',
+      boxBild: {
+        url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/box-baumwollband.webp?v=1793303086',
+        alt: 'Schwarzes Baumwollband für den QiOne® 2 Pro, aufgerollt und geknotet',
+      },
+    },
   },
   {
     id: 'qibracelet',
@@ -513,6 +537,7 @@ export function bfDealLink(seite, lines) {
   }
   if (deal.linkJeLaenge) {
     const attr = (zeile?.attributes ?? []).find((a) => a.key === 'Kettenlänge');
+    if (deal.ohneKette && attr?.value === deal.ohneKette.wert) return deal.ohneKette.link;
     const cm = attr ? Number.parseInt(attr.value, 10) : NaN;
     return deal.linkJeLaenge[cm] ?? null;
   }
@@ -550,7 +575,40 @@ function zeilenAusLink(link, dealId) {
 export function bfDealZeilen(seite, lines) {
   const deal = seite ? bfDeal(seite.deal) : null;
   if (!deal) return [];
-  return zeilenAusLink(bfDealLink(seite, lines), deal.id);
+  return zeilenAusLink(bfDealLink(seite, lines), bfDealKennung(seite, lines));
+}
+
+/** Ist die Wahl „Ohne Kette · mit Baumwollband“? (Zeilenattribut Kettenlänge = ohneKette.wert) */
+export function bfOhneKetteGewaehlt(seite, lines) {
+  const deal = seite ? bfDeal(seite.deal) : null;
+  if (!deal?.ohneKette) return false;
+  const zeile = Array.isArray(lines) ? lines[0] : null;
+  const attr = (zeile?.attributes ?? []).find((a) => a.key === 'Kettenlänge');
+  return attr?.value === deal.ohneKette.wert;
+}
+
+/**
+ * Kennung, unter der der Server die BF-Codes setzt und die Zeile ihr Merkmal
+ * _bf_deal trägt: die Deal-Kennung, bei „Ohne Kette“ die eigene (eigener Code).
+ */
+export function bfDealKennung(seite, lines) {
+  const deal = seite ? bfDeal(seite.deal) : null;
+  if (!deal) return null;
+  return bfOhneKetteGewaehlt(seite, lines) ? deal.ohneKette.id : deal.id;
+}
+
+/**
+ * Preis und Streichpreis der Wahl „Ohne Kette“ zum angezeigten Deal-Preis.
+ * Euro zum Deal-Preis: die Beträge aus den Daten (1.032 / 1.238 €). Anderes
+ * Land (Warenkorb-Betrag in Landeswährung): im selben Verhältnis, auf die
+ * ganze Einheit gerundet; die Kasse rechnet den Code selbst.
+ */
+export function bfOhneKettePreis(deal, preis, streich, waehrung) {
+  const o = deal?.ohneKette;
+  if (!o || !(preis > 0)) return {preis, streich};
+  if (waehrung === 'EUR' && preis === deal.preis) return {preis: o.preis, streich: o.uvp};
+  const f = (x, a, b) => Math.round((x * a) / b);
+  return {preis: f(preis, o.preis, deal.preis), streich: streich ? f(streich, o.uvp, deal.uvp) : null};
 }
 
 /** Warenkorbzeile eines Kakao-Sets (Set-Produkt, Menge 1). */

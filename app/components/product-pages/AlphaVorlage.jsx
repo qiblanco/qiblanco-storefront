@@ -4,6 +4,7 @@ import {istBfFunnelSeite} from '~/components/black-friday-2026/bf-funnel';
 import {Analytics} from '@shopify/hydrogen';
 import {AddToCartButton} from '~/components/AddToCartButton';
 import {DealGalerie, useBfDealSeite} from '~/components/black-friday-2026/DealGalerie';
+import {bfDeal, bfOhneKettePreis} from '~/components/black-friday-2026/bf-deals-daten';
 import {useAside} from '~/components/Aside';
 import {bruttoAnzeige} from '~/lib/markt-pricing';
 import {useMarktLand} from '~/lib/markt-land';
@@ -24,6 +25,7 @@ import {
   kettenKacheln,
   laengenAttribut,
   laengenKacheln,
+  mitOhneKette,
   lieferbarWunsch,
   mitBreite,
   mitRate,
@@ -224,10 +226,19 @@ export function AlphaVorlage({
   // nicht zeigen, automatisch aus der Lieferbarkeit der Kettenvarianten. Gilt
   // nur, wo die Route das Merkmal bfFunnel trägt (istBfFunnelSeite).
   const bfFunnelSeite = istBfFunnelSeite(useMatches());
+  const dealSeite = useBfDealSeite();
+  // OHNE KETTE · MIT BAUMWOLLBAND (Christian 30.11.2026): auf der Deal-Seite eine
+  // Karte mehr neben den Längen, immer lieferbar (QiOne® 2 Pro mit seinen
+  // Baumwollbändern). Ist keine Länge mehr lieferbar, ist sie die Vorwahl.
+  const dealDaten = dealSeite ? bfDeal(dealSeite.deal) : null;
+  const OHNE_KETTE = KETTE_IM_SET && dealDaten?.ohneKette ? dealDaten.ohneKette : null;
   const laengen = KETTE_IM_SET
-    ? laengenKacheln(ketten?.stahl, Object.keys(KETTE_IM_SET.zeilen ?? {}), {
-        nurLieferbar: bfFunnelSeite,
-      })
+    ? mitOhneKette(
+        laengenKacheln(ketten?.stahl, Object.keys(KETTE_IM_SET.zeilen ?? {}), {
+          nurLieferbar: bfFunnelSeite,
+        }),
+        OHNE_KETTE,
+      )
     : [];
   const [laengeWahl, setLaengeWahl] = useState(() =>
     startLaenge(laengen, KETTE_IM_SET?.vorwahl ?? null),
@@ -236,7 +247,12 @@ export function AlphaVorlage({
 
   const preis = (money, h) =>
     money ? bruttoAnzeige(money.amount, h, money.currencyCode, land) : 0;
-  const hauptPreis = preis(variante?.price, handle);
+  const dealPreis = preis(variante?.price, handle);
+  const dealStreich = streichPreis(variante, dealPreis, preis, handle);
+  const ohnePreis = OHNE_KETTE ? bfOhneKettePreis(dealDaten, dealPreis, dealStreich, waehrung) : null;
+  const hauptPreis = laenge?.ohne ? ohnePreis.preis : dealPreis;
+  const streich = laenge?.ohne ? ohnePreis.streich : dealStreich;
+  const laengeName = (l) => (l?.ohne ? OHNE_KETTE.name : KETTE_IM_SET.name(l.cm));
   const kettenPreis = (k) =>
     preis(k.variante.price, k.art === 'gold' ? KETTE_GOLD.handle : KETTE.handle);
 
@@ -253,7 +269,7 @@ export function AlphaVorlage({
   const [zahlart, setZahlart] = useState('direkt');
   const art = zahlOptionen.some((o) => o.id === zahlart) ? zahlart : 'direkt';
   const summe = zusammenfassung({
-    name: laenge ? `${PRODUKT.name} · ${KETTE_IM_SET.name(laenge.cm)}` : PRODUKT.name,
+    name: laenge ? `${PRODUKT.name} · ${laengeName(laenge)}` : PRODUKT.name,
     variante,
     varianteName: anzeigeName(VARIANTE, variante?.title),
     hauptPreis,
@@ -292,10 +308,9 @@ export function AlphaVorlage({
         ? 'kette'
         : 'bezahlart';
   const seite = useRef(null);
-  const dealSeite = useBfDealSeite();
   // Was der obere Knopf in den Warenkorb legt (Kettenlänge oder Größe), damit niemand blind kauft.
   const wahlText = laenge
-    ? KETTE_IM_SET.name(laenge.cm)
+    ? laengeName(laenge)
     : optionen.length
       ? anzeigeName(VARIANTE, variante?.title)
       : null;
@@ -441,17 +456,15 @@ export function AlphaVorlage({
                 {/* Mit Streichpreis: Preis links fett rot, Streichpreis rechts schwarz
                     (Christian 29.11.2026, wie die Kaufleiste; alpha-vorlage.css). */}
                 <span
-                  className={`tas-preis${
-                    streichPreis(variante, hauptPreis, preis, handle) ? ' av-preis--angebot' : ''
-                  }`}
+                  className={`tas-preis${streich ? ' av-preis--angebot' : ''}`}
                   data-tas-preis=""
                   data-av-preis=""
                 >
                   {betragText(hauptPreis, waehrung)}
                 </span>
-                {streichPreis(variante, hauptPreis, preis, handle) ? (
+                {streich ? (
                   <s className="av-streichpreis" data-av-streichpreis="">
-                    {betragText(streichPreis(variante, hauptPreis, preis, handle), waehrung)}
+                    {betragText(streich, waehrung)}
                   </s>
                 ) : null}
               </p>
@@ -593,9 +606,11 @@ export function AlphaVorlage({
                     aus={!l.verfuegbar}
                     vormerkbar={vormerken}
                     onClick={() => setLaengeWahl(l.cm)}
-                    titel={`${l.cm} cm`}
+                    titel={l.ohne ? OHNE_KETTE.titel : `${l.cm} cm`}
                     text={
-                      l.verfuegbar
+                      l.ohne
+                        ? `Mit Baumwollband · ${betragText(dealPreis - ohnePreis.preis, waehrung)} günstiger`
+                        : l.verfuegbar
                         ? KETTE_IM_SET.zeilen?.[l.cm] ?? null
                         : [KETTE_IM_SET.zeilen?.[l.cm], 'Ausverkauft'].filter(Boolean).join(' · ')
                     }
@@ -917,7 +932,19 @@ export function AlphaVorlage({
                 </figcaption>
               </figure>
             ))}
-            {laenge && setBilder[0] ? (
+            {laenge?.ohne ? (
+              <figure className="tas-box-teil" data-av-box-teil="baumwollband">
+                <img
+                  src={mitBreite(OHNE_KETTE.boxBild.url, 600)}
+                  alt={OHNE_KETTE.boxBild.alt}
+                  width="300"
+                  height="300"
+                  loading="lazy"
+                />
+                <figcaption data-av-box-kette="">{OHNE_KETTE.box}</figcaption>
+              </figure>
+            ) : null}
+            {laenge && !laenge.ohne && setBilder[0] ? (
               <figure className="tas-box-teil">
                 <img
                   src={mitBreite(setBilder[0].url, 600)}
@@ -951,7 +978,7 @@ export function AlphaVorlage({
         wurzel={seite}
         name={<MarkeR text={PRODUKT.name} />}
         betrag={betragText(summe.summe, waehrung)}
-        streich={leistenStreich(summe.summe, streichPreis(variante, hauptPreis, preis, handle), hauptPreis, waehrung)}
+        streich={leistenStreich(summe.summe, streich, hauptPreis, waehrung)}
         abschnitt={schrittAbschnitt('schlussleiste')}
       >
         {kaufknopf}
