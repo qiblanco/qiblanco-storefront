@@ -81,7 +81,7 @@ export const TEILEN_TEXTE = {
   '/pages/bf-deals': {
     titel: 'Black Friday: spare bis zu 500 € | Qi Blanco',
     beschreibung:
-      'Schutz vor E-Smog zum Black-Friday-Preis: QiOne® 2 Pro, QiBracelet® und QiHome® Air. Bewertet mit 4,8 von über 14.000 zufriedenen Anwendern.',
+      'Schutz vor E-Smog zum Black-Friday-Preis: QiOne® 2 Pro, QiBracelet® und QiHome® Air. 4,8 Sterne, über 14.000 zufriedene Anwender.',
   },
 };
 

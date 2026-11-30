@@ -42,6 +42,15 @@ test('teilenSatz der BF-Seite: Titel mit Nutzen, genau ein og:image, Karte gedec
   assert.equal(wert('og:url')[0], 'https://qiblanco.com/pages/bf-deals');
 });
 
+// PR-Manager r1 (30.11.2026): 4,8 Sterne und über 14.000 Anwender sind auf der Seite zwei
+// getrennte Angaben; „bewertet mit 4,8 von über 14.000" hätte sie zu einer verschmolzen.
+test('BF-Beschreibung nennt Sterne und Anwender getrennt, wie auf der Seite', () => {
+  const t = teilenSatz('/pages/bf-deals', {}, Date.parse('2026-12-01T12:00:00Z'));
+  const d = t.find((x) => x.property === 'og:description').content;
+  assert.match(d, /4,8 Sterne, über 14\.000 zufriedene Anwender\./);
+  assert.doesNotMatch(d, /[Bb]ewertet mit/);
+});
+
 // r2 (30.11.2026, PR-Manager letztes Wort): ein abgelaufener Betrag wird nie geteilt.
 // Die Uhr ist die Deal-Uhr der Seite (BF_DEAL_ENDE), keine zweite Uhrzeit.
 test('BF-Seite: Banner und Betrag nur bis BF_DEAL_ENDE, danach Markenbild und Seitentitel', async () => {
