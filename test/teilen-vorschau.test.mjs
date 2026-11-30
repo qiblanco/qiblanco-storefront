@@ -58,7 +58,7 @@ test('BF-Seite: Banner und Betrag nur bis BF_DEAL_ENDE, danach Markenbild und Se
   assert.doesNotMatch(JSON.stringify(danach), /500/);
 });
 
-test('Produktseiten haengen an keiner Aktionsuhr', () => {
+test('Produktseiten hängen an keiner Aktionsuhr', () => {
   const spaeter = Date.parse('2027-06-01T00:00:00Z');
   assert.match(teilenBildTags('/products/qibracelet', spaeter)[0].content, /qibracelet/);
 });
