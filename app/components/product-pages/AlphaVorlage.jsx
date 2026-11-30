@@ -26,6 +26,7 @@ import {
   laengenAttribut,
   laengenKacheln,
   mitOhneKette,
+  nurOhneKette,
   lieferbarWunsch,
   mitBreite,
   mitRate,
@@ -244,6 +245,13 @@ export function AlphaVorlage({
     startLaenge(laengen, KETTE_IM_SET?.vorwahl ?? null),
   );
   const laenge = laengen.find((l) => l.cm === laengeWahl && l.verfuegbar) ?? null;
+  // Bei „Ohne Kette“ nennt die Seite keine Kette (Kopfzeile, Zusammenfassung);
+  // ist keine Länge lieferbar, wird der Längen-Schritt zum Band-Schritt ohne
+  // Maßband und Grenzregel (Challenger-Befund chm-20261130-15074b2c-r1).
+  const ohneGewaehlt = Boolean(OHNE_KETTE && laenge?.ohne);
+  const nurBand = Boolean(OHNE_KETTE?.schritt) && nurOhneKette(laengen);
+  const kurzzeile = ohneGewaehlt && OHNE_KETTE.kurzzeile ? OHNE_KETTE.kurzzeile : PRODUKT.kurzzeile;
+  const laengeSchritt = nurBand ? OHNE_KETTE.schritt : KETTE_IM_SET;
 
   const preis = (money, h) =>
     money ? bruttoAnzeige(money.amount, h, money.currencyCode, land) : 0;
@@ -269,7 +277,9 @@ export function AlphaVorlage({
   const [zahlart, setZahlart] = useState('direkt');
   const art = zahlOptionen.some((o) => o.id === zahlart) ? zahlart : 'direkt';
   const summe = zusammenfassung({
-    name: laenge ? `${PRODUKT.name} · ${laengeName(laenge)}` : PRODUKT.name,
+    name: laenge
+      ? `${ohneGewaehlt && OHNE_KETTE.produkt ? OHNE_KETTE.produkt : PRODUKT.name} · ${laengeName(laenge)}`
+      : PRODUKT.name,
     variante,
     varianteName: anzeigeName(VARIANTE, variante?.title),
     hauptPreis,
@@ -299,6 +309,8 @@ export function AlphaVorlage({
   const boxBilder = boxKacheln(BOX?.kacheln);
   // Festes Box-Bild (BF-Deal-Seiten, EL-20261128-e9f6b23e) vor der Bildnummer.
   const boxBild = BOX?.bildFest ?? bilder[BOX?.bild ?? 0] ?? null;
+  // Zusammenfassung: bei „Ohne Kette“ das Gerät allein (Box-Bild), nicht das Set mit Kette.
+  const summeBild = ohneGewaehlt && boxBild ? boxBild : bilder[0] ?? null;
   const erster = STUFEN
     ? STUFEN[0].name
     : optionen.length
@@ -430,7 +442,7 @@ export function AlphaVorlage({
               <MarkeR text={PRODUKT.name} />
             </h1>
             {PRODUKT.claim ? <p className="tas-claim">{PRODUKT.claim}</p> : null}
-            {PRODUKT.kurzzeile ? <p className="tas-edition">{mitMarkeR(PRODUKT.kurzzeile)}</p> : null}
+            {kurzzeile ? <p className="tas-edition">{mitMarkeR(kurzzeile)}</p> : null}
             <ul className="tas-punkte">
               {PRODUKT.punkte.map((p) => (
                 <li key={p.text} className="tas-punkt">
@@ -589,16 +601,16 @@ export function AlphaVorlage({
             <Schritt
               name="laenge"
               erster={erster === 'laenge'}
-              auszeichnung={KETTE_IM_SET.auszeichnung}
-              titel={KETTE_IM_SET.titel}
+              auszeichnung={laengeSchritt.auszeichnung}
+              titel={laengeSchritt.titel}
             >
-              {KETTE_IM_SET.anleitung ? (
+              {KETTE_IM_SET.anleitung && !nurBand ? (
                 <p className="av-anleitung">{mitMarkeR(KETTE_IM_SET.anleitung)}</p>
               ) : null}
               <div
                 className="tas-karten av-karten--drei"
                 role="radiogroup"
-                aria-label={KETTE_IM_SET.auszeichnung}
+                aria-label={laengeSchritt.auszeichnung}
               >
                 {laengen.map((l) => (
                   <Karte
@@ -619,7 +631,7 @@ export function AlphaVorlage({
                   />
                 ))}
               </div>
-              {KETTE_IM_SET.grenzregel ? (
+              {KETTE_IM_SET.grenzregel && !nurBand ? (
                 <p className="av-grenzregel" data-av-grenzregel="">
                   {KETTE_IM_SET.grenzregel}
                 </p>
@@ -819,18 +831,20 @@ export function AlphaVorlage({
       >
         <div className="tas-summe-kopf">
           <h2 id="av-summe-titel" className="tas-summe-titel">
-            {mitMarkeR(ZUSAMMENFASSUNG.auszeichnung)}{' '}
+            {mitMarkeR(
+              ohneGewaehlt && OHNE_KETTE.summeTitel ? OHNE_KETTE.summeTitel : ZUSAMMENFASSUNG.auszeichnung,
+            )}{' '}
             {ZUSAMMENFASSUNG.titel ? (
               <span className="tas-titel-rest tas-summe-unter">
                 {mitMarkeR(ZUSAMMENFASSUNG.titel)}
               </span>
             ) : null}
           </h2>
-          {bilder[0] ? (
+          {summeBild ? (
             <img
               className="tas-summe-bild"
-              src={mitBreite(bilder[0].url, 480)}
-              alt={bilder[0].altText || product.title}
+              src={mitBreite(summeBild.url, 480)}
+              alt={summeBild.altText || product.title}
               width="240"
               height="240"
               loading="lazy"
