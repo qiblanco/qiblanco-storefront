@@ -3,7 +3,6 @@ import {HomepageSections} from '~/components/homepage/HomepageSections';
 import externeStimmenStyles from '~/styles/externe-stimmen.css?url';
 import {canonicalLink, absoluteCanonical} from '~/lib/seo';
 import {entityGraph} from '~/lib/entity-schema';
-import {MARKENBILD} from '~/lib/teilen-vorschau';
 import startseiteStyles from '~/styles/startseite.css?url';
 import {entscheideSeitenExperiment} from '~/lib/experiment-weiche.server';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
@@ -67,18 +66,13 @@ const BESCHREIBUNG =
   'Energie im Alltag: QiOne® 2 Pro, QiBracelet, QiHome Air und Crystal Cacao®.';
 
 /**
- * Link-Vorschau beim Teilen (WhatsApp, iMessage, Facebook), Stand 30.11.2026
- * (Christian: Produkt statt Logo; Sales-Manager, Designmeister, PR-Manager mit
- * letztem Wort). Eigene og-Zeilen, weil der PR-Manager „Jetzt kennenlernen" als
- * leere Floskel gestoppt hat; <title> und meta description (Suche) bleiben
- * unverändert. Text über den Skill qiblanco-texte (akte b34fdeb1c4efe60e),
- * Zahlen wie auf der Seite (4,8 Sterne, 14.000 aktive Nutzer, 20 Tage testen,
- * QiHome® Air 160 m).
+ * Teilbild für Open Graph. Native Kantenlaenge 1024 — die CDN-Breite wird
+ * ausdrücklich mitgegeben, damit das ausgelieferte Bild eine feste, zu
+ * og:image:width passende Größe hat und nicht von Shopify-Defaults abhängt.
  */
-const TEILEN_TITEL = 'E-Smog- und 5G-Schutz für dich und dein Zuhause | Qi Blanco';
-const TEILEN_BESCHREIBUNG =
-  'Den QiOne® 2 Pro trägst du am Hals, der QiHome® Air schützt dein Zuhause ' +
-  'auf 160 m, ganz ohne Strom. 4,8 Sterne, 14.000 Nutzer. 20 Tage testen oder Geld zurück.';
+const OG_BILD =
+  'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
+  'qiblanco-com-qione-2-pro-transparent_1.webp?width=1024';
 
 /**
  * @type {MetaFunction}
@@ -108,8 +102,8 @@ export const meta = ({matches}) => {
     {property: 'og:type', content: 'website'},
     {property: 'og:site_name', content: 'Qi Blanco'},
     {property: 'og:locale', content: 'de_DE'},
-    {property: 'og:title', content: TEILEN_TITEL},
-    {property: 'og:description', content: TEILEN_BESCHREIBUNG},
+    {property: 'og:title', content: TITEL},
+    {property: 'og:description', content: BESCHREIBUNG},
     {property: 'og:url', content: absoluteCanonical('/')},
     // og:image — als einziges og-Tag noch offen, nachdem PR #187 die übrigen
     // gesetzt hat. Ohne Bild wählt jedes Netzwerk beim Teilen selbst etwas
@@ -123,15 +117,18 @@ export const meta = ({matches}) => {
     //   Flaggschiff-Produktbild 1024x1024 RGBA — dunkles, kontrastreiches
     //     Objekt, das auf weissem Grund trägt. Quadratisch ist für og:image
     //     zulässig und wird von allen großen Netzwerken unterstuetzt.
-    // Seit 30.11.2026 erledigt: das eigens gebaute 1200x630-Sharebild
-    // (MARKENBILD aus app/lib/teilen-vorschau.js, QiOne® 2 Pro im goldenen
-    // Lichtfeld, kein Logo) ersetzt das freigestellte 1024er-Produktfoto.
-    {property: 'og:image', content: MARKENBILD.url},
-    {property: 'og:image:type', content: 'image/jpeg'},
-    {property: 'og:image:width', content: String(MARKENBILD.breite)},
-    {property: 'og:image:height', content: String(MARKENBILD.hoehe)},
+    // Offen und bewusst so benannt: ein eigens gebautes 1200x630-Sharebild
+    // wäre besser als ein freigestelltes Produktfoto. Das ist eine Gestaltungs-
+    // aufgabe, kein Head-Tag — siehe RESULT des Auftrags.
+    {property: 'og:image', content: OG_BILD},
+    {property: 'og:image:type', content: 'image/png'},
+    {property: 'og:image:width', content: '1024'},
+    {property: 'og:image:height', content: '1024'},
     // Alt-Text in Kundensprache (Schutz/Alltag), nicht im Fachbegriff.
-    {property: 'og:image:alt', content: MARKENBILD.alt},
+    {
+      property: 'og:image:alt',
+      content: 'QiOne® 2 Pro von Qi Blanco – das Gerät für den Alltag',
+    },
     // Twitter-Karte (PR-#103-Restposten, 2026-09-05). Live gemessen trug am
     // 2026-09-05 nur die Studien-Familie ein `twitter:card`; die Startseite
     // hatte einen vollständigen og-Satz INKLUSIVE Bild und trotzdem keine
@@ -139,7 +136,7 @@ export const meta = ({matches}) => {
     // überhaupt eine Karte entsteht.
     //
     // Deckung: `summary_large_image` ist hier zulässig, weil das og:image
-    // direkt darüber unbedingt gesetzt ist (MARKENBILD, 1200x630, Begründung
+    // direkt darüber unbedingt gesetzt ist (OG_BILD, 1024x1024, Begründung
     // oben) — die Zusage „großes Bild" hat also einen Träger. Titel und
     // Beschreibung kommen über den og-Fallback; eigene twitter:title/
     // twitter:description entstehen bewusst NICHT (zwei Quellen für denselben
@@ -170,8 +167,8 @@ export const meta = ({matches}) => {
   // Die Begründung von PR #197 bleibt sachlich richtig (Logo ist bereits
   // geladen, im Admin pflegbar, kann nicht verwaisen) — sie scheitert allein
   // an der Invertierung dieses konkreten Assets. Ein gepflegtes, deckendes
-  // 1200x630-Sharebild wäre besser als beide; seit 30.11.2026 steht es oben
-  // (MARKENBILD).
+  // 1200x630-Sharebild wäre besser als beide und ist als Folgeaufgabe
+  // vermerkt; sobald es existiert, gehört OG_BILD darauf umgestellt.
   return descriptoren;
 };
 
