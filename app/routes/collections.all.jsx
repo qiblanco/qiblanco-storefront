@@ -9,7 +9,7 @@ import {
 } from '~/lib/seo';
 import {istVorlageOhneIndexwert} from '~/lib/vorlagen-ohne-indexwert';
 import {ohneAusgeschlossene} from '~/lib/such-ausschluss';
-import {kollektionSignale, teilbild} from '~/lib/kollektion-seo';
+import {kollektionSignale} from '~/lib/kollektion-seo';
 import {MARKENBILD} from '~/lib/teilen-vorschau';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
 import {AppleSeite} from '~/components/apple-seite/AppleSeite';
