@@ -13,6 +13,7 @@ import {
 } from '~/lib/seo';
 import {beschreibungTags} from '~/lib/seiten-beschreibung';
 import {seitenSignale} from '~/lib/seiten-seo';
+import {teilenSatz} from '~/lib/teilen-vorschau';
 import {fremdHtmlMitBildAuszeichnung} from '~/lib/fremd-html-bilder';
 import {fremdHtmlMitUeberschriftenRang} from '~/lib/fremd-html-ueberschriften';
 
@@ -72,6 +73,15 @@ export const meta = ({data, params}) => {
   // anderen Text kommen als das `name=description` darüber.
   if (istNichtIndexierbar(params?.handle)) {
     tags.push(noindexMeta());
+    // AUSNAHME TEILEN (Christian 30.11.2026): Deal-Seiten sind noindex, werden
+    // aber per WhatsApp & Co. geteilt. Ohne og-Satz zeigte der Messenger das
+    // Logo. Nur für Pfade mit eigenem Teilbild in ~/lib/teilen-vorschau;
+    // kein canonical, kein Index-Signal.
+    if (params?.handle) {
+      tags.push(
+        ...teilenSatz(`/pages/${params.handle}`, {titel: tags[0]?.title}),
+      );
+    }
   } else if (params?.handle) {
     const pfad = `/pages/${params.handle}`;
     tags.push(canonicalLink(pfad));

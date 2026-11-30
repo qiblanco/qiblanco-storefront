@@ -37,6 +37,7 @@ import {
   produktBeschreibung,
   produktMeta,
 } from '../app/lib/produkt-seo.js';
+import {teilenBild} from '../app/lib/teilen-vorschau.js';
 import {MARKEN_SUFFIX} from '../app/lib/blog-seo.js';
 
 const PFADE = Object.keys(PRODUKT_BESCHREIBUNGEN);
@@ -207,10 +208,21 @@ test('og:url entspricht dem Canonical', () => {
 });
 
 test('og:image nur wenn eine Bild-URL vorliegt (kein leerer Knoten)', () => {
-  const ohne = produktMeta({pfad: PFADE[0], titel: 'T'});
+  // Pfad OHNE eigene 1200x630-Karte (~/lib/teilen-vorschau, 30.11.2026).
+  const pfad = PFADE.find((p) => !teilenBild(p));
+  assert.ok(pfad, 'mindestens ein Pfad ohne eigene Karte');
+  const ohne = produktMeta({pfad, titel: 'T'});
   assert.equal(ohne.find((d) => d.property === 'og:image'), undefined);
-  const mit = produktMeta({pfad: PFADE[0], titel: 'T', bildUrl: 'https://x/y.jpg'});
+  const mit = produktMeta({pfad, titel: 'T', bildUrl: 'https://x/y.jpg'});
   assert.equal(mit.find((d) => d.property === 'og:image').content, 'https://x/y.jpg');
+});
+
+test('eigene 1200x630-Karte gewinnt vor dem Produktbild, genau ein og:image', () => {
+  const m = produktMeta({pfad: '/products/qibracelet', titel: 'T', bildUrl: 'https://x/y.jpg'});
+  const bilder = m.filter((d) => d.property === 'og:image');
+  assert.equal(bilder.length, 1);
+  assert.match(bilder[0].content, /qb-teilbild-qibracelet-1200x630/);
+  assert.equal(m.filter((d) => d.name === 'twitter:card').length, 1);
 });
 
 test('unbekannter Pfad liefert KEINE leere description', () => {

@@ -1,0 +1,126 @@
+/**
+ * Link-Vorschaubilder 1200x630 (og:image / twitter:image) je Pfad.
+ *
+ * Christian 30.11.2026 (Job 20261130-prio1-link-vorschau-og-bilder-produkt-
+ * statt-logo-bf-banner-de-us): „beim QiBracelet ist QiBracelet gezeigt, QiOne
+ * QiOne, Qi Alpha Qi Alpha, und beim Black Friday ein cooles Banner, wo die
+ * Energie rüberbringt und nicht nur einfach unser Logo."
+ *
+ * WARUM 1200x630 UND NICHT DAS QUADRATISCHE PRODUKTBILD: WhatsApp, Facebook
+ * und LinkedIn zeigen ein Querformat 1,91:1 als große Karte, ein Quadrat nur
+ * als kleines Vorschaubild neben dem Titel. Die Karten sind aus genau EINEM
+ * Shop-Studiobild je Produkt gebaut (Bildfamilien-Regel), Generator:
+ * claude-jobs/<job>/teilbilder_bauen.py; Ablage Shopify Files.
+ *
+ * Reine Datenfabrik ohne React-Import (node --test-fähig wie seiten-seo.js).
+ * Bewusst ein EIGENES Blatt-Modul: seo.js und seiten-seo.js haben eine große
+ * Import-Closure (hb-deploy Gate 12); diese Datei importieren nur die Routen,
+ * die sie brauchen.
+ */
+
+const CDN = 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/';
+
+function karte(datei, version, alt) {
+  return {url: `${CDN}${datei}?v=${version}`, breite: 1200, hoehe: 630, alt};
+}
+
+export const MARKENBILD = karte(
+  'qb-teilbild-marke-energie-1200x630.jpg',
+  '1796030010',
+  'QiOne® 2 Pro im goldenen Lichtfeld',
+);
+
+/** @type {Record<string, {url: string, breite: number, hoehe: number, alt: string}>} */
+export const TEILEN_BILDER = {
+  '/': MARKENBILD,
+  '/products/qione-2-pro': karte(
+    'qb-teilbild-qione-1200x630.jpg',
+    '1796029988',
+    'QiOne® 2 Pro von Qi Blanco',
+  ),
+  '/products/qibracelet': karte(
+    'qb-teilbild-qibracelet-1200x630.jpg',
+    '1796029993',
+    'Der QiBracelet® von Qi Blanco',
+  ),
+  '/products/qihome-air': karte(
+    'qb-teilbild-qihome-1200x630.jpg',
+    '1796029997',
+    'Das QiHome® Air von Qi Blanco',
+  ),
+  '/products/qi-alpha': karte(
+    'qb-teilbild-qialpha-1200x630.jpg',
+    '1796030006',
+    'Qi Alpha® von Qi Blanco',
+  ),
+  '/products/necklace-2': karte(
+    'qb-teilbild-necklace2-1200x630.jpg',
+    '1796030002',
+    'Necklace 2 von Qi Blanco',
+  ),
+  '/pages/bf-deals': karte(
+    'qb-teilbild-black-friday-de-1200x630.jpg',
+    '1796030018',
+    'Black-Friday-Banner mit dem QiOne® 2 Pro im goldenen Lichtfeld',
+  ),
+};
+
+/**
+ * Titel und Beschreibung für geteilte Links auf Seiten, die selbst KEINEN
+ * og-Satz tragen (noindex-Deal-Seiten). Werte wie auf der Seite selbst
+ * (Stand 30.11.2026: „Spare bis zu 500 €", 4,8 Sterne, über 14.000).
+ */
+export const TEILEN_TEXTE = {
+  '/pages/bf-deals': {
+    titel: 'Black Friday: spare bis zu 500 € | Qi Blanco',
+    beschreibung:
+      'Schutz vor E-Smog zum Black-Friday-Preis: QiOne® 2 Pro, QiBracelet® und QiHome® Air. Bewertet mit 4,8 von über 14.000 zufriedenen Anwendern.',
+  },
+};
+
+/** @param {string} pfad */
+export function teilenBild(pfad) {
+  return TEILEN_BILDER[pfad] || null;
+}
+
+/**
+ * NUR Bild-Tags (og:image + Maße + Alt, twitter:image, twitter:card).
+ * Leere Liste, wenn der Pfad kein eigenes Teilbild hat.
+ * @param {string} pfad
+ */
+export function teilenBildTags(pfad) {
+  const bild = teilenBild(pfad);
+  if (!bild) return [];
+  return [
+    {property: 'og:image', content: bild.url},
+    {property: 'og:image:width', content: String(bild.breite)},
+    {property: 'og:image:height', content: String(bild.hoehe)},
+    {property: 'og:image:alt', content: bild.alt},
+    {name: 'twitter:card', content: 'summary_large_image'},
+    {name: 'twitter:image', content: bild.url},
+  ];
+}
+
+/**
+ * Vollständiger Teilen-Satz für Seiten OHNE eigenen og-Satz (noindex-Seiten,
+ * die trotzdem geteilt werden: Deal-Seite, Vorschau-Produktseite). Kein
+ * canonical, kein Index-Signal: nur das, was ein Messenger beim Teilen liest.
+ * @param {string} pfad
+ * @param {{titel?: string, beschreibung?: string, typ?: string}} [standard]
+ */
+export function teilenSatz(pfad, standard = {}) {
+  const bildTags = teilenBildTags(pfad);
+  if (!bildTags.length) return [];
+  const text = TEILEN_TEXTE[pfad] || {};
+  const titel = text.titel || standard.titel;
+  const beschreibung = text.beschreibung || standard.beschreibung;
+  const tags = [
+    {property: 'og:type', content: standard.typ || 'website'},
+    {property: 'og:site_name', content: 'Qi Blanco'},
+    {property: 'og:locale', content: 'de_DE'},
+    {property: 'og:url', content: `https://qiblanco.com${pfad}`},
+  ];
+  if (titel) tags.push({property: 'og:title', content: titel});
+  if (beschreibung) tags.push({property: 'og:description', content: beschreibung});
+  return [...tags, ...bildTags];
+}

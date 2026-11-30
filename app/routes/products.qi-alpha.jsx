@@ -17,6 +17,7 @@ import {QiAlphaRechtsZeile} from '~/components/campaign/QiAlphaRechtsZeile';
 import {TheAlphaWissen} from '~/components/the-alpha-shop/TheAlphaWissen';
 import {TheAlphaFaq} from '~/components/campaign/TheAlphaFaq';
 import {produktMeta, MARKE} from '~/lib/produkt-seo';
+import {teilenSatz} from '~/lib/teilen-vorschau';
 import {istVorschauNoindex} from '~/lib/vorschau-noindex';
 import {QM_ADDONS_QUERY, QM_HANDLES} from '~/lib/qi-master-addons';
 
@@ -138,6 +139,12 @@ export const meta = ({data}) => {
       // Statisch, nicht noindexMeta(): das Zufahrts-Gate (hb-deploy) liest
       // das Literal in meta() und erspart dann den Zufahrts-Beleg.
       {name: 'robots', content: 'noindex,nofollow'},
+      // Teilen-Vorschau trotz noindex (Christian 30.11.2026: „bei Qi Alpha
+      // Qi Alpha"), ~/lib/teilen-vorschau; kein canonical, kein Index-Signal.
+      ...teilenSatz(THE_ALPHA_PDP_PFAD, {
+        titel: `${data?.product?.title ?? 'Qi Alpha®'} | ${MARKE}`,
+        typ: 'product',
+      }),
     ];
   }
   return produktMeta({
