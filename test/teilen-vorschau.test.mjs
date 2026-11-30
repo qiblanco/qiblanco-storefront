@@ -41,3 +41,24 @@ test('teilenSatz der BF-Seite: Titel mit Nutzen, genau ein og:image, Karte gedec
   assert.deepEqual(wert('twitter:card'), ['summary_large_image']);
   assert.equal(wert('og:url')[0], 'https://qiblanco.com/pages/bf-deals');
 });
+
+// r2 (30.11.2026, PR-Manager letztes Wort): ein abgelaufener Betrag wird nie geteilt.
+// Die Uhr ist die Deal-Uhr der Seite (BF_DEAL_ENDE), keine zweite Uhrzeit.
+test('BF-Seite: Banner und Betrag nur bis BF_DEAL_ENDE, danach Markenbild und Seitentitel', async () => {
+  const {BF_DEAL_ENDE} = await import('../app/components/black-friday-2026/bf-deals-daten.js');
+  const ende = Date.parse(BF_DEAL_ENDE);
+  const davor = teilenSatz('/pages/bf-deals', {titel: 'Black Friday Deals | Qi Blanco'}, ende - 1000);
+  const danach = teilenSatz('/pages/bf-deals', {titel: 'Black Friday Deals | Qi Blanco'}, ende + 1000);
+  const wert = (t, k) => t.filter((x) => x.property === k).map((x) => x.content);
+  assert.match(wert(davor, 'og:image')[0], /black-friday-de/);
+  assert.deepEqual(wert(davor, 'og:title'), ['Black Friday: spare bis zu 500 € | Qi Blanco']);
+  assert.equal(wert(danach, 'og:image')[0], MARKENBILD.url);
+  assert.deepEqual(wert(danach, 'og:title'), ['Black Friday Deals | Qi Blanco']);
+  assert.deepEqual(wert(danach, 'og:description'), []);
+  assert.doesNotMatch(JSON.stringify(danach), /500/);
+});
+
+test('Produktseiten haengen an keiner Aktionsuhr', () => {
+  const spaeter = Date.parse('2027-06-01T00:00:00Z');
+  assert.match(teilenBildTags('/products/qibracelet', spaeter)[0].content, /qibracelet/);
+});

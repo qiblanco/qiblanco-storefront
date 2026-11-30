@@ -221,7 +221,7 @@ test('eigene 1200x630-Karte gewinnt vor dem Produktbild, genau ein og:image', ()
   const m = produktMeta({pfad: '/products/qibracelet', titel: 'T', bildUrl: 'https://x/y.jpg'});
   const bilder = m.filter((d) => d.property === 'og:image');
   assert.equal(bilder.length, 1);
-  assert.match(bilder[0].content, /qb-teilbild-qibracelet-1200x630/);
+  assert.match(bilder[0].content, /qb-teilbild-qibracelet(-v\d+)?-1200x630/);
   assert.equal(m.filter((d) => d.name === 'twitter:card').length, 1);
 });
 

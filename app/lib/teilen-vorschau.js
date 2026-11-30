@@ -18,15 +18,22 @@
  * die sie brauchen.
  */
 
+import {bfDealZeitAktiv} from '../components/black-friday-2026/bf-deals-daten.js';
+
 const CDN = 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/';
 
 function karte(datei, version, alt) {
   return {url: `${CDN}${datei}?v=${version}`, breite: 1200, hoehe: 630, alt};
 }
 
+// Fassung v2 (r2, 30.11.2026: Sales-Manager + Designmeister, PR-Manager letztes Wort):
+// Produktkarten ohne senkrechte Kanten, BF-Banner mit allem Wichtigen in der quadratischen
+// Mitte und dem Betrag wie auf der Seite („bis zu −500 €“). Generator:
+// claude-jobs/<job>-r2-sales-design-pr-letztes-wort/teilbilder_bauen_v2.py.
+// Rückweg: die v1-Dateien (ohne „-v2“, Versionen 17960299xx/17960300xx) liegen unverändert in Shopify Files.
 export const MARKENBILD = karte(
-  'qb-teilbild-marke-energie-1200x630.jpg',
-  '1796030010',
+  'qb-teilbild-marke-energie-v2-1200x630.jpg',
+  '1796054277',
   'QiOne® 2 Pro im goldenen Lichtfeld',
 );
 
@@ -34,33 +41,33 @@ export const MARKENBILD = karte(
 export const TEILEN_BILDER = {
   '/': MARKENBILD,
   '/products/qione-2-pro': karte(
-    'qb-teilbild-qione-1200x630.jpg',
-    '1796029988',
+    'qb-teilbild-qione-v2-1200x630.jpg',
+    '1796054217',
     'QiOne® 2 Pro von Qi Blanco',
   ),
   '/products/qibracelet': karte(
-    'qb-teilbild-qibracelet-1200x630.jpg',
-    '1796029993',
+    'qb-teilbild-qibracelet-v2-1200x630.jpg',
+    '1796054221',
     'Der QiBracelet® von Qi Blanco',
   ),
   '/products/qihome-air': karte(
-    'qb-teilbild-qihome-1200x630.jpg',
-    '1796029997',
+    'qb-teilbild-qihome-v2-1200x630.jpg',
+    '1796054225',
     'Das QiHome® Air von Qi Blanco',
   ),
   '/products/qi-alpha': karte(
-    'qb-teilbild-qialpha-1200x630.jpg',
-    '1796030006',
+    'qb-teilbild-qialpha-v2-1200x630.jpg',
+    '1796054230',
     'Qi Alpha® von Qi Blanco',
   ),
   '/products/necklace-2': karte(
-    'qb-teilbild-necklace2-1200x630.jpg',
-    '1796030002',
+    'qb-teilbild-necklace2-v2-1200x630.jpg',
+    '1796054234',
     'Necklace 2 von Qi Blanco',
   ),
   '/pages/bf-deals': karte(
-    'qb-teilbild-black-friday-de-1200x630.jpg',
-    '1796030018',
+    'qb-teilbild-black-friday-de-v2-1200x630.jpg',
+    '1796054239',
     'Black-Friday-Banner mit dem QiOne® 2 Pro im goldenen Lichtfeld',
   ),
 };
@@ -78,9 +85,30 @@ export const TEILEN_TEXTE = {
   },
 };
 
-/** @param {string} pfad */
-export function teilenBild(pfad) {
-  return TEILEN_BILDER[pfad] || null;
+/**
+ * Seiten, deren Teilbild und Text nur gelten, solange die Aktion läuft. Danach
+ * zeigt die Seite beim Teilen das Markenbild und ihren eigenen Titel, nie einen
+ * abgelaufenen Betrag. Die Uhr ist die Deal-Uhr der Seite selbst (BF_DEAL_ENDE in
+ * bf-deals-daten.js): verlängert Elina, verlängert sich das Banner mit.
+ * @type {Record<string, (jetzt: number) => boolean>}
+ */
+const NUR_WAEHREND = {
+  '/pages/bf-deals': (jetzt) => bfDealZeitAktiv(jetzt),
+};
+
+function aktionLaeuft(pfad, jetzt) {
+  const gilt = NUR_WAEHREND[pfad];
+  return !gilt || gilt(jetzt);
+}
+
+/**
+ * @param {string} pfad
+ * @param {number} [jetzt]
+ */
+export function teilenBild(pfad, jetzt = Date.now()) {
+  const bild = TEILEN_BILDER[pfad] || null;
+  if (bild && !aktionLaeuft(pfad, jetzt)) return MARKENBILD;
+  return bild;
 }
 
 /**
@@ -88,8 +116,8 @@ export function teilenBild(pfad) {
  * Leere Liste, wenn der Pfad kein eigenes Teilbild hat.
  * @param {string} pfad
  */
-export function teilenBildTags(pfad) {
-  const bild = teilenBild(pfad);
+export function teilenBildTags(pfad, jetzt = Date.now()) {
+  const bild = teilenBild(pfad, jetzt);
   if (!bild) return [];
   return [
     {property: 'og:image', content: bild.url},
@@ -108,10 +136,10 @@ export function teilenBildTags(pfad) {
  * @param {string} pfad
  * @param {{titel?: string, beschreibung?: string, typ?: string}} [standard]
  */
-export function teilenSatz(pfad, standard = {}) {
-  const bildTags = teilenBildTags(pfad);
+export function teilenSatz(pfad, standard = {}, jetzt = Date.now()) {
+  const bildTags = teilenBildTags(pfad, jetzt);
   if (!bildTags.length) return [];
-  const text = TEILEN_TEXTE[pfad] || {};
+  const text = (aktionLaeuft(pfad, jetzt) && TEILEN_TEXTE[pfad]) || {};
   const titel = text.titel || standard.titel;
   const beschreibung = text.beschreibung || standard.beschreibung;
   const tags = [
