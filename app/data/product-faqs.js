@@ -44,7 +44,7 @@ export const FAQ_QIONE_2_PRO = [
   },
   {
     q: 'Kann ich den QiOne® an einer anderen Kette tragen?',
-    a: 'Ja. Das mitgelieferte Baumwollbändchen ist ein Geschenk an dich, damit du den Anhänger sofort tragen kannst. Gerne kannst du es durch deine Lieblingskette ersetzen. Ketten aus Metall oder Edelmetall sind härter als der QiOne® und können ihn verkratzen. Die Bohrung im QiOne® hat einen Durchmesser von 2,5 mm. Dazu passt Necklace 2 in 750er ethischem Vollgold oder Chirurgenstahl, ideal geeignet für Qi Alpha® und QiOne® 2 Pro, Lieferung im März 2027.',
+    a: 'Ja. Das mitgelieferte Baumwollbändchen ist ein Geschenk an dich, damit du den Anhänger sofort tragen kannst. Gerne kannst du es durch eine Kette ersetzen. Die Bohrung im QiOne® hat einen Durchmesser von 2,5 mm. Dazu passt Necklace 2 in 750er ethischem Vollgold oder Chirurgenstahl, ideal geeignet für Qi Alpha® und QiOne® 2 Pro, Lieferung im März 2027.',
   },
   {
     q: 'Wie sollte ich den QiOne® tragen?',

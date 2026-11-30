@@ -11,8 +11,8 @@
  *
  * PREISE kommen aus Shopify, der Streichpreis aus compareAtPrice. Kein
  * Ketten-Schritt: eine Kette für zwei Geräte ist eine halbe Wahl; die FAQ sagt,
- * dass die Kette einzeln im Shop steht (Necklace für QiOne®, ohne Link: die
- * FAQ-Antworten tragen nur Text). Kein Baumwollband in der
+ * dass die Kette einzeln im Shop steht (Necklace 2, ohne Link: die
+ * FAQ-Antworten tragen nur Text; Necklace 1 ist abgelöst, Christian 29.11.2026). Kein Baumwollband in der
  * Box: ob es im Paket liegt, ist nicht belegt.
  */
 
@@ -161,7 +161,7 @@ export const FAQ = {
     },
     {
       f: 'Gibt es eine Kette dazu?',
-      a: 'Die Kette liegt nicht im Paket. Du findest sie im Shop einzeln, als Necklace für QiOne®: Chirurgenstahl, 1,6 mm stark, passend für die 2,5-mm-Öse, in fünf Längen.',
+      a: 'Die Kette liegt nicht im Paket. Du findest sie im Shop einzeln: Necklace 2 in 750er ethischem Vollgold oder Chirurgenstahl, ideal geeignet für Qi Alpha® und QiOne® 2 Pro, Lieferung im März 2027.',
     },
     {
       f: 'Kann ich das Paket zurückgeben, wenn es nicht zu mir passt?',
