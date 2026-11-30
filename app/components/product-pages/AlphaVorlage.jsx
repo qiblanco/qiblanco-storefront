@@ -283,6 +283,7 @@ export function AlphaVorlage({
     variante,
     kette,
     stufeEins?.zeilenAttribute ?? laengenAttribut(laenge?.cm),
+    {ohneKette: Boolean(laenge?.ohne)},
   );
   // Kette im Set: ohne lieferbare Länge kein Kauf (nie eine Länge versprechen,
   // die nicht da ist).
