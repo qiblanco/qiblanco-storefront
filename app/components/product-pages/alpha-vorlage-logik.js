@@ -259,8 +259,12 @@ export function kettenKacheln(produkt, art, texte) {
  * hängt an der Gerätezeile, z. B. die Kettenlänge eines Sets, dessen Kette
  * Shopify nicht als Variante führt (s13-r3).
  */
-export function warenkorbZeilen(variante, kette = null, attribute = null) {
-  if (!variante?.id || !variante.availableForSale) return [];
+export function warenkorbZeilen(variante, kette = null, attribute = null, {ohneKette = false} = {}) {
+  // Ohne Kette · mit Baumwollband (BF-Deal, 30.11.2026): die Zeile ist nur Träger
+  // der Wahl; der Deal-Knopf ersetzt sie durch den QiOne® 2 Pro (bfDealZeilen).
+  // Darum zählt hier nicht, ob das Bündel (mit Kette) noch verkäuflich ist —
+  // sonst wäre die Wahl genau dann tot, wenn die letzte Kette weg ist.
+  if (!variante?.id || (!variante.availableForSale && !ohneKette)) return [];
   const haupt = {merchandiseId: variante.id, quantity: 1, selectedVariant: variante};
   if (attribute?.length) haupt.attributes = attribute;
   const zeilen = [haupt];
@@ -375,5 +379,9 @@ export function lieferbarWunsch(variante, laengen = [], laengeWahl = null) {
 
 /** Zeilenattribut der gewählten Länge; ohne Länge keins. */
 export function laengenAttribut(cm) {
-  return cm ? [{key: KETTENLAENGE_ATTR, value: `${cm} cm`}] : null;
+  if (!cm) return null;
+  // Zahl = Länge in cm; ein Wort (z. B. 'ohne' für Ohne Kette) bleibt, wie es ist,
+  // denn bfDealLink/bfOhneKetteGewaehlt vergleichen genau diesen Wert.
+  const wert = /^\d+$/.test(String(cm)) ? `${cm} cm` : String(cm);
+  return [{key: KETTENLAENGE_ATTR, value: wert}];
 }

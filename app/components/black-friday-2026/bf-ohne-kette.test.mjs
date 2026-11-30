@@ -71,3 +71,23 @@ test('Letzte Kette weg: Ohne Kette bleibt wählbar und ist vorausgewählt; sonst
   // andere Seiten (ohne Daten): unverändert
   assert.deepEqual(mitOhneKette(laengenKacheln(kette(false), [], {nurLieferbar: true}), null), []);
 });
+
+test('NAHT Karte -> Zeile -> Deal-Knopf: Ohne Kette ist kaufbar, auch wenn das Bündel ausverkauft ist (live 30.11.2026)', async () => {
+  const {laengenAttribut, laengenKacheln, mitOhneKette, startLaenge, warenkorbZeilen} = await import(
+    '../product-pages/alpha-vorlage-logik.js'
+  );
+  const ohne = bfDeal('qione-2-pro-necklace').ohneKette;
+  const kette = {variants: {nodes: [{id: 'v45', title: 'S - 45cm', availableForSale: false}]}};
+  const kacheln = mitOhneKette(laengenKacheln(kette, [], {nurLieferbar: true}), ohne);
+  const laenge = kacheln.find((k) => k.cm === startLaenge(kacheln, 45));
+  assert.equal(laenge.ohne, true);
+  // Bündel-Variante ohne Kette auf Lager: Shopify meldet sie nicht verkäuflich.
+  const buendel = {id: 'gid://shopify/ProductVariant/53739513544972', availableForSale: false};
+  const zeilen = warenkorbZeilen(buendel, null, laengenAttribut(laenge.cm), {ohneKette: laenge.ohne});
+  assert.equal(zeilen.length, 1);
+  assert.equal(bfDealKennung(SEITE, zeilen), 'qione-2-pro-baumwollband');
+  assert.equal(bfDealZeilen(SEITE, zeilen)[0].merchandiseId, 'gid://shopify/ProductVariant/39680087326790');
+  // Eine ausverkaufte Länge bleibt ohne Zeilen (nie eine Kette versprechen, die nicht da ist).
+  assert.deepEqual(warenkorbZeilen(buendel, null, laengenAttribut(45)), []);
+  assert.deepEqual(laengenAttribut(45), [{key: 'Kettenlänge', value: '45 cm'}]);
+});
