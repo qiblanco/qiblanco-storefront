@@ -177,3 +177,13 @@
    Konto-Seiten haben denselben Befund (devlog homepage-bauer, Job 20261201-partnerbereich-steuerstatus-formular). */
 .konto .konto-lede { margin-top: var(--k-s2); }
 .konto .konto-eyebrow { margin-bottom: var(--k-s1); }
+
+/* Elinas Design-Regel D7: bei „Bewegung reduzieren“ steht die Terminzeile sofort da (elina-bewegung.css tut das
+   ohnehin; hier ausdrücklich, damit der Abschnitt auch ohne die geteilte Datei ruhig bleibt). */
+@media (prefers-reduced-motion: reduce) {
+  .partner-steuer__termin[data-eb] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

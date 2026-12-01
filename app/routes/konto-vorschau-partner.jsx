@@ -8,6 +8,7 @@ import {
 } from '~/components/konto/PartnerUI';
 import kontoStyles from '~/styles/konto.css?url';
 import partnerStyles from '~/styles/konto-partner.css?url';
+import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
 
 /**
  * MESS-VORSCHAU DES PARTNERBEREICHS — NUR IM DEV-MODUS ERREICHBAR.
@@ -30,6 +31,7 @@ export function links() {
   return [
     {rel: 'stylesheet', href: kontoStyles},
     {rel: 'stylesheet', href: partnerStyles},
+    {rel: 'stylesheet', href: elinaBewegungStyles},
   ];
 }
 

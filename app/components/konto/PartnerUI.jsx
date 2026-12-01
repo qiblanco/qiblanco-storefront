@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {useRef, useState} from 'react';
+import {useElinaBewegung} from '~/components/reusables/useElinaBewegung';
 import {
   KontoAbschnitt,
   KontoErfolg,
@@ -261,6 +262,9 @@ export function PartnerSteuerangaben({daten, fetcher}) {
   const sendet = fetcher?.state !== 'idle';
   const gespeichert = Boolean(ergebnis?.gespeichert);
   const vollstaendig = stand.vollstaendig === true;
+  // Elinas Design-Regel D2, Arbeitsflächen-Klausel: nur die Terminzeile blendet einmal ein; Felder und Knöpfe nie.
+  const wurzel = useRef(null);
+  useElinaBewegung(wurzel, [optionen.length]);
   if (!optionen.length) return null;
 
   const pflicht = option?.pflicht || [];
@@ -374,11 +378,16 @@ export function PartnerSteuerangaben({daten, fetcher}) {
   );
 
   return (
-    <KontoAbschnitt titel="Steuerangaben" beschreibung={formular.hinweis_auszahlung}>
+    <div ref={wurzel}>
+      <KontoAbschnitt titel="Steuerangaben" beschreibung={formular.hinweis_auszahlung}>
       {daten?.test ? (
         <p className="konto-merker konto-merker--gold">Testzugang: es wird geprüft, aber nichts gespeichert</p>
       ) : null}
-      {termin ? <p className="partner-steuer__termin">Nächste Auszahlung: {termin}</p> : null}
+      {termin ? (
+        <p className="partner-steuer__termin" data-eb>
+          Nächste Auszahlung: {termin}
+        </p>
+      ) : null}
       {gespeichert ? (
         <KontoErfolg>{ergebnis.meldung}</KontoErfolg>
       ) : daten?.eingegangen ? (
@@ -398,6 +407,7 @@ export function PartnerSteuerangaben({daten, fetcher}) {
           formularKnoten
         )}
       </div>
-    </KontoAbschnitt>
+      </KontoAbschnitt>
+    </div>
   );
 }

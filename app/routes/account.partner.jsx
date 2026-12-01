@@ -8,6 +8,7 @@ import {
   PartnerZahlen,
 } from '~/components/konto/PartnerUI';
 import partnerStyles from '~/styles/konto-partner.css?url';
+import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
 
 /**
  * Partnerbereich: /account/partner
@@ -68,7 +69,10 @@ const MELDUNG = {
 const MELDUNG_SONST = 'Deine Angaben konnten gerade nicht gespeichert werden. Versuch es in ein paar Minuten noch einmal.';
 
 export function links() {
-  return [{rel: 'stylesheet', href: partnerStyles}];
+  return [
+    {rel: 'stylesheet', href: partnerStyles},
+    {rel: 'stylesheet', href: elinaBewegungStyles},
+  ];
 }
 
 export const meta = () => {
