@@ -1,4 +1,10 @@
-import {KontoAbschnitt, KontoLeer} from '~/components/konto/KontoUI';
+import {useState} from 'react';
+import {
+  KontoAbschnitt,
+  KontoErfolg,
+  KontoFehler,
+  KontoLeer,
+} from '~/components/konto/KontoUI';
 
 /**
  * Darstellung des Partnerbereichs (/account/partner).
@@ -195,6 +201,213 @@ export function PartnerStoerung() {
       <p className="konto-fehler" role="alert">
         Deine Zahlen sind gerade nicht erreichbar. Versuch es in ein paar Minuten noch einmal.
       </p>
+    </KontoAbschnitt>
+  );
+}
+
+/* ─── Steuerangaben (Elina EL-20261120-36ea00ee, EL-20261201-0ba0df94, -2b9a1788) ───
+ *
+ * Optionen, Pflichtangaben und Hinweistexte kommen vom Datendienst (EINE Quelle:
+ * partnerprogramm/config/steuerstatus-formular.json). Diese Datei legt keinen
+ * Steuerstatus, keine Pflichtregel und keinen Text fest, nur die Darstellung.
+ * Geprüft wird im Dienst; seine Fehlersätze stehen hier 1:1 am Feld.
+ */
+
+const EU = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
+  'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
+// Länder außerhalb der EU, aus denen Partner am ehesten kommen; „anderes Land“ deckt den Rest.
+const DRITTLAND = ['CH', 'LI', 'GB', 'NO', 'IS', 'US', 'CA', 'AU', 'NZ', 'AE', 'TR', 'RS', 'BA',
+  'ME', 'MK', 'AL', 'UA', 'MD', 'IL', 'SG', 'JP', 'KR', 'TH', 'ZA', 'BR', 'MX', 'AR'];
+
+function landName(code) {
+  try {
+    return new Intl.DisplayNames(['de'], {type: 'region'}).of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
+function laender(art) {
+  const liste =
+    art === 'DE'
+      ? ['DE']
+      : art === 'EU_AUSSER_DE'
+        ? EU.filter((c) => c !== 'DE')
+        : art === 'DRITTLAND'
+          ? DRITTLAND
+          : EU.concat(DRITTLAND);
+  return liste
+    .map((c) => ({code: c, name: landName(c)}))
+    .sort((a, b) => (a.code === 'DE' ? -1 : b.code === 'DE' ? 1 : a.name.localeCompare(b.name, 'de')));
+}
+
+function FeldFehler({id, text}) {
+  if (!text) return null;
+  return (
+    <span className="partner-steuer__feldfehler" id={id} role="alert">
+      {text}
+    </span>
+  );
+}
+
+function datumText(iso) {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? STAND.format(d) : '';
+}
+
+/**
+ * Abschnitt Steuerangaben.
+ * @param {{daten: object, fetcher: object}} props daten = Antwort von /v1/steuerstatus (lesen),
+ *   fetcher = useFetcher() der Route (Speichern läuft serverseitig über die Route-Action).
+ */
+export function PartnerSteuerangaben({daten, fetcher}) {
+  const formular = daten?.formular;
+  const stand = daten?.steuerstatus || {};
+  const optionen = formular?.optionen || [];
+  const [wahl, setWahl] = useState('');
+  const option = optionen.find((o) => o.wert === wahl);
+  const ergebnis = fetcher?.data;
+  const fehler = (ergebnis && ergebnis.fehler) || {};
+  const sendet = fetcher?.state !== 'idle';
+  const gespeichert = Boolean(ergebnis?.gespeichert);
+  const vollstaendig = stand.vollstaendig === true;
+  if (!optionen.length) return null;
+
+  const pflicht = option?.pflicht || [];
+  const zeigtSteuernummer = pflicht.includes('steuernummer') || pflicht.includes('steuernummer_oder_ust_idnr');
+  const zeigtUstId = pflicht.includes('ust_idnr') || pflicht.includes('steuernummer_oder_ust_idnr');
+  const gutschrift = option && option.wert !== 'gelegentlich' && formular?.gutschrift?.text;
+  const termin = daten?.auszahlung?.termin_de;
+
+  const formularKnoten = (
+    <fetcher.Form method="post" className="konto-form partner-steuer__form">
+      <fieldset className="partner-steuer__wahl">
+        <legend>{formular.frage}</legend>
+        {optionen.map((o) => (
+          <label key={o.wert} className="partner-steuer__option" htmlFor={`steuerstatus-${o.wert}`}>
+            <input
+              id={`steuerstatus-${o.wert}`}
+              aria-label={o.text}
+              type="radio"
+              name="steuerstatus"
+              value={o.wert}
+              checked={wahl === o.wert}
+              onChange={() => setWahl(o.wert)}
+              required
+            />
+            <span className="partner-steuer__optiontext">
+              <strong>{o.text}</strong>
+              <span className="konto-meta">{o.hilfe}</span>
+            </span>
+          </label>
+        ))}
+        <FeldFehler id="fehler-steuerstatus" text={fehler.steuerstatus} />
+      </fieldset>
+
+      {option ? (
+        <>
+          <label htmlFor="sitzland">
+            <span>Sitzland</span>
+            <select id="sitzland" name="sitzland" required defaultValue={option.sitzland === 'DE' ? 'DE' : ''} key={option.wert}>
+              {option.sitzland === 'DE' ? null : <option value="">Bitte wählen</option>}
+              {laender(option.sitzland).map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+            <FeldFehler id="fehler-sitzland" text={fehler.sitzland} />
+          </label>
+
+          {zeigtSteuernummer ? (
+            <label htmlFor="steuernummer">
+              <span>
+                Steuernummer
+                {pflicht.includes('steuernummer_oder_ust_idnr') ? ' (oder USt-IdNr.)' : ''}
+              </span>
+              <input id="steuernummer" name="steuernummer" type="text" inputMode="numeric" autoComplete="off" />
+              <FeldFehler id="fehler-steuernummer" text={fehler.steuernummer} />
+            </label>
+          ) : null}
+
+          {zeigtUstId ? (
+            <label htmlFor="ust_idnr">
+              <span>
+                USt-IdNr.
+                {pflicht.includes('steuernummer_oder_ust_idnr') ? ' (oder Steuernummer)' : ''}
+              </span>
+              <input id="ust_idnr" name="ust_idnr" type="text" autoComplete="off" autoCapitalize="characters" />
+              <FeldFehler id="fehler-ust_idnr" text={fehler.ust_idnr} />
+            </label>
+          ) : null}
+
+          {option.wert === 'gelegentlich' ? (
+            <>
+              {option.freigrenze?.text ? (
+                <p className="konto-meta partner-steuer__hinweis">{option.freigrenze.text}</p>
+              ) : null}
+              <label className="partner-steuer__haken">
+                <input type="checkbox" name="erklaerung_gelegentlich" value="ja" required />
+                <span>{option.bestaetigung}</span>
+              </label>
+              <FeldFehler id="fehler-erklaerung" text={fehler.erklaerung} />
+            </>
+          ) : null}
+
+          <label className="partner-steuer__haken">
+            <input type="checkbox" name="bestaetigt" value="ja" required />
+            <span>{formular.bestaetigung || 'Ich bestätige, dass die Angaben stimmen.'}</span>
+          </label>
+
+          {gutschrift ? (
+            <>
+              <label className="partner-steuer__haken">
+                <input type="checkbox" name="zustimmung_gutschrift" value="ja" required />
+                <span>{formular.gutschrift.text}</span>
+              </label>
+              <FeldFehler id="fehler-gutschrift" text={fehler.gutschrift} />
+            </>
+          ) : null}
+
+          {formular.hinweis_kein_rat ? <p className="konto-meta">{formular.hinweis_kein_rat}</p> : null}
+
+          <KontoFehler>{ergebnis?.meldung && !gespeichert ? ergebnis.meldung : null}</KontoFehler>
+
+          <div className="konto-form__knoepfe">
+            <button className="konto-cta konto-cta--breit" type="submit" disabled={sendet}>
+              {sendet ? 'Wird gespeichert …' : 'Speichern'}
+            </button>
+          </div>
+        </>
+      ) : null}
+    </fetcher.Form>
+  );
+
+  return (
+    <KontoAbschnitt titel="Steuerangaben" beschreibung={formular.hinweis_auszahlung}>
+      {daten?.test ? (
+        <p className="konto-merker konto-merker--gold">Testzugang: es wird geprüft, aber nichts gespeichert</p>
+      ) : null}
+      {termin ? <p className="partner-steuer__termin">Nächste Auszahlung: {termin}</p> : null}
+      {gespeichert ? (
+        <KontoErfolg>{ergebnis.meldung}</KontoErfolg>
+      ) : daten?.eingegangen ? (
+        <KontoErfolg>
+          Deine Angaben vom {datumText(daten.eingegangen)} Uhr sind bei uns eingegangen. Wir übernehmen sie innerhalb eines Tages.
+        </KontoErfolg>
+      ) : vollstaendig ? (
+        <KontoErfolg>Deine Steuerangaben sind vollständig.</KontoErfolg>
+      ) : null}
+      <div className="konto-karte partner-luft">
+        {vollstaendig || daten?.eingegangen || gespeichert ? (
+          <details className="partner-steuer__aendern">
+            <summary>Angaben ändern</summary>
+            {formularKnoten}
+          </details>
+        ) : (
+          formularKnoten
+        )}
+      </div>
     </KontoAbschnitt>
   );
 }
