@@ -213,11 +213,8 @@ export function PartnerStoerung() {
  * Geprüft wird im Dienst; seine Fehlersätze stehen hier 1:1 am Feld.
  */
 
-const EU = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
-  'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
-// Länder außerhalb der EU, aus denen Partner am ehesten kommen; „anderes Land“ deckt den Rest.
-const DRITTLAND = ['CH', 'LI', 'GB', 'NO', 'IS', 'US', 'CA', 'AU', 'NZ', 'AE', 'TR', 'RS', 'BA',
-  'ME', 'MK', 'AL', 'UA', 'MD', 'IL', 'SG', 'JP', 'KR', 'TH', 'ZA', 'BR', 'MX', 'AR'];
+// Sitzland-Auswahl je Möglichkeit kommt vom Datendienst („laender“, gerechnet aus dem Rechtsraum-Kern
+// rechtsraum-regel/src/rr_kern.py, Elina EL-20261201-1f2fb169). Diese Datei führt keine eigene Länderliste.
 
 function landName(code) {
   try {
@@ -227,15 +224,8 @@ function landName(code) {
   }
 }
 
-function laender(art) {
-  const liste =
-    art === 'DE'
-      ? ['DE']
-      : art === 'EU_AUSSER_DE'
-        ? EU.filter((c) => c !== 'DE')
-        : art === 'DRITTLAND'
-          ? DRITTLAND
-          : EU.concat(DRITTLAND);
+function laender(art, listen) {
+  const liste = (listen && listen[art]) || (art === 'DE' ? ['DE'] : []);
   return liste
     .map((c) => ({code: c, name: landName(c)}))
     .sort((a, b) => (a.code === 'DE' ? -1 : b.code === 'DE' ? 1 : a.name.localeCompare(b.name, 'de')));
@@ -310,7 +300,7 @@ export function PartnerSteuerangaben({daten, fetcher}) {
             <span>Sitzland</span>
             <select id="sitzland" name="sitzland" required defaultValue={option.sitzland === 'DE' ? 'DE' : ''} key={option.wert}>
               {option.sitzland === 'DE' ? null : <option value="">Bitte wählen</option>}
-              {laender(option.sitzland).map((l) => (
+              {laender(option.sitzland, daten?.laender).map((l) => (
                 <option key={l.code} value={l.code}>
                   {l.name}
                 </option>

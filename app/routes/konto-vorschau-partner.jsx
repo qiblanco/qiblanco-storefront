@@ -86,7 +86,7 @@ const BEISPIEL = {
 // (Original auf dem Server, Stand 2026-12-01). Die echte Seite bekommt das Formular vom Datendienst.
 const STEUER_FORMULAR = {
   "frage": "Wie bist du steuerlich aufgestellt?",
-  "hinweis_kein_rat": "Das ist eine allgemeine Auskunft, keine Steuerberatung. Welche Auswahl auf dich passt, klärst du bei Bedarf mit deiner Steuerberatung oder deinem Finanzamt.",
+  "hinweis_kein_rat": "[Hinweistext des Datendienstes; in der Vorschau nicht abgebildet]",
   "bestaetigung": "Ich bestätige, dass die Angaben stimmen.",
   "hinweis_auszahlung": "Deine Provision kommt einmal im Quartal, sobald dein Guthaben 100 Euro erreicht. Trag vorher einmal deine Steuerangaben ein, dann können wir dir deine Provision auszahlen; bis dahin bleibt dein Guthaben stehen und verfällt nicht. Unten ausfüllen, bestätigen, fertig.",
   "gutschrift": {
@@ -158,6 +158,8 @@ function steuerBeispiel(zustand) {
     eingegangen: zustand === 'eingegangen' ? '2026-12-01T10:40:00Z' : undefined,
     auszahlung: {termin_de: '15. Januar 2027', mindestsumme_eur: 100},
     formular: STEUER_FORMULAR,
+    // Beispiel-Auszug: die echte Seite bekommt die vollständige Auswahl vom Datendienst (aus dem Rechtsraum-Kern).
+    laender: {DE: ['DE'], EU_AUSSER_DE: ['AT', 'FR', 'IT'], DRITTLAND: ['CH', 'GB', 'US'], ALLE: ['DE', 'AT', 'CH', 'US']},
   };
 }
 
