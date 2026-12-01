@@ -84,7 +84,7 @@ function NoteSatz({g, ausgeliefert}) {
  * „selbst testen", nicht „kaufen".
  *
  * KEIN EIGENER LOADER: Note, Anzahl und Rezensionen kommen aus dem root-Loader
- * (app/lib/googleRating.js, Reputon-Feed, server-gecacht). Diese Seite fragt
+ * (app/lib/googleRating.js, Business-API-Export, server-gecacht). Diese Seite fragt
  * nichts Zusätzliches ab.
  */
 export function BewertungenSeite() {

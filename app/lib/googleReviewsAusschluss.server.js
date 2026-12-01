@@ -30,9 +30,11 @@
  *
  * REICHWEITE, ehrlich: diese Datei wirkt NUR im DACH-Hydrogen-Shop
  * qiblanco.com, den unser Deploy erreicht. qi-blanco.com (US, fremdes
- * Liquid-Theme) lädt denselben Feed client-seitig über cdn.grw.reputon.com —
- * dorthin reicht kein Code von hier. Der einzige Ort, der beide Shops zugleich
- * deckt, ist das Feld `hide` an der Quelle (Reputon-Konto).
+ * Liquid-Theme) lädt unseren EN-Export client-seitig (assets/qb-reviews.js,
+ * AUSSCHLUSS_GOOGLE_IDS) — dorthin reicht kein Code von hier. Der Ort, der
+ * beide Shops zugleich deckt, ist der Export selbst (rezensionen shop-export,
+ * config/shop-ausschluss.txt); den Reputon-Feed liest seit 01.12.2026 keiner
+ * unserer Shops mehr.
  */
 
 /**
@@ -111,7 +113,7 @@ const AUSSCHLUSS_NAMEN = new Map(
  *
  * GEPRÜFT WIRD `quellId` (die stabile Google-id), NICHT `id` (die wandernde
  * Reputon-hashId) — Begründung oben bei der Schlüsselwahl. `id` wird als
- * Rückfall mitgelesen, weil `normalisiereReputonAntwort` dort die Google-id
+ * Rückfall mitgelesen, weil `normalisiereFeedAntwort` dort die Google-id
  * ablegt, wenn der Feed einmal keine hashId liefert; ein Eintrag greift also
  * auch dann, und ein Feld-Ausfall auf der einen Seite macht den Ausschluss
  * nicht still wirkungslos.

@@ -371,7 +371,6 @@ export default async function handleRequest(
       "'unsafe-inline'",
       "'strict-dynamic'",
       'https://cdn.shopify.com',
-      'https://cdn.grw.reputon.com',
       'https://qiblanco-only-rating-serpapi.vercel.app',
       'blob:',
       'https://www.googletagmanager.com',
@@ -396,7 +395,6 @@ export default async function handleRequest(
       "'self'",
       "'unsafe-inline'",
       'https://cdn.shopify.com',
-      'https://*.reputon.com',
       'https://fonts.googleapis.com',
       /*
        * fonts.bunny.net STEHT HIER BEWUSST NICHT, und das ist seit dem
@@ -425,7 +423,6 @@ export default async function handleRequest(
       'https://www.youtube.com',
       'https://www.youtube-nocookie.com',
       'https://player.vimeo.com',
-      'https://*.reputon.com',
       'https://client.gorgias.chat',
       'https://*.gorgias.chat',
       // Meta-Pixel, STELLE 3 VON 3. www.facebook.com steht seit dem
@@ -466,7 +463,6 @@ export default async function handleRequest(
       // über cdn.shopify.com in script-src ohnehin tragen.
       'https://otlp-http-production.shopifysvc.com',
       'https://qiblanco-only-rating-serpapi.vercel.app',
-      'https://*.reputon.com',
       // Der imgix-Video-Host stand hier bis zum 10.11.2026. imgix ist zum
       // 20.10.2026 gekündigt und aus dem Video-Baustein ausgebaut (Elina
       // EL-20261014-aea9424f, Punkt 4); jedes Video kommt von cdn.shopify.com
@@ -720,7 +716,6 @@ export default async function handleRequest(
       "'self'",
       'data:',
       'https://cdn.shopify.com',
-      'https://cdn.grw.reputon.com',
       'https://fonts.gstatic.com',
       'https://assets.gorgias.chat',
       'https://client.gorgias.chat',
@@ -734,7 +729,6 @@ export default async function handleRequest(
       'https://lh3.googleusercontent.com',
       'https://maps.googleapis.com',
       'https://maps.gstatic.com',
-      'https://cdn.grw.reputon.com',
       'https://i.vimeocdn.com',
       'https://i.ytimg.com',
       'https://www.googletagmanager.com',
