@@ -357,7 +357,7 @@ test('faellt der Export aus, liefert der Loader den Schnappschuss und ruft kein 
   }
 });
 
-test('Loader-Quelltext enthaelt keinen Reputon-Abruf mehr', () => {
+test('Loader-Quelltext enthält keinen Reputon-Abruf mehr', () => {
   const quelle = readFileSync(
     new URL('../app/lib/googleRating.server.js', import.meta.url),
     'utf8',
