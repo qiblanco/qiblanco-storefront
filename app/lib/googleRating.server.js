@@ -40,7 +40,7 @@ import {wendeAusschlussAn} from '~/lib/googleReviewsAusschluss.server';
  * (QiOne, QiHome Air, QiBracelet, Qi Alpha, Qi Blanco) zu.
  * Der Business-API-Export (rezensionen/src/produktwelt.py) trägt je Bewertung
  * das Feld `produktwelt` und je Welt einen Block: business[0] = 'qi',
- * business[1] = 'kakao'. Das Feld gewinnt. Ohne Feld (Reputon-Rückfall,
+ * business[1] = 'kakao'. Das Feld gewinnt. Ohne Feld (Notfall-
  * Schnappschuss) entscheiden dieselben Wörter wie im Export: Kakao-Wort =
  * 'kakao'; trinken ohne Schmuck-/Gerätewort = 'kakao'; sonst 'qi'.
  * Spiegel derselben Ausdrücke: rezensionen/src/produktwelt.py und
@@ -65,17 +65,19 @@ export function weltVon(r) {
   return 'qi';
 }
 
-/** Der Block der Welt aus einem Feed im Reputon-Format; sonst business[0]. */
+/** Der Block der Welt aus einem Feed im Export-Format; sonst business[0]. */
 export function blockFuerWelt(data, welt) {
   const bs = Array.isArray(data?.business) ? data.business : [];
   return bs.find((b) => b && b.produktwelt === welt) || bs[0];
 }
 
-// Reputon-Storefront-Feed: öffentlicher, unauthentifizierter JSON-Endpunkt,
-// den das bisherige Widget-Script client-seitig nutzte — jetzt serverseitig
-// gecacht abgerufen (Anbindung erhalten, nur der Ort des Abrufs wandert).
-export const REPUTON_FEED_URL =
-  'https://grw.reputon.com/app/storefront/widget?shop=qi-blanco.myshopify.com';
+// KEIN REPUTON-RÜCKFALL MEHR (01.12.2026, Grossjob 20261123-eigenbau-google-
+// bewertungen-widget-statt-app s03): bis hierher las der Loader bei Export-
+// Ausfall den Storefront-Feed der Shopify-App „Google Reviews“ (Reputon). Die
+// App wird gekündigt (Eigenbau statt App, Christian 23.11.2026); ihr Feed war
+// ohne Zeitgrenze abgerufen und wäre nach der Kündigung ein langsamer oder
+// leerer Abruf geworden. Rückfall ist jetzt direkt der gefilterte Notfall-
+// Schnappschuss.
 
 /**
  * BUSINESS-API-EXPORT (Christian 12.11.2026, Job 20261112-prio1-
@@ -87,9 +89,10 @@ export const REPUTON_FEED_URL =
  * export) und legt die neuesten 60 Fünf-Sterne-Texte als Datei IM FORMAT DES
  * REPUTON-FEEDS ab — deshalb läuft sie durch denselben Normalisierer und
  * dieselbe Ausschlussliste. Text = Original (ohne Googles Übersetzung).
- * Fällt die Datei aus (Zeitgrenze, 4xx/5xx, kaputt), liest der Loader wie
- * bisher Reputon, danach den Schnappschuss: die Leiste zeigt dann weniger
- * Karten, nie keine.
+ * Fällt die Datei aus (Zeitgrenze, 4xx/5xx, kaputt), liest der Loader den
+ * gefilterten Notfall-Schnappschuss (seit 01.12.2026 ohne Reputon dazwischen):
+ * die Leiste zeigt dann weniger Karten, nie keine. Der Ausfall wird nicht
+ * gecacht, der nächste Aufruf versucht den Export erneut.
  */
 export const BEWERTUNGS_EXPORT_URL =
   'https://bewertungen.dienst.qiblanco.com/google-bewertungen-de.json';
@@ -198,7 +201,7 @@ export function normalisiereGoogleAntwort(data) {
 }
 
 /**
- * Rohantwort des Reputon-Feeds → normalisiertes
+ * Rohantwort im Feed-Format (Business-API-Export, früher Reputon) → normalisiertes
  * {rating,total,source,reviews[]} oder null. Reviews: nur 5 Sterne, nicht
  * versteckt, mit Text; sortiert neueste zuerst; auf MAX_REVIEWS gedeckelt.
  *
@@ -208,7 +211,7 @@ export function normalisiereGoogleAntwort(data) {
  * einer anderen Welt fällt weg (app/lib/produktwelt.js). Note und Anzahl
  * bleiben die des ganzen Google-Profils.
  */
-export function normalisiereReputonAntwort(data, welt = 'qi') {
+export function normalisiereFeedAntwort(data, welt = 'qi') {
   const b = blockFuerWelt(data, welt);
   const r = b?.rating;
   if (typeof r !== 'number' || r < 1 || r > 5) return null;
@@ -273,7 +276,7 @@ export function normalisiereReputonAntwort(data, welt = 'qi') {
       typeof b.reviewsNumber === 'number' && b.reviewsNumber > 0
         ? Math.round(b.reviewsNumber)
         : GOOGLE_RATING_FALLBACK.total,
-    source: 'reputon',
+    source: 'google-api',
     reviews: reviews.length > 0 ? reviews : GOOGLE_REVIEWS_FALLBACK_GEFILTERT,
     ausschlussTreffer,
     aiSummary: aiSummary.length > 0 ? aiSummary : GOOGLE_AI_SUMMARY_FALLBACK,
@@ -290,18 +293,10 @@ async function holeExport() {
     signal,
   });
   if (!res || !res.ok) return null;
-  const wert = normalisiereReputonAntwort(await res.json());
-  // Ohne eigene Karten ist der Export nichts wert: dann lieber Reputon.
+  const wert = normalisiereFeedAntwort(await res.json());
+  // Ohne eigene Karten ist der Export nichts wert: dann der Schnappschuss.
   if (!wert || wert.reviews === GOOGLE_REVIEWS_FALLBACK_GEFILTERT) return null;
   return {...wert, source: 'google-api'};
-}
-
-async function holeReputon() {
-  const res = await fetch(REPUTON_FEED_URL, {
-    headers: {accept: 'application/json'},
-  });
-  if (!res || !res.ok) return null;
-  return normalisiereReputonAntwort(await res.json());
 }
 
 async function holePlaces(key) {
@@ -344,11 +339,10 @@ export async function ladeGoogleRating(context) {
       }
     }
 
-    // Danach Reputon (echte Google-Daten inkl. Reviews, kein Key nötig),
-    // sekundär Places (falls der Key je gesetzt wird), sonst Fallback.
-    // Seit 12.11.2026 zuerst der Business-API-Export (bis zu 50 Karten).
+    // Zuerst der Business-API-Export (seit 12.11.2026, bis zu 50 Karten),
+    // sekundär Places (falls der Key je gesetzt wird), sonst Schnappschuss.
+    // Kein Reputon mehr (01.12.2026, siehe oben bei BEWERTUNGS_EXPORT_URL).
     let wert = await holeExport().catch(() => null);
-    if (!istPlausibel(wert)) wert = await holeReputon().catch(() => null);
     if (!istPlausibel(wert) && key) {
       wert = await holePlaces(key).catch(() => null);
     }

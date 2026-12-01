@@ -31,22 +31,20 @@ writeFileSync(
     (_m, name) => `from './${name}${name.endsWith('.js') ? '' : '.js'}'`,
   ),
 );
-let normalisiereReputonAntwort;
+let normalisiereFeedAntwort;
 let schnappschussMitAusschluss;
 let GOOGLE_REVIEWS_FALLBACK_GEFILTERT;
 let auslieferbar;
 let ladeGoogleRating;
 let BEWERTUNGS_EXPORT_URL;
-let REPUTON_FEED_URL;
 try {
   ({
-    normalisiereReputonAntwort,
+    normalisiereFeedAntwort,
     schnappschussMitAusschluss,
     GOOGLE_REVIEWS_FALLBACK_GEFILTERT,
     auslieferbar,
     ladeGoogleRating,
     BEWERTUNGS_EXPORT_URL,
-    REPUTON_FEED_URL,
   } = await import(schattenUrl.href));
 } finally {
   unlinkSync(schattenUrl);
@@ -113,7 +111,7 @@ test('C0 — die Ausschlussliste hat überhaupt einen Gegenstand', () => {
 
 test('C1 (ROT-ARM) — eine ausgeschlossene Rezension verlässt den Chokepoint nicht', () => {
   const eintrag = GOOGLE_REVIEWS_AUSSCHLUSS[0];
-  const out = normalisiereReputonAntwort(
+  const out = normalisiereFeedAntwort(
     feedMit([
       roh(eintrag.googleId, 'Ausgeschlossener Text, lang genug zum Durchkommen.'),
       roh('99999901', 'Eine echte, begeisterte Rezension — die bleibt.'),
@@ -132,13 +130,13 @@ test('C2 — der Ausschluss greift VOR dem Deckel, kostet also keinen Platz', ()
   const eintrag = GOOGLE_REVIEWS_AUSSCHLUSS[0];
   const viele = [roh(eintrag.googleId, 'Ausgeschlossen, steht ganz vorn.')];
   for (let i = 0; i < 60; i++) viele.push(roh(`8${i}`, `Echte Rezension Nummer ${i}.`));
-  const out = normalisiereReputonAntwort(feedMit(viele));
+  const out = normalisiereFeedAntwort(feedMit(viele));
   assert.equal(out.reviews.length, 50, 'MAX_REVIEWS nicht ausgeschöpft');
   assert.ok(!out.reviews.map((r) => r.quellId).includes(eintrag.googleId));
 });
 
 test('C3 — keine Übergriffigkeit: ohne Ausschlussfall bleibt alles stehen', () => {
-  const out = normalisiereReputonAntwort(
+  const out = normalisiereFeedAntwort(
     feedMit([roh('77770001', 'Begeistert!'), roh('77770002', 'Großartig, danke!')]),
   );
   assert.equal(out.reviews.length, 2);
@@ -148,7 +146,7 @@ test('C3 — keine Übergriffigkeit: ohne Ausschlussfall bleibt alles stehen', (
 });
 
 test('C4 — der bestehende Rahmen bleibt unangetastet (5 Sterne, !hide, Text)', () => {
-  const out = normalisiereReputonAntwort(
+  const out = normalisiereFeedAntwort(
     feedMit([
       roh('66660001', 'Fünf Sterne, sichtbar.'),
       {...roh('66660002', 'Versteckt.'), hide: true},
@@ -167,7 +165,7 @@ test('C5 — wendeAusschlussAn zählt und fällt nicht auf Unrat herein', () => 
   assert.equal(r.treffer[eintrag.googleId], 1);
   assert.equal(r.reviews.length, 2);
   // RÜCKFALL: liefert der Feed einmal keine hashId, legt
-  // normalisiereReputonAntwort die Google-id in `id` ab. Auch dann muss der
+  // normalisiereFeedAntwort die Google-id in `id` ab. Auch dann muss der
   // Eintrag greifen — sonst macht ein Feld-Ausfall den Ausschluss still
   // wirkungslos.
   const r2 = wendeAusschlussAn([{id: eintrag.googleId}]);
@@ -191,7 +189,7 @@ test('C6 (ANLASSFALL) — die hashId wandert, der Ausschluss greift trotzdem', (
     ['vorher', '-582554336'],
     ['nachher', '-1130994804'],
   ]) {
-    const out = normalisiereReputonAntwort(
+    const out = normalisiereFeedAntwort(
       feedMit([
         roh(eintrag.googleId, text, 'vor 9 Monaten', hashId),
         roh('99999902', 'Eine echte Rezension — die bleibt.'),
@@ -231,10 +229,10 @@ test('C7 (ROT-ARM) — der Notfall-Schnappschuss läuft durch den Ausschluss (pe
 test('C8 — der Namens-Arm bleibt im Live-Feed aus (Google-id trägt dort)', () => {
   const eintrag = GOOGLE_REVIEWS_AUSSCHLUSS[0];
   const namensvetter = {...roh('55550001', 'Andere Person, gleicher Name.'), authorName: eintrag.autor};
-  const out = normalisiereReputonAntwort(feedMit([namensvetter]));
+  const out = normalisiereFeedAntwort(feedMit([namensvetter]));
   assert.deepEqual(out.reviews.map((r) => r.quellId), ['55550001']);
   // Feed ohne verwertbare Rezension -> gefilterter Schnappschuss, nie der rohe.
-  const leer = normalisiereReputonAntwort(feedMit([]));
+  const leer = normalisiereFeedAntwort(feedMit([]));
   assert.equal(leer.reviews, GOOGLE_REVIEWS_FALLBACK_GEFILTERT);
   const namen = new Set(GOOGLE_REVIEWS_AUSSCHLUSS.map((e) => e.autor.toLowerCase()));
   for (const r of GOOGLE_REVIEWS_FALLBACK_GEFILTERT) {
@@ -256,7 +254,7 @@ test('C9 — ausschlussTreffer (Google-ids) verlässt den Server nicht', async (
     const wert = await ladeGoogleRating({env: {}});
     // Die Attrappe beantwortet jede Adresse: seit 12.11.2026 trifft sie zuerst den
     // Business-API-Export (gleiches Format, gleicher Normalisierer, gleicher Ausschluss).
-    assert.ok(['google-api', 'reputon'].includes(wert.source), wert.source);
+    assert.equal(wert.source, 'google-api');
     assert.ok(!('ausschlussTreffer' in wert), 'ausschlussTreffer im Loader-Wert');
     assert.ok(!JSON.stringify(wert).includes(eintrag.googleId), 'Google-id des Ausschlusses im Loader-Wert');
     globalThis.fetch = async () => {
@@ -330,7 +328,7 @@ async function mitFetch(antworten, fn) {
 test('Loader liest zuerst den Business-API-Export und liefert 50 Karten', async () => {
     assert.equal(typeof BEWERTUNGS_EXPORT_URL, 'string', 'BEWERTUNGS_EXPORT_URL fehlt (Altstand: nur Reputon)');
   const {wert, gerufen} = await mitFetch(
-    {[BEWERTUNGS_EXPORT_URL]: feed(60, 'api'), [REPUTON_FEED_URL]: feed(39, 'rep')},
+    {[BEWERTUNGS_EXPORT_URL]: feed(60, 'api')},
     () => ladeGoogleRating({env: {}}),
   );
   assert.equal(gerufen[0], BEWERTUNGS_EXPORT_URL);
@@ -339,14 +337,32 @@ test('Loader liest zuerst den Business-API-Export und liefert 50 Karten', async 
   assert.equal(wert.source, 'google-api');
 });
 
-test('faellt der Export aus, liest der Loader wie bisher Reputon', async () => {
-    for (const ausfall of [undefined, 'wirft']) {
-    const antworten = {[REPUTON_FEED_URL]: feed(39, 'rep')};
+/**
+ * KEIN REPUTON-RÜCKFALL MEHR (01.12.2026, Grossjob 20261123-eigenbau-google-bewertungen-
+ * widget-statt-app s03): die Shopify-App „Google Reviews“ wird gekündigt, ihr Feed fällt weg.
+ * ROT-ARM: am Stand vor diesem Bau ruft der Loader bei Export-Ausfall grw.reputon.com ab
+ * (ohne Zeitgrenze) und liefert source 'reputon'.
+ */
+test('faellt der Export aus, liefert der Loader den Schnappschuss und ruft kein Reputon', async () => {
+  for (const ausfall of [undefined, 'wirft']) {
+    const antworten = {};
     if (ausfall) antworten[BEWERTUNGS_EXPORT_URL] = ausfall;
-    const {wert} = await mitFetch(antworten, () => ladeGoogleRating({env: {}}));
-    assert.equal(wert.source, 'reputon');
-    assert.equal(wert.reviews.length, 39);
+    const {wert, gerufen} = await mitFetch(antworten, () => ladeGoogleRating({env: {}}));
+    assert.equal(wert.source, 'fallback');
+    assert.equal(wert.reviews, GOOGLE_REVIEWS_FALLBACK_GEFILTERT);
+    assert.ok(
+      gerufen.every((u) => !u.includes('reputon')),
+      `Reputon-Abruf: ${gerufen.join(', ')}`,
+    );
   }
+});
+
+test('Loader-Quelltext enthält keinen Reputon-Abruf mehr', () => {
+  const quelle = readFileSync(
+    new URL('../app/lib/googleRating.server.js', import.meta.url),
+    'utf8',
+  );
+  assert.ok(!/grw\.reputon\.com/.test(quelle), 'grw.reputon.com im Loader');
 });
 
 test('Leiste zeigt 50, der Server rendert davon die ersten 20 (Nachladen)', () => {
@@ -393,7 +409,7 @@ test('Produktwelt: Reputon-Rückfall ohne Feld -> keine Kakao-Karte an Qi-Positi
     karte('q1', 'Seit ich die Kette trage bin ich viel entspannter.'),
     karte('q2', 'Mein Herzklopfen beim Kaffee trinken, ich teste den Qione 14 Tage.'),
   ];
-  const wert = normalisiereReputonAntwort(feedMit(reviews));
+  const wert = normalisiereFeedAntwort(feedMit(reviews));
   assert.deepEqual(wert.reviews.map((r) => r.quellId).sort(), ['q1', 'q2']);
   assert.equal(wert.rating, 4.8);
   assert.equal(wert.total, 440, 'Anzahl ist die des ganzen Profils');
@@ -408,10 +424,10 @@ test('Produktwelt: Export mit Block je Welt -> Qi-Block, Feld gewinnt vor den W�
         reviews: [karte('k1', 'Ich liebe diesen Kakao', 'kakao')]},
     ],
   };
-  const qi = normalisiereReputonAntwort(daten);
+  const qi = normalisiereFeedAntwort(daten);
   assert.deepEqual(qi.reviews.map((r) => r.quellId), ['q1', 'x1']);
   assert.equal(qi.total, 449);
-  const kakao = normalisiereReputonAntwort(daten, 'kakao');
+  const kakao = normalisiereFeedAntwort(daten, 'kakao');
   assert.deepEqual(kakao.reviews.map((r) => r.quellId), ['k1']);
 });
 

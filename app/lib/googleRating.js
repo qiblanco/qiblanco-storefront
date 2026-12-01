@@ -8,11 +8,14 @@
  *  - ladeGoogleRating(context) (googleRating.server.js) läuft im root-Loader
  *    EINMAL je Request und liefert {rating,total,source,reviews} an ALLE Routen (root data →
  *    useGoogleRating / useGoogleReviews).
- *  - PRIMÄRQUELLE: Reputon-Storefront-Feed (dieselbe Quelle, die das
- *    Rezensions-Widget schon immer nutzte — echte Google-Daten des
- *    Business-Profils „Qi Blanco", inkl. Anzahl, Rating und Review-Texten).
- *    Kein API-Key nötig. SEKUNDÄR: Google Places „Place Details", falls
- *    GOOGLE_PLACES_API_KEY gesetzt ist (liefert nur rating+total).
+ *  - PRIMÄRQUELLE (seit 12.11.2026): unser Business-API-Export
+ *    bewertungen.dienst.qiblanco.com/google-bewertungen-de.json (echte
+ *    Google-Daten des Business-Profils „Qi Blanco", inkl. Anzahl, Rating und
+ *    Review-Texten). SEKUNDÄR: Google Places „Place Details", falls
+ *    GOOGLE_PLACES_API_KEY gesetzt ist (liefert nur rating+total). Den
+ *    Reputon-Feed der Shopify-App liest der Loader seit 01.12.2026 nicht
+ *    mehr (Eigenbau statt App, Grossjob 20261123-eigenbau-google-bewertungen-
+ *    widget-statt-app).
  *  - CACHE = „periodischer Refresh": Ergebnis wird 6 h im Oxygen-Cache
  *    (caches.open('hydrogen')) gehalten → max. 4 Abrufe/Tag/Edge, KEIN
  *    Abruf je Seitenaufruf (schnelles Seitenladen bleibt).

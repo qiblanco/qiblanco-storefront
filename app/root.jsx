@@ -326,9 +326,9 @@ export async function loader(args) {
     ...deferredData,
     ...criticalData,
     // Sitewide dynamische Google-Gesamtbewertung + neueste 5-Sterne-Reviews
-    // (Fix v2 Punkt 5; Repair 2026-07-31): fail-safe, 6h gecacht (Reputon-
-    // Feed, kein Key nötig), fällt auf 4,8/437-Schnappschuss zurück (nie
-    // 500en/erfinden).
+    // (Fix v2 Punkt 5; Repair 2026-07-31): fail-safe, 6h gecacht (Business-
+    // API-Export, seit 01.12.2026 ohne Reputon), fällt auf den Notfall-
+    // Schnappschuss zurück (nie 500en/erfinden).
     googleRating,
     isProductionHost: isQiblancoProductionHost(args.request.url),
     // Qi-Alpha-Freischaltung 01.11.2026 10:11Z: Serverzeit dieser Antwort,
