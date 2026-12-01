@@ -2,7 +2,7 @@ import {useEffect, useRef} from 'react';
 import {useElinaBewegung} from '~/components/reusables/useElinaBewegung';
 import {useBfDealSeite} from '~/components/black-friday-2026/DealGalerie';
 import {useBfUhr} from '~/components/black-friday-2026/BfCountdownLeiste';
-import {BF_DEAL_SEITEN, bfDeal, bfDealBild, bfFestBild} from '~/components/black-friday-2026/bf-deals-daten';
+import {BF_DEAL_SEITEN, bfDeal, bfDealBild, bfFestBild, bfOhneKettePreis} from '~/components/black-friday-2026/bf-deals-daten';
 import {betragText} from '~/lib/betrag-text';
 import {FAQ_CACAO} from '~/crystal-spiegel/data/product-faqs';
 
@@ -176,7 +176,11 @@ function bannerKlick(ereignis) {
   }
 }
 
-export function BfSchlussBanner() {
+/**
+ * `ohneKette`: nur „Ohne Kette“ lieferbar (BfDealSeite, Challenger-Befund
+ * chm-20261130-15074b2c-r2) -> Name ohne „+ Necklace“ und Preis der Wahl.
+ */
+export function BfSchlussBanner({ohneKette = null} = {}) {
   const seite = useBfDealSeite();
   const wurzel = useRef(null);
   useElinaBewegung(wurzel);
@@ -185,14 +189,16 @@ export function BfSchlussBanner() {
   if (!deal) return null;
   // Eigenes Foto statt des Gold-Bilds von oben (EL-20261128-e9f6b23e: kein Bild doppelt).
   const bild = bfFestBild(seite, 'schluss') ?? bfDealBild(seite);
-  const name = seite.name ?? deal.name;
+  const name = ohneKette?.produkt ?? seite.name ?? deal.name;
   const sprung = String(seite.art ?? '').startsWith('kakao') ? '#bkd-titel' : '#av-summe-titel';
   // Außerhalb von DE der Warenkorb-Betrag des Landes (bf-deal-landespreis.server.js),
   // sonst die Euro-Preise des Deals.
   const lp = seite.landesPreis;
-  const preis = lp ? lp.preis : deal.preis;
-  const uvp = lp ? lp.uvp : deal.uvp;
   const waehrung = lp ? lp.waehrung : 'EUR';
+  const grund = {preis: lp ? lp.preis : deal.preis, uvp: lp ? lp.uvp : deal.uvp};
+  const wahl = ohneKette ? bfOhneKettePreis(deal, grund.preis, grund.uvp, waehrung) : null;
+  const preis = wahl ? wahl.preis : grund.preis;
+  const uvp = wahl?.streich ?? grund.uvp;
   const ersparnis = Math.round((uvp - preis) * 100) / 100;
   const prozent = Math.round((ersparnis / uvp) * 100);
   return (

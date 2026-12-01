@@ -362,6 +362,27 @@ export function nurOhneKette(kacheln) {
   return k.some((l) => l.ohne) && !k.some((l) => !l.ohne && l.verfuegbar);
 }
 
+/**
+ * Nur „Ohne Kette“ lieferbar, gerechnet aus den Kettenvarianten und den Deal-Daten
+ * (dieselbe Rechnung wie die Vorlage), für Teile der Seite außerhalb der Vorlage
+ * (Fragen, Wissen, Kacheln, Schluss-Banner). Challenger-Befund chm-20261130-15074b2c-r2.
+ */
+export function nurOhneKetteLieferbar(ketteStahl, kettenImSet, ohne) {
+  if (!kettenImSet || !ohne) return false;
+  return nurOhneKette(mitOhneKette(laengenKacheln(ketteStahl, Object.keys(kettenImSet.zeilen ?? {})), ohne));
+}
+
+/**
+ * Einträge, die eine Kette im Paket versprechen, fallen weg, wenn nur „Ohne Kette“
+ * lieferbar ist. `weg`: Liste der Werte von `feld` (Frage, Kapiteltitel, Kachelsatz).
+ * Ohne `weg` bleibt die Liste unverändert.
+ */
+export function ohneKetteWeg(liste, weg, feld) {
+  if (!weg?.length || !Array.isArray(liste)) return liste;
+  const w = new Set(weg);
+  return liste.filter((x) => !w.has(x?.[feld]));
+}
+
 /** Vorwahl: die gewünschte Länge, wenn lieferbar, sonst die erste lieferbare. */
 export function startLaenge(kacheln, vorwahl = null) {
   const lieferbar = (kacheln ?? []).filter((k) => k.verfuegbar);
