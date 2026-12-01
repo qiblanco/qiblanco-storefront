@@ -97,3 +97,93 @@
   .konto .partner-liste__zeile { grid-template-columns: 1fr 1fr 1.4fr auto; }
   .konto .partner-produkt { align-items: start; grid-template-columns: 160px 1fr; }
 }
+
+/* ─── Steuerangaben (Job 20261201-partnerbereich-steuerstatus-formular) ──────
+   Mobil zuerst: eine Spalte, Auswahl als große Tippflächen (Radio statt Select,
+   jede Möglichkeit mit ihrem Hilfesatz). Nur Tokens aus konto.css. */
+.konto .partner-steuer__termin {
+  font-size: var(--k-fs-base);
+  font-weight: 600;
+  margin: 0 0 var(--k-s2);
+}
+.konto .partner-steuer__wahl {
+  border: 0;
+  display: grid;
+  gap: var(--k-s1);
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+.konto .partner-steuer__wahl legend {
+  font-size: var(--k-fs-base);
+  font-weight: 700;
+  margin-bottom: var(--k-s1);
+  padding: 0;
+}
+.konto .partner-steuer__option,
+.konto .partner-steuer__haken {
+  align-items: flex-start;
+  cursor: pointer;
+  display: flex;
+  gap: var(--k-s2);
+}
+.konto .partner-steuer__option {
+  border: 1px solid var(--k-linie-stark);
+  border-radius: var(--k-r1);
+  padding: var(--k-s2);
+}
+.konto .partner-steuer__option:has(input:checked) {
+  background: var(--k-flaeche);
+  border-color: var(--k-gold-tief);
+}
+.konto .partner-steuer__option input,
+.konto .partner-steuer__haken input {
+  /* reset.css setzt fuer jedes input `appearance: none !important` (Spezifitaet 0,0,1): ohne Gegenregel zeigt ein
+     gesetzter Haken bzw. gewaehlter Knopf nichts an (gemessen 2026-12-01 per getComputedStyle). */
+  -webkit-appearance: auto !important;
+  accent-color: var(--k-dunkel);
+  appearance: auto !important;
+  border: 0;
+  flex: 0 0 auto;
+  padding: 0;
+  height: 24px;
+  margin: 0;
+  width: 24px;
+}
+.konto .partner-steuer__optiontext {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.konto .partner-steuer__optiontext strong { font-size: var(--k-fs-base); font-weight: 600; }
+.konto .partner-steuer__haken > span { font-size: var(--k-fs-base); font-weight: 400; }
+.konto .partner-steuer__hinweis { max-width: var(--k-mass); }
+.konto .partner-steuer__feldfehler {
+  color: var(--k-fehler);
+  font-size: var(--k-fs-xs);
+  font-weight: 600;
+}
+.konto .partner-steuer__aendern summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  padding: var(--k-s1) 0;
+}
+.konto .partner-steuer__aendern[open] summary { margin-bottom: var(--k-s2); }
+
+/* Abstand Kopf: in konto.css schlaegt `.konto p { margin: 0 }` (0,1,1) die Regeln `.konto-lede { margin-top }` und
+   `.konto-eyebrow { margin-bottom }` (je 0,1,0) - Ueberschrift und Folgetext stehen auf 0 px (gemessen 2026-12-01,
+   Design-Meister STOP A1). Hier nur fuer die Partner-Seiten behoben (diese Datei laedt nur dort); die uebrigen
+   Konto-Seiten haben denselben Befund (devlog homepage-bauer, Job 20261201-partnerbereich-steuerstatus-formular). */
+.konto .konto-lede { margin-top: var(--k-s2); }
+.konto .konto-eyebrow { margin-bottom: var(--k-s1); }
+
+/* Elinas Design-Regel D7: bei „Bewegung reduzieren“ steht die Terminzeile sofort da (elina-bewegung.css tut das
+   ohnehin; hier ausdrücklich, damit der Abschnitt auch ohne die geteilte Datei ruhig bleibt). */
+@media (prefers-reduced-motion: reduce) {
+  .partner-steuer__termin[data-eb] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
