@@ -170,3 +170,10 @@
   padding: var(--k-s1) 0;
 }
 .konto .partner-steuer__aendern[open] summary { margin-bottom: var(--k-s2); }
+
+/* Abstand Kopf: in konto.css schlaegt `.konto p { margin: 0 }` (0,1,1) die Regeln `.konto-lede { margin-top }` und
+   `.konto-eyebrow { margin-bottom }` (je 0,1,0) - Ueberschrift und Folgetext stehen auf 0 px (gemessen 2026-12-01,
+   Design-Meister STOP A1). Hier nur fuer die Partner-Seiten behoben (diese Datei laedt nur dort); die uebrigen
+   Konto-Seiten haben denselben Befund (devlog homepage-bauer, Job 20261201-partnerbereich-steuerstatus-formular). */
+.konto .konto-lede { margin-top: var(--k-s2); }
+.konto .konto-eyebrow { margin-bottom: var(--k-s1); }
