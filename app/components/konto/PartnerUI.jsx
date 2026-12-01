@@ -384,7 +384,7 @@ export function PartnerSteuerangaben({daten, fetcher}) {
         <p className="konto-merker konto-merker--gold">Testzugang: es wird geprüft, aber nichts gespeichert</p>
       ) : null}
       {termin ? (
-        <p className="partner-steuer__termin" data-eb>
+        <p className="partner-steuer__termin" data-eb="">
           Nächste Auszahlung: {termin}
         </p>
       ) : null}
