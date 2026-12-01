@@ -252,6 +252,9 @@ export function AlphaVorlage({
   const nurBand = Boolean(OHNE_KETTE?.schritt) && nurOhneKette(laengen);
   const kurzzeile = ohneGewaehlt && OHNE_KETTE.kurzzeile ? OHNE_KETTE.kurzzeile : PRODUKT.kurzzeile;
   const laengeSchritt = nurBand ? OHNE_KETTE.schritt : KETTE_IM_SET;
+  // Überschrift und Kaufleiste am Knopf: bei „Ohne Kette“ ohne „+ Necklace“
+  // (Challenger-Befund chm-20261130-15074b2c-r2), sonst der Name aus den Daten.
+  const kopfName = ohneGewaehlt && OHNE_KETTE.produkt ? OHNE_KETTE.produkt : PRODUKT.name;
 
   const preis = (money, h) =>
     money ? bruttoAnzeige(money.amount, h, money.currencyCode, land) : 0;
@@ -439,7 +442,7 @@ export function AlphaVorlage({
             {PRODUKT.overline ? <p className="av-overline">{PRODUKT.overline}</p> : null}
             {PRODUKT.modus ? <p className="av-modus">{PRODUKT.modus}</p> : null}
             <h1 id="av-name" className="tas-name">
-              <MarkeR text={PRODUKT.name} />
+              <MarkeR text={kopfName} />
             </h1>
             {PRODUKT.claim ? <p className="tas-claim">{PRODUKT.claim}</p> : null}
             {kurzzeile ? <p className="tas-edition">{mitMarkeR(kurzzeile)}</p> : null}
@@ -991,7 +994,7 @@ export function AlphaVorlage({
 
       <Schlussleiste
         wurzel={seite}
-        name={<MarkeR text={PRODUKT.name} />}
+        name={<MarkeR text={kopfName} />}
         betrag={betragText(summe.summe, waehrung)}
         streich={leistenStreich(summe.summe, streich, hauptPreis, waehrung)}
         abschnitt={schrittAbschnitt('schlussleiste')}

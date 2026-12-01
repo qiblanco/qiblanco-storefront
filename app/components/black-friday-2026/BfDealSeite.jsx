@@ -29,7 +29,9 @@ import kaufleisteStyles from '~/styles/qb-kaufleiste.css?url';
 import igStyles from '~/styles/ig-testimonials.css?url';
 import {BfDealRahmen} from '~/components/black-friday-2026/DealGalerie';
 import {datenStudienNeutral} from '~/components/black-friday-2026/bf-kachel-neutral';
-import {bfFestBild, bfSectionBilderSetzen} from '~/components/black-friday-2026/bf-deals-daten';
+import {bfDeal, bfFestBild, bfSectionBilderSetzen} from '~/components/black-friday-2026/bf-deals-daten';
+import {useBfDealSeite} from '~/components/black-friday-2026/DealGalerie';
+import {nurOhneKetteLieferbar, ohneKetteWeg} from '~/components/product-pages/alpha-vorlage-logik';
 import {
   BfSchlussBanner,
   ohneDartsch,
@@ -156,12 +158,28 @@ function BfDealAngebot({product, ketten, daten, basis}) {
   const preisText = money
     ? betragText(bruttoAnzeige(money.amount, product.handle, money.currencyCode, land), money.currencyCode)
     : null;
-  const deal = useMemo(() => mitBoxBild(ohneDartsch(daten), basis), [daten, basis]);
+  // Nur „Ohne Kette“ lieferbar (Challenger-Befund chm-20261130-15074b2c-r2): Fragen, Wissen
+  // und Kacheln, die eine Kette im Paket versprechen, fallen weg; der Schluss-Banner nennt
+  // den QiOne® 2 Pro und den Preis der Wahl. Sonst bleibt alles wie vorher.
+  const dealSeite = useBfDealSeite();
+  const ohneKette = dealSeite ? bfDeal(dealSeite.deal)?.ohneKette ?? null : null;
+  const nurBand = nurOhneKetteLieferbar(ketten?.stahl, daten?.KETTE_IM_SET, ohneKette);
+  const weg = nurBand ? ohneKette.ausblenden ?? {} : {};
+  const deal = useMemo(() => {
+    const d = mitBoxBild(ohneDartsch(daten), basis);
+    return weg.fakten?.length && d.FAKTEN
+      ? {...d, FAKTEN: {...d.FAKTEN, kacheln: ohneKetteWeg(d.FAKTEN.kacheln, weg.fakten, 'satz')}}
+      : d;
+  }, [daten, basis, weg.fakten]);
   const original = useMemo(() => ohneDartsch(DATEN_QIONE), []);
   // Section-Bilder fest je Deal-Seite (EL-20261128-e9f6b23e): die Nummern der
   // QiOne-2-Pro-Sections zeigten in eine fremde Bildliste.
   const kapitel = bfSectionBilderSetzen(
-    einmal([...(deal.WISSEN?.kapitel ?? []), ...(original.WISSEN?.kapitel ?? [])], (k) => k.titel),
+    ohneKetteWeg(
+      einmal([...(deal.WISSEN?.kapitel ?? []), ...(original.WISSEN?.kapitel ?? [])], (k) => k.titel),
+      weg.wissen,
+      'titel',
+    ),
     basis,
   );
   const stimmen = {
@@ -174,7 +192,11 @@ function BfDealAngebot({product, ketten, daten, basis}) {
   };
   const faq = {
     ...deal.FAQ,
-    fragen: einmal([...(deal.FAQ?.fragen ?? []), ...ohnePreisFragen(original.FAQ?.fragen)], frageSchluessel),
+    fragen: ohneKetteWeg(
+      einmal([...(deal.FAQ?.fragen ?? []), ...ohnePreisFragen(original.FAQ?.fragen)], frageSchluessel),
+      weg.faq,
+      'f',
+    ),
   };
   return (
     <>
@@ -206,7 +228,7 @@ function BfDealAngebot({product, ketten, daten, basis}) {
           ),
           faq: (
             <>
-              <BfSchlussBanner />
+              <BfSchlussBanner ohneKette={nurBand ? ohneKette : null} />
               <AlphaFaqMitRate daten={mitPreis(faq, preisText)} product={product} />
             </>
           ),

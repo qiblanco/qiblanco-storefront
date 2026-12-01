@@ -254,6 +254,15 @@ export const BF_DEALS = [
       kurzzeile: '2. Generation · mit schwarzem Baumwollband',
       schritt: {auszeichnung: 'Band.', titel: 'Am Baumwollband trägst du ihn den ganzen Tag um den Hals.'},
       summeTitel: 'Dein QiOne® 2 Pro mit Baumwollband.',
+      // NUR OHNE KETTE LIEFERBAR (Challenger-Befund chm-20261130-15074b2c-r2): Überschrift,
+      // Kaufleiste und Schluss-Banner nennen `produkt` statt „+ Necklace“, der Banner den
+      // Preis der Wahl; diese Einträge fallen weg, weil sie eine Kette im Paket versprechen
+      // (Länge, Set-Preis mit Kette, Tragen an der Kette, Kette aus demselben Stahl).
+      ausblenden: {
+        faq: ['Welche Länge passt zu mir?', 'Warum kostet das Set {preis}?', 'Wie trage ich den QiOne® 2 Pro?'],
+        wissen: ['Den ganzen Tag bei dir.'],
+        fakten: ['Kette und Gehäuse sind aus demselben Stahl. Er läuft nicht an.'],
+      },
     },
   },
   {

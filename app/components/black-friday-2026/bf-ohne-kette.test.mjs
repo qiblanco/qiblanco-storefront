@@ -118,3 +118,33 @@ test('Letzte Kette weg: die Seite verspricht keine Kette mehr (Challenger-Befund
   assert.match(ohne.summeTitel, /Baumwollband/);
   assert.match(ohne.kurzzeile, /Baumwollband/);
 });
+
+test('Nur Ohne Kette lieferbar: Fragen, Wissen und Kacheln mit Kette fallen weg, Banner nennt Preis der Wahl (Challenger-Befund chm-20261130-15074b2c-r2)', async () => {
+  const {nurOhneKetteLieferbar, ohneKetteWeg} = await import('../product-pages/alpha-vorlage-logik.js');
+  const DATEN = await import('../product-pages/pjdz538hgs0-alpha-daten.js');
+  const ORIGINAL = await import('../product-pages/qione-2-pro-alpha-daten.js');
+  const ohne = bfDeal('qione-2-pro-necklace').ohneKette;
+  const kette = (verfuegbar) => ({variants: {nodes: [{id: 'v45', title: 'S - 45cm', availableForSale: verfuegbar}]}});
+  assert.equal(nurOhneKetteLieferbar(kette(false), DATEN.KETTE_IM_SET, ohne), true);
+  assert.equal(nurOhneKetteLieferbar(kette(true), DATEN.KETTE_IM_SET, ohne), false);
+  assert.equal(nurOhneKetteLieferbar(kette(false), DATEN.KETTE_IM_SET, null), false);
+  assert.equal(nurOhneKetteLieferbar(kette(false), null, ohne), false);
+  // Jeder Eintrag der Ausblend-Liste trifft eine echte Stelle (sonst fällt er still nicht weg).
+  const fragen = [...DATEN.FAQ.fragen, ...ORIGINAL.FAQ.fragen];
+  for (const f of ohne.ausblenden.faq) assert.ok(fragen.some((x) => x.f === f), f);
+  for (const t of ohne.ausblenden.wissen) assert.ok(DATEN.WISSEN.kapitel.some((k) => k.titel === t), t);
+  for (const s of ohne.ausblenden.fakten) assert.ok(DATEN.FAKTEN.kacheln.some((k) => k.satz === s), s);
+  // Nach dem Ausblenden verspricht keine Frage, kein Kapitel, keine Kachel der Deal-Daten eine Kette.
+  const kettig = /Kette in einem Paket|seine Kette|Maßband|An der Kette|Karabiner|Kette und Gehäuse/;
+  const rest = [
+    ...ohneKetteWeg(fragen, ohne.ausblenden.faq, 'f').map((x) => `${x.f} ${x.a}`),
+    ...ohneKetteWeg(DATEN.WISSEN.kapitel, ohne.ausblenden.wissen, 'titel').map((k) => k.absaetze.join(' ')),
+    ...ohneKetteWeg(DATEN.FAKTEN.kacheln, ohne.ausblenden.fakten, 'satz').map((k) => k.satz),
+  ];
+  for (const t of rest) assert.ok(!kettig.test(t), t);
+  // Ohne Liste: unverändert (Kette lieferbar, andere Seiten).
+  assert.equal(ohneKetteWeg(DATEN.FAQ.fragen, undefined, 'f'), DATEN.FAQ.fragen);
+  // Name ohne „+ Necklace“, Banner-Preis = Preis der Wahl.
+  assert.ok(!/Necklace|Kette/.test(ohne.produkt));
+  assert.deepEqual(bfOhneKettePreis(bfDeal('qione-2-pro-necklace'), 1082, 1332, 'EUR'), {preis: 1032, streich: 1238});
+});
