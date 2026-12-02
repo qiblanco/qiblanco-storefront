@@ -144,7 +144,15 @@ export async function action({request, context}) {
             sprache: storefront?.i18n?.language,
           });
           if (korbZiel) {
-            return redirectDocument(korbZiel, {headers: {[RUECKFALL_KOPF]: 'korb-kaufknopf'}});
+            return redirectDocument(korbZiel, {
+              headers: {
+                [RUECKFALL_KOPF]: 'korb-kaufknopf',
+                // Wortlaut der Storefront-API auch am Rückfall lesbar (F-3008).
+                ...(fehlerKopfwert(result)
+                  ? {[FEHLER_KOPF]: fehlerKopfwert(result)}
+                  : {}),
+              },
+            });
           }
           return redirectDocument(
             rueckfallUrl({

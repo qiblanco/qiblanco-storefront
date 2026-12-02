@@ -224,7 +224,12 @@ export async function loader({request, context, params}) {
         sprache: storefront?.i18n?.language,
       });
       if (korbZiel) {
-        return redirect(korbZiel, {headers: {[RUECKFALL_KOPF]: 'korb'}});
+        return redirect(korbZiel, {
+          headers: {
+            [RUECKFALL_KOPF]: 'korb',
+            ...(fehler ? {[FEHLER_KOPF]: fehler} : {}),
+          },
+        });
       }
       return redirect(
         rueckfallUrl({zeilen: rueckfallZeilen, codes: discountArray, request, env}),
