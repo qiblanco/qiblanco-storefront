@@ -96,7 +96,7 @@ test('Schalter KASSEN_RUECKFALL=off', () => {
 // KORB STATT PERMALINK (Challenger chm-20261127-6bc4970e, 02.12.2026): der
 // Permalink kennt nur Online-Store-Varianten (410); der Rückfall legt zuerst
 // selbst einen Korb über die Storefront API an.
-const ENV_KORB = {PUBLIC_STORE_DOMAIN: 'qiblanco.myshopify.com', PUBLIC_STOREFRONT_API_TOKEN: 'oeffentlich'};
+const ENV_KORB = {PUBLIC_STORE_DOMAIN: 'qiblanco.myshopify.com', PUBLIC_STOREFRONT_API_TOKEN: 'öffentlich'};
 const KASSE_C = 'https://checkout.qiblanco.com/cart/c/hWNJtest?key=abc';
 function stubFetch(antwort, mit = {}) {
   const f = async (url, init) => {
@@ -118,7 +118,7 @@ test('rueckfallKorbUrl: legt Korb mit Zeilen, Codes, Merkmal und Land an und lei
   const ziel = await m.rueckfallKorbUrl({zeilen: HEAL, codes: ['HEALWORLD5', 'healworld5', ''], request: anfrage(), env: ENV_KORB, land: 'DE', fetchImpl: f});
   assert.equal(f.aufrufe.length, 1);
   assert.equal(f.aufrufe[0].url, 'https://qiblanco.myshopify.com/api/2026-04/graphql.json');
-  assert.equal(f.aufrufe[0].init.headers['X-Shopify-Storefront-Access-Token'], 'oeffentlich');
+  assert.equal(f.aufrufe[0].init.headers['X-Shopify-Storefront-Access-Token'], 'öffentlich');
   const input = f.aufrufe[0].body.variables.input;
   assert.deepEqual(input.lines.map((z) => [z.merchandiseId, z.quantity]), [
     ['gid://shopify/ProductVariant/39680087326790', 1],
@@ -135,7 +135,7 @@ test('rueckfallKorbUrl: legt Korb mit Zeilen, Codes, Merkmal und Land an und lei
   assert.equal(u.searchParams.get('kassen_rueckfall'), 'sfapi-neuanlage');
 });
 
-test('rueckfallKorbUrl: null (Permalink-Reserve), wenn die Anlage nicht traegt', async () => {
+test('rueckfallKorbUrl: null (Permalink-Reserve), wenn die Anlage nicht trägt', async () => {
   const leer = {data: {cartCreate: {cart: {id: 'gid://shopify/Cart/x', checkoutUrl: KASSE_C, totalQuantity: 0}, userErrors: []}}};
   const fremd = {data: {cartCreate: {cart: {id: 'gid://shopify/Cart/x', checkoutUrl: 'https://boese.example/cart/c/x', totalQuantity: 1}}}};
   const fehler = {errors: [{message: 'Unexpected Server Error'}]};
