@@ -83,6 +83,25 @@ export const QIBRACELET_DETAILS = Object.freeze([
     ],
     bild: BILD.gravur,
   },
+  // KUNDENFRAGE (KI-Lernschleife, Job 20261130-ki-lernschleife-bau-us-3ea509):
+  // DE-Gegenstück zu „Qi Blanco bracelet“ (Suchanfrage „qi blanco bracelet“,
+  // frageseite:us-bracelet) auf qi-blanco.com/pages/page-qibracelet
+  // (Regel R3: DE zuerst, US spiegelt). Text über den Skill qiblanco-texte
+  // 2.0.1, Akte 1efa9058236446ce. Jede Angabe steht schon auf dieser Seite:
+  // 316L/750er/Jahrzehnte (fakten), 10 % stärker (band Gitterchip®),
+  // Sauna/Meer/Pool (band Alltag), Seriennummer + Made in Germany (BILD.gravur).
+  // Wirkkette nach G75 (EL-20261201-dfd9af1d). Keine Zahl aus Studien, keine Preise.
+  {
+    art: 'frage',
+    anker: 'qi-blanco-armband',
+    titel: 'Qi Blanco Armband',
+    antwort: 'Das Armband von Qi Blanco heißt QiBracelet®: ein Reif, den du Tag und Nacht trägst.',
+    absaetze: [
+      'Der Reif ist aus 316L, dem Implantatstahl der Orthopädie. Im Ende sitzt der Gitterchip® aus 750er Gold, von Goldschmieden von Hand vollendet.',
+      'Er erzeugt ein statisches Feld, in dem sich dein Zellwasser geordnet und kohärent aufbaut. Es legt sich als geladene Schicht um jede Zelle und macht sie widerstandsfähiger gegen äußere Einwirkungen. Weil das Handgelenk weiter von der Körpermitte entfernt liegt, ist der Chip hier rund 10 % stärker gebaut als im QiOne® 2 Pro. So kommt dieselbe Wirkung an.',
+      'Ohne Akku und Elektronik gibt es nichts zu laden, und der Reif ist für Jahrzehnte gebaut. Du behältst ihn auch in Sauna, Meer oder Pool an, und auf dem Reif findest du Seriennummer und Gravur Made in Germany.',
+    ],
+  },
   // KUNDENFRAGE (KI-Lernschleife, Job 20261123-ki-lernschleife-bau-dach-bd394f):
   // DE-Gegenstück zu „How does an EMF protection bracelet actually protect you?“
   // auf qi-blanco.com/pages/page-qibracelet (Regel R3: DE zuerst, US spiegelt).
