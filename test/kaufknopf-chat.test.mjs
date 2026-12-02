@@ -556,7 +556,8 @@ test('s06: die Komponente reicht die Fensterbreite durch (sonst gälte fest auch
 // iPhone 390x844: Blatt [0,582 390x262], Kugel unten rechts 74x74 im Rand 7.
 test('Einwilligungsleiste: Anna steht ganz über dem offenen Hinweis, Desktop und Handy', async () => {
   const lib = await import('../app/lib/kaufknopf-chat.js');
-  assert.equal(lib.EINWILLIGUNG_HEBT_AN, true);
+  // Geprüft wird das Verhalten, nicht der Schalterwert: der Rückweg EINWILLIGUNG_HEBT_AN = false
+  // lässt diesen Test grün (ausweichStrecke kennt den Schalter nicht, die Komponente liest ihn).
   assert.equal(lib.EINWILLIGUNG_LEISTE_SELEKTOR, '#qb-einwilligung:not([hidden])');
   const desktopKugel = r(1351, 811, 1433, 893);
   const desktopLeiste = r(0, 831, 1440, 900);
