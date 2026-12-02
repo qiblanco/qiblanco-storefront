@@ -69,7 +69,7 @@ export const meta = ({data}) => {
   // BF-Deal-Seiten (Elina EL-20261111-aff06215): noindex, keine Kanonische,
   // keine Produkt-Auszeichnung mit dem Shopify-Preis des Basisprodukts.
   if (data?.bfDealSeite) {
-    const name = data.bfDealSeite.name ?? bfDeal(data.bfDealSeite.deal)?.name ?? '';
+    const name = data.bfDealSeite.titel ?? data.bfDealSeite.name ?? bfDeal(data.bfDealSeite.deal)?.name ?? '';
     return [
       {title: `Black Friday: ${name} | ${MARKE}`},
       {name: 'robots', content: 'noindex,nofollow'},

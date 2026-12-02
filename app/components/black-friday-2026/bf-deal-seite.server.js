@@ -14,7 +14,8 @@ import * as DATEN_8K from '~/components/product-pages/8kendiw34hd-alpha-daten';
 import * as DATEN_PJDZ from '~/components/product-pages/pjdz538hgs0-alpha-daten';
 import * as DATEN_QIBRACELET from '~/components/product-pages/qibracelet-alpha-daten';
 import * as DATEN_QIHOME from '~/components/product-pages/qihome-air-alpha-daten';
-import {andereDeals, bfDealBildSetzen, bfDealMarktPasst, bfDealPreiseSetzen} from '~/components/black-friday-2026/bf-deals-daten';
+import {andereDeals, bfDeal, bfDealBildSetzen, bfDealMarktPasst, bfDealPreiseSetzen} from '~/components/black-friday-2026/bf-deals-daten';
+import {nurOhneKetteLieferbar} from '~/components/product-pages/alpha-vorlage-logik';
 import {
   bfDealLandesPreis,
   bfDealLandesPreise,
@@ -70,6 +71,12 @@ export async function ladeBfDealAlpha(args, seite) {
       land,
     ),
   ]);
+  // Tab-Titel (Challenger-Befund chm-20261130-15074b2c-r3): ist nur „Ohne Kette“
+  // lieferbar, nennt er den kaufbaren Inhalt (ohneKette.produkt) statt „+ Necklace“,
+  // dieselbe Rechnung wie Fragen, Wissen und Schluss-Banner. Adresse bleibt.
+  const ohne = bfDeal(seite.deal)?.ohneKette ?? null;
+  const titel = nurOhneKetteLieferbar(daten.ketten?.stahl, a.daten?.KETTE_IM_SET, ohne) ? ohne.produkt : null;
+  const mitTitel = titel ? {...seite, titel} : seite;
   return {
     ...daten,
     product: bfDealLandesPreiseSetzen(
@@ -81,7 +88,7 @@ export async function ladeBfDealAlpha(args, seite) {
     ),
     bfDealSeite:
       landesPreis || Object.keys(landesPreise).length
-        ? {...seite, landesPreis, landesPreise}
-        : seite,
+        ? {...mitTitel, landesPreis, landesPreise}
+        : mitTitel,
   };
 }

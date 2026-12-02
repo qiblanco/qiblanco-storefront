@@ -373,6 +373,17 @@ export function nurOhneKetteLieferbar(ketteStahl, kettenImSet, ohne) {
 }
 
 /**
+ * Galerie bei „Ohne Kette“ (Challenger-Befund chm-20261130-15074b2c-r3): sie eröffnet
+ * mit dem Gerät ohne Kette (`bild` = bf-deals-daten ohneKette.galerieBild), die übrigen
+ * Bilder folgen unverändert. Ohne `bild` bleibt die Liste, wie sie ist.
+ */
+export function galerieMitOhneKette(bilder, bild) {
+  const liste = bilder ?? [];
+  if (!bild?.url) return liste;
+  return [bild, ...liste.filter((b) => b?.url !== bild.url)];
+}
+
+/**
  * Einträge, die eine Kette im Paket versprechen, fallen weg, wenn nur „Ohne Kette“
  * lieferbar ist. `weg`: Liste der Werte von `feld` (Frage, Kapiteltitel, Kachelsatz).
  * Ohne `weg` bleibt die Liste unverändert.

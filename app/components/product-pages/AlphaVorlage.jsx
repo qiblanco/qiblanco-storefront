@@ -22,6 +22,7 @@ import {
   auswahlAngebot,
   bezahlOptionen,
   boxKacheln,
+  galerieMitOhneKette,
   kettenKacheln,
   laengenAttribut,
   laengenKacheln,
@@ -192,7 +193,6 @@ export function AlphaVorlage({
   const stufeEins = STUFEN?.[0]?.werte?.[wahl[STUFEN?.[0]?.option]] ?? null;
   const band = bandQuelle(BAND);
   const [bild, setBild] = useState(0);
-  const grossesBild = bilder[bild] ?? bilder[0];
 
   const kacheln = KETTE
     ? [
@@ -255,6 +255,10 @@ export function AlphaVorlage({
   // Überschrift und Kaufleiste am Knopf: bei „Ohne Kette“ ohne „+ Necklace“
   // (Challenger-Befund chm-20261130-15074b2c-r2), sonst der Name aus den Daten.
   const kopfName = ohneGewaehlt && OHNE_KETTE.produkt ? OHNE_KETTE.produkt : PRODUKT.name;
+  // Galerie: bei „Ohne Kette“ eröffnet sie mit dem Gerät ohne Kette, derselbe Schalter
+  // wie Überschrift und Kaufleiste (Challenger-Befund chm-20261130-15074b2c-r3).
+  const galerie = galerieMitOhneKette(bilder, ohneGewaehlt ? OHNE_KETTE.galerieBild : null);
+  const grossesBild = galerie[bild] ?? galerie[0];
 
   const preis = (money, h) =>
     money ? bruttoAnzeige(money.amount, h, money.currencyCode, land) : 0;
@@ -404,7 +408,7 @@ export function AlphaVorlage({
               </div>
             ) : null}
             <div className="tas-daumen" role="group" aria-label="Ansichten">
-              {bilder.map((b, i) => (
+              {galerie.map((b, i) => (
                 <button
                   key={b.url}
                   type="button"
