@@ -32,6 +32,7 @@ import {
   AlphaWissen,
 } from '~/components/product-pages/AlphaVorlageSlots';
 import {igVideoDescriptor} from '~/lib/ig-video-schema';
+import {mitMarkeR} from '~/components/reusables/MarkeR';
 /*
  * Die Stylesheets der Seite (samt Begründung und tragender Reihenfolge) stehen
  * seit dem 28.09.2026 in QiBraceletSeite.jsx, weil /pages/qibracelet dieselbe Seite
@@ -192,7 +193,28 @@ function Konfigurator({product, ketten, vergleichsPreise}) {
             </>
           ),
           stimmen: <StimmenOhneBewertungen daten={ALPHA_DATEN.STIMMEN_GOOGLE} igProdukt="QiBracelet" />,
-          faq: <AlphaFaqMitRate daten={ALPHA_DATEN.FAQ} product={product} />,
+          faq: (
+            <AlphaFaqMitRate
+              daten={ALPHA_DATEN.FAQ}
+              product={product}
+              nachsatz={
+                // Interner Weg auf den Ratgeber (RATGEBER_HINWEIS in den Alpha-Daten).
+                <div className="taf-beratung" data-ratgeber-hinweis="">
+                  <p className="taf-beratung-satz">
+                    {mitMarkeR(ALPHA_DATEN.RATGEBER_HINWEIS.satz)}{' '}
+                    <a
+                      className="taf-beratung-link"
+                      href={ALPHA_DATEN.RATGEBER_HINWEIS.href}
+                      data-ratgeber-link=""
+                    >
+                      {ALPHA_DATEN.RATGEBER_HINWEIS.linkText}
+                    </a>
+                    .
+                  </p>
+                </div>
+              }
+            />
+          ),
         }}
       />
     </>

@@ -377,6 +377,20 @@ export const STIMMEN_GOOGLE = {
 /* Daten-Slot STIMMEN der Vorlage bleibt leer: die Route gibt den Slot herein. */
 export const STIMMEN = null;
 
+/*
+ * Zeile unter den Fragen: interner Weg auf den Ratgeber /pages/elektrosmog-schutz-schmuck
+ * (Christian 14.11.2026 „ranken wir … durch geilen Inhalt?“, Repair r2 Punkt 5, Rang 0
+ * CW-20261202-596a30e3; Job 20261115-seo-kaufbegriffe-r2-dach-produktlinks). Steht unter
+ * den Kundenfragen, nie in Kaufbox, Hero oder Kaufleiste. Text über den Skill qiblanco-texte
+ * (Akte 5843dfa438a1d570). Gerendert in der Route als `nachsatz` von AlphaFaqMitRate.
+ * Rückweg: diesen Export und das Prop in der Route entfernen.
+ */
+export const RATGEBER_HINWEIS = {
+  satz: 'Wenn du schwankst, ob Armband, Anhänger oder Kette mit Gitterchip® besser passt, stehen alle drei nebeneinander auf der Seite',
+  linkText: 'Elektrosmog-Schutz als Schmuck im Überblick',
+  href: '/pages/elektrosmog-schutz-schmuck',
+};
+
 export const FAQ = {
   ueberschrift: 'Deine Fragen zum QiOne® 2 Pro.',
   fragen: [
