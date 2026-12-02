@@ -116,8 +116,8 @@ test('QiOne-Detailseite: So wirkt er in Christians Reihenfolge, jeder Schritt mi
 // darunter, jede Quelle ist eine eigene Seite, kein Konjunktiv.
 test('QiBracelet-Detailseite: Kundenfrage als Abschnitt mit Antwort und Quellen', () => {
   const f = QIBRACELET_DETAILS.filter((s) => s.art === 'frage');
-  assert.equal(f.length, 1, 'genau ein Frage-Abschnitt');
-  const [s] = f;
+  assert.equal(f.length, 2, 'zwei Frage-Abschnitte (Armband, Schutz)');
+  const s = f.find((x) => x.anker === 'armband-schutz-elektrosmog');
   assert.equal(s.titel, 'Wie schützt dich ein Armband gegen Elektrosmog?');
   assert.match(s.anker, /^[a-z0-9-]+$/, 'Anker ohne Umlaut-Ersatz');
   assert.ok(!/ae|oe|ue|ss/.test(s.anker.replace(/[^a-z]/g, ' ').split(' ').filter((w) => /schuetz|heiss|groess/.test(w)).join('')), 'kein ASCII-Digraph');
@@ -130,4 +130,22 @@ test('QiBracelet-Detailseite: Kundenfrage als Abschnitt mit Antwort und Quellen'
   }
   const quelle = readFileSync(new URL('./ProduktDetailsApple.jsx', import.meta.url), 'utf8');
   assert.ok(quelle.includes("s.art === 'frage'"), 'der Rahmen rendert art frage');
+});
+
+// KI-Lernschleife 2026-12-02 (Job 20261130-ki-lernschleife-bau-us-3ea509):
+// die Suchanfrage „Qi Blanco Armband“ steht wörtlich als H2 mit festem Anker,
+// vor dem Schutz-Abschnitt, Antwort direkt darunter, Produktnamen mit ®.
+test('QiBracelet-Detailseite: Abschnitt „Qi Blanco Armband“', () => {
+  const i = QIBRACELET_DETAILS.findIndex((s) => s.anker === 'qi-blanco-armband');
+  const j = QIBRACELET_DETAILS.findIndex((s) => s.anker === 'armband-schutz-elektrosmog');
+  assert.ok(i >= 0 && i < j, 'steht vor dem Schutz-Abschnitt');
+  const s = QIBRACELET_DETAILS[i];
+  assert.equal(s.art, 'frage');
+  assert.equal(s.titel, 'Qi Blanco Armband');
+  assert.match(s.antwort, /QiBracelet®/);
+  for (const t of texteVon(s)) {
+    assert.ok(!KONJUNKTIV.test(t), `Konjunktiv: ${t}`);
+    assert.ok(!/™/.test(t), `Gitterchip mit ®: ${t}`);
+    assert.ok(!/Gitterchip(?!®)/.test(t), `Gitterchip ohne ®: ${t}`);
+  }
 });
