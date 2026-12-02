@@ -29,6 +29,7 @@ import {
   offenerRabatt,
   permalinkTeil,
   rueckfallAn,
+  rueckfallKorbUrl,
   rueckfallUrl,
   RUECKFALL_KOPF,
 } from '~/lib/kassen-rueckfall.server';
@@ -127,6 +128,19 @@ export async function action({request, context}) {
           const dealCodes = bfDealId ? bfDealCodesNachHinzufuegen([], bfDealId) ?? [] : [];
           const codes = discountCode ? [discountCode] : dealCodes;
           const offen = codes.length ? '' : offenerRabatt(request);
+          // Zuerst ein echter Korb über die Storefront API (öffentlicher
+          // Token); der Permalink kennt nur Online-Store-Varianten (410).
+          const korbZiel = await rueckfallKorbUrl({
+            zeilen: inputs.lines,
+            codes: offen ? [offen] : codes,
+            request,
+            env,
+            land: storefront?.i18n?.country,
+            sprache: storefront?.i18n?.language,
+          });
+          if (korbZiel) {
+            return redirectDocument(korbZiel, {headers: {[RUECKFALL_KOPF]: 'korb-kaufknopf'}});
+          }
           return redirectDocument(
             rueckfallUrl({
               zeilen: rueckfallZeilen,

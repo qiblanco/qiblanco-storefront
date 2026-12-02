@@ -10,6 +10,7 @@ import {
   neuanlageGescheitert,
   permalinkTeil,
   rueckfallAn,
+  rueckfallKorbUrl,
   rueckfallUrl,
   RUECKFALL_KOPF,
 } from '~/lib/kassen-rueckfall.server';
@@ -207,6 +208,20 @@ export async function loader({request, context, params}) {
         ? permalinkTeil(linesMap)
         : null;
     if (rueckfallZeilen) {
+      // Zuerst ein echter Korb über die Storefront API (öffentlicher Token):
+      // der Permalink kennt nur Online-Store-Varianten und antwortet sonst 410
+      // (Bündel, Heal-World-Geschenk im QR-Link HEALWORLD5).
+      const korbZiel = await rueckfallKorbUrl({
+        zeilen: linesMap,
+        codes: discountArray,
+        request,
+        env,
+        land: storefront?.i18n?.country,
+        sprache: storefront?.i18n?.language,
+      });
+      if (korbZiel) {
+        return redirect(korbZiel, {headers: {[RUECKFALL_KOPF]: 'korb'}});
+      }
       return redirect(
         rueckfallUrl({zeilen: rueckfallZeilen, codes: discountArray, request, env}),
         {headers: {[RUECKFALL_KOPF]: 'permalink'}},

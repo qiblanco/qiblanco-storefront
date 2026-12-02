@@ -20,6 +20,19 @@
  *
  * Schalter: Env `KASSEN_RUECKFALL=off` schaltet den Rückfall ab (dann wie
  * vorher: leerer Korb / 410 / 500).
+ *
+ * KORB STATT PERMALINK (Challenger-Befund chm-20261127-6bc4970e, 02.12.2026):
+ * Der Permalink checkout.qiblanco.com/cart/<variante>:<menge> kennt nur
+ * Varianten im Online-Store-Kanal. Für alle anderen (Bündel, Sets vor dem
+ * Kanal-Fix, das Heal-World-Geschenk im geschützten QR-Link HEALWORLD5)
+ * antwortet Shopify mit 410 „Link existiert nicht mehr“. Deshalb legt der
+ * Rückfall den Korb zuerst selbst an: `cartCreate` an der Storefront API mit
+ * dem ÖFFENTLICHEN Token (dieser Weg ist im Störfall gesund, gemessen
+ * 27.11. und 02.12.: korb_anlage Arm neuanlage_direkt ok), und leitet auf
+ * dessen checkoutUrl. Nicht verfügbare Zeilen verwirft Shopify dabei still,
+ * statt den ganzen Link zu töten. Der Permalink bleibt nur die Reserve, wenn
+ * auch diese Anlage scheitert. Schalter: Env `KASSEN_RUECKFALL_KORB=off`
+ * (dann nur Permalink wie in PR #1737).
  */
 import {
   getAttributionCartAttributes,
@@ -104,39 +117,176 @@ export function rabattCookie(code) {
 }
 
 /**
+ * Bis zu 5 Codes, ohne leere und ohne Doppelte (Groß/klein egal).
+ * @param {unknown[]} codes
+ */
+function eindeutigeCodes(codes) {
+  const eindeutig = [];
+  for (const c of Array.isArray(codes) ? codes : []) {
+    const s = String(c ?? '').trim();
+    if (s && !eindeutig.some((x) => x.toUpperCase() === s.toUpperCase())) eindeutig.push(s);
+  }
+  return eindeutig.slice(0, 5);
+}
+
+/**
+ * Herkunfts-Merkmale (bei Einwilligung plus Attribution) und die Einwilligung.
+ * @param {Request} request
+ * @param {any} env
+ * @returns {{zustimmung: boolean, merkmale: Array<{key: string, value: string}>}}
+ */
+function merkmaleFuer(request, env) {
+  let zustimmung = false;
+  try {
+    zustimmung = Boolean(hasAttributionConsent(request, env));
+  } catch {
+    zustimmung = false;
+  }
+  /** @type {Array<{key: string, value: string}>} */
+  let roh = [];
+  try {
+    roh = [
+      ...getOriginCartAttributes(request),
+      ...(zustimmung ? getAttributionCartAttributes(request) : []),
+    ];
+  } catch {
+    roh = [];
+  }
+  const gesehen = new Set();
+  const merkmale = [];
+  for (const m of roh) {
+    if (!m?.key || m.value == null || gesehen.has(m.key) || m.key === 'kassen_rueckfall') continue;
+    gesehen.add(m.key);
+    merkmale.push({key: String(m.key), value: String(m.value).slice(0, 500)});
+  }
+  return {zustimmung, merkmale};
+}
+
+/**
  * URL des nativen Kassenwegs mit Codes und Herkunfts-Merkmalen.
  * @param {{zeilen: string, codes?: string[], request: Request, env: any}} a
  * @returns {string}
  */
 export function rueckfallUrl({zeilen, codes = [], request, env}) {
   const url = new URL(`${KASSE}/cart/${zeilen}`);
-  const eindeutig = [];
-  for (const c of codes) {
-    const s = String(c ?? '').trim();
-    if (s && !eindeutig.some((x) => x.toUpperCase() === s.toUpperCase())) eindeutig.push(s);
-  }
-  if (eindeutig.length) url.searchParams.set('discount', eindeutig.slice(0, 5).join(','));
+  const eindeutig = eindeutigeCodes(codes);
+  if (eindeutig.length) url.searchParams.set('discount', eindeutig.join(','));
 
-  const zustimmung = hasAttributionConsent(request, env);
-  /** @type {Array<{key: string, value: string}>} */
-  let merkmale = [];
-  try {
-    merkmale = [
-      ...getOriginCartAttributes(request),
-      ...(zustimmung ? getAttributionCartAttributes(request) : []),
-    ];
-  } catch {
-    merkmale = [];
-  }
-  const gesehen = new Set();
-  for (const m of merkmale) {
-    if (!m?.key || m.value == null || gesehen.has(m.key)) continue;
-    gesehen.add(m.key);
-    url.searchParams.set(`attributes[${m.key}]`, String(m.value).slice(0, 500));
-  }
+  const {zustimmung, merkmale} = merkmaleFuer(request, env);
+  for (const m of merkmale) url.searchParams.set(`attributes[${m.key}]`, m.value);
   url.searchParams.set('attributes[kassen_rueckfall]', 'oxygen-neuanlage');
 
   const ziel = url.toString();
+  try {
+    return zustimmung ? getTrackedCheckoutUrl(ziel, request, env) : ziel;
+  } catch {
+    return ziel;
+  }
+}
+
+/** @param {Record<string, string | undefined> | undefined} env */
+export function korbRueckfallAn(env) {
+  return rueckfallAn(env) && String(env?.KASSEN_RUECKFALL_KORB ?? '').toLowerCase() !== 'off';
+}
+
+/** Merkmal am Korb und an der Kassen-URL, an dem eine Messung den Korb-Rückfall erkennt. */
+export const KORB_MERKMAL = 'sfapi-neuanlage';
+
+const KORB_MUTATION = `mutation KassenRueckfallKorb($input: CartInput!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {
+  cartCreate(input: $input) { cart { id checkoutUrl totalQuantity } userErrors { code message } }
+}`;
+
+/**
+ * Korb direkt an der Storefront API anlegen (öffentlicher Token) und die
+ * Kassen-URL liefern; null, wenn das nicht geht (dann Permalink-Reserve).
+ * @param {{
+ *   zeilen: Array<{merchandiseId?: string, quantity?: number, attributes?: Array<{key: string, value: string}>}>,
+ *   codes?: string[], request: Request, env: any, land?: string, sprache?: string,
+ *   fetchImpl?: typeof fetch, fristMs?: number,
+ * }} a
+ * @returns {Promise<string | null>}
+ */
+export async function rueckfallKorbUrl({
+  zeilen,
+  codes = [],
+  request,
+  env,
+  land = 'DE',
+  sprache = 'DE',
+  fetchImpl = globalThis.fetch,
+  fristMs = 5000,
+}) {
+  if (!korbRueckfallAn(env)) return null;
+  if (!Array.isArray(zeilen) || !zeilen.length) return null;
+  if (mitRatenanteil(zeilen.map((z) => z?.merchandiseId))) return null;
+  const domain = env?.PUBLIC_STORE_DOMAIN;
+  const token = env?.PUBLIC_STOREFRONT_API_TOKEN;
+  const version = env?.PUBLIC_STOREFRONT_API_VERSION || '2026-04';
+  if (!domain || !token || typeof fetchImpl !== 'function') return null;
+
+  const lines = [];
+  for (const z of zeilen) {
+    const id = String(z?.merchandiseId ?? '');
+    const nr = variantenNummer(id);
+    const menge = Number.isFinite(Number(z?.quantity)) ? Math.trunc(Number(z.quantity)) : 1;
+    if (!nr || menge < 1 || menge > 99) return null;
+    const zeile = {merchandiseId: `gid://shopify/ProductVariant/${nr}`, quantity: menge};
+    if (Array.isArray(z?.attributes) && z.attributes.length) {
+      zeile.attributes = z.attributes
+        .filter((a) => a?.key && a.value != null)
+        .map((a) => ({key: String(a.key), value: String(a.value)}));
+    }
+    lines.push(zeile);
+  }
+
+  const {zustimmung, merkmale} = merkmaleFuer(request, env);
+  const input = {
+    lines,
+    discountCodes: eindeutigeCodes(codes),
+    attributes: [...merkmale, {key: 'kassen_rueckfall', value: KORB_MERKMAL}],
+    buyerIdentity: {countryCode: String(land || 'DE').toUpperCase()},
+  };
+
+  const abbruch = typeof AbortController === 'function' ? new AbortController() : null;
+  const uhr = abbruch ? setTimeout(() => abbruch.abort(), fristMs) : null;
+  let checkoutUrl = '';
+  try {
+    const antwort = await fetchImpl(`https://${domain}/api/${version}/graphql.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Storefront-Access-Token': token,
+      },
+      body: JSON.stringify({
+        query: KORB_MUTATION,
+        variables: {
+          input,
+          country: String(land || 'DE').toUpperCase(),
+          language: String(sprache || 'DE').toUpperCase(),
+        },
+      }),
+      ...(abbruch ? {signal: abbruch.signal} : {}),
+    });
+    if (!antwort?.ok) return null;
+    const daten = await antwort.json();
+    const korb = daten?.data?.cartCreate?.cart;
+    if (!korb?.id || !korb?.checkoutUrl || !(Number(korb.totalQuantity) > 0)) return null;
+    checkoutUrl = String(korb.checkoutUrl);
+  } catch {
+    return null;
+  } finally {
+    if (uhr) clearTimeout(uhr);
+  }
+
+  let ziel;
+  try {
+    const url = new URL(checkoutUrl);
+    if (!/(^|\.)qiblanco\.com$/.test(url.hostname)) return null;
+    url.searchParams.set('kassen_rueckfall', KORB_MERKMAL);
+    ziel = url.toString();
+  } catch {
+    return null;
+  }
   try {
     return zustimmung ? getTrackedCheckoutUrl(ziel, request, env) : ziel;
   } catch {
