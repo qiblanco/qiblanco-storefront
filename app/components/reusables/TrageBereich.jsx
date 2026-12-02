@@ -2,6 +2,10 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {mitMarkeR} from '~/components/reusables/MarkeR';
 import {useElinaBewegung} from '~/components/reusables/useElinaBewegung';
 import {GoogleBewertungsleiste} from '~/components/reusables/GoogleBewertungsleiste';
+import {
+  GOOGLE_REZENSIONEN_ANKER_ID,
+  REVIEWS_SEKTION_ATTR,
+} from '~/components/reusables/GoogleRezensionenBereich';
 import {IgTestimonialSlideshow} from '~/components/reusables/IgTestimonialSlideshow';
 import {trageBereich} from './trage-bereich-daten';
 
@@ -128,8 +132,21 @@ export function TrageBereich({handle}) {
  * alle anderen Aufrufer.
  */
 export function BewertungenHoch() {
+  // Rezensionsziel (Vorgang #293, Job dauerbefund-kante-20261101-c96146f535-s02-r2):
+  // auf den drei Kaufseiten stehen die Google-Bewertungen HIER, nicht in der
+  // .avs-Hülle (StimmenOhneBewertungen trägt nur die Instagram-Reihe). Der
+  // Sterne-Link der Nr.-1-Leiste (href="#google-rezensionen") findet sein Ziel
+  // damit auch ohne JS, vor der Hydrierung und als Direktlink; mit JS scrollt
+  // findeRezensionsZiel() an dieselbe Stelle wie bisher (die Leiste ist das
+  // einzige Kind). Je Seite genau eine BewertungenHoch, keine zweite Anker-id
+  // (live gemessen 02.12.2026).
   return (
-    <div className="trb-bewertungen" data-av-bewertungen-hoch="">
+    <div
+      className="trb-bewertungen"
+      data-av-bewertungen-hoch=""
+      id={GOOGLE_REZENSIONEN_ANKER_ID}
+      {...{[REVIEWS_SEKTION_ATTR]: ''}}
+    >
       <GoogleBewertungsleiste dataSection="av-bewertungsleiste" />
     </div>
   );

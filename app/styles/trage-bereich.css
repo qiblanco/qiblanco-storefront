@@ -101,6 +101,9 @@
 /* Hochgezogene Bewertungsleiste: gleicher Abstand nach unten wie die Bereiche davor. */
 .trb-bewertungen {
   margin: 0 0 var(--tas-s-12);
+  /* Sprungziel #google-rezensionen (Vorgang #293): nativer Hash-/No-JS-Sprung
+     landet unter dem festen Kopf, gleicher Wert wie .GoogleRezensionenBereich. */
+  scroll-margin-top: var(--qb-kopf-hoehe, 150px);
 }
 @media (min-width: 750px) {
   .trb-titel {
