@@ -232,7 +232,28 @@ function Konfigurator({product, ketten, vergleichsPreise}) {
               <StimmenOhneBewertungen daten={ALPHA_DATEN.STIMMEN_GOOGLE} igProdukt="QiOne 2 Pro" />
             </>
           ),
-          faq: <AlphaFaqMitRate daten={mitPreis(ALPHA_DATEN.FAQ, preisText)} product={product} />,
+          faq: (
+            <AlphaFaqMitRate
+              daten={mitPreis(ALPHA_DATEN.FAQ, preisText)}
+              product={product}
+              nachsatz={
+                // Interner Weg auf den Ratgeber (RATGEBER_HINWEIS in den Alpha-Daten).
+                <div className="taf-beratung" data-ratgeber-hinweis="">
+                  <p className="taf-beratung-satz">
+                    {mitMarkeR(ALPHA_DATEN.RATGEBER_HINWEIS.vor)}{' '}
+                    <a
+                      className="taf-beratung-link"
+                      href={ALPHA_DATEN.RATGEBER_HINWEIS.href}
+                      data-ratgeber-link=""
+                    >
+                      {ALPHA_DATEN.RATGEBER_HINWEIS.linkText}
+                    </a>
+                    {ALPHA_DATEN.RATGEBER_HINWEIS.nach}
+                  </p>
+                </div>
+              }
+            />
+          ),
         }}
       />
     </>

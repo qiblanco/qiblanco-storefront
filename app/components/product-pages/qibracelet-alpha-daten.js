@@ -244,6 +244,21 @@ export const STIMMEN_GOOGLE = {
 /* Daten-Slot STIMMEN der Vorlage bleibt leer: die Route gibt den Slot herein. */
 export const STIMMEN = null;
 
+/*
+ * Zeile unter den Fragen: interner Weg auf den Ratgeber /pages/elektrosmog-schutz-schmuck
+ * (Christian 14.11.2026 „ranken wir … durch geilen Inhalt?“, Repair r2 Punkt 5, Rang 0
+ * CW-20261202-596a30e3; Job 20261115-seo-kaufbegriffe-r2-dach-produktlinks). Steht unter
+ * den Kundenfragen, nie in Kaufbox, Hero oder Kaufleiste. Text über den Skill qiblanco-texte
+ * (Akte 3a3b8650580fc3c7; Vorfassung d4939285eaf989e5 vom KI-Klang-Richter als umständlich gewarnt). Gerendert in der Route als `nachsatz` von AlphaFaqMitRate.
+ * Rückweg: diesen Export und das Prop in der Route entfernen.
+ */
+export const RATGEBER_HINWEIS = {
+  vor: 'Das Armband ist rund 10 % stärker gebaut und wirkt so genau wie der Anhänger. Nimm, was zu dir passt:',
+  linkText: 'Elektrosmog-Schutz als Schmuck im Überblick',
+  nach: '.',
+  href: '/pages/elektrosmog-schutz-schmuck',
+};
+
 export const FAQ = {
   ueberschrift: 'Deine Fragen zum QiBracelet®.',
   fragen: [
