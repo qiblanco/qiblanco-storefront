@@ -176,6 +176,23 @@ export const FAQ_ALLTAG = [
       'Bestand das flag `unfalsifizierbar` und warten auf Christians Umformulierung.',
   },
   {
+    q: 'Kann ich den QiOne® 2 Pro an meiner eigenen Kette tragen?',
+    a:
+      'Ja, der QiOne® 2 Pro hält an jeder Kette, die durch seine Öse passt. Wir empfehlen eine Kette ' +
+      'mit Unterbrechern statt einer durchgehend geschlossenen Metallkette. Im März 2027 kommt unsere ' +
+      'Necklace 2 aus ethischem 750er Vollgold oder Chirurgenstahl. Bis dahin tut\'s das mitgelieferte ' +
+      'Baumwollband.',
+    quelle:
+      'Elina EL-20261202-bc97bae2 (02.12.2026): an jeder Kette, die durch die Öse passt; Ketten mit ' +
+      'Unterbrechern statt durchgehend geschlossener Metallkette. Text über qiblanco-texte 2.0.1, ' +
+      'Akte cb1ab12252f9043b. BEWUSST OHNE Ösenmaß (Nachmessen am Stück steht aus) und ohne Begründung ' +
+      'der Empfehlung (offene Frage an Christian).',
+    auch: {
+      pfad: '/products/necklace-2',
+      text: 'Necklace 2 ansehen',
+    },
+  },
+  {
     q: 'Muss ich den QiOne® 2 Pro laden, warten oder irgendwann austauschen?',
     a:
       'Nein, nichts davon. Im QiOne® 2 Pro steckt weder Elektronik noch ein Akku oder eine Batterie, ' +
