@@ -245,6 +245,18 @@ export const BF_DEALS = [
         url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/box-baumwollband.webp?v=1793303086',
         alt: 'Schwarzes Baumwollband für den QiOne® 2 Pro, aufgerollt und geknotet',
       },
+      // GALERIE BEI „OHNE KETTE“ (Challenger-Befund chm-20261130-15074b2c-r3): das Gold-Bild
+      // zeigt den QiOne an der Stahlkette. Ist „Ohne Kette“ gewählt (bei nur „Ohne Kette“
+      // lieferbar die Vorwahl), eröffnet die Galerie mit diesem Produktfoto des QiOne® 2 Pro
+      // ohne Kette, derselbe Schalter wie Überschrift und Kaufleiste. Es steht sonst nirgends
+      // auf der Seite (Box und Zusammenfassung zeigen QiOne1.webp, EL-20261128-e9f6b23e).
+      // Shopify-Master 2056 px. Rückweg: Eintrag löschen.
+      galerieBild: {
+        url: CDN + 'QiOne2.webp?v=1732874829',
+        altText: 'QiOne® 2 Pro Anhänger aus Chirurgenstahl in Schrägansicht',
+        width: 2056,
+        height: 2056,
+      },
       // TEXTE DER SEITE BEI „OHNE KETTE“ (Challenger-Befund chm-20261130-15074b2c-r1,
       // Nachbau -nb1): ist die Wahl „Ohne Kette“, nennt die Seite keine Kette mehr
       // (Kopfzeile, Zusammenfassung über dem Kaufknopf); ist keine Länge lieferbar,

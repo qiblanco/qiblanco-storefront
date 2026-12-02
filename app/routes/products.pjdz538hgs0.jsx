@@ -46,7 +46,7 @@ export function links() {
 export const meta = ({data}) => {
   if (data?.bfDealSeite) {
     const name =
-      data.bfDealSeite.name ?? bfDeal(data.bfDealSeite.deal)?.name ?? '';
+      data.bfDealSeite.titel ?? data.bfDealSeite.name ?? bfDeal(data.bfDealSeite.deal)?.name ?? '';
     return [
       {title: `Black Friday: ${name} | ${MARKE}`},
       {name: 'robots', content: 'noindex,nofollow'},

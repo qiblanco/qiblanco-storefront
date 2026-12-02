@@ -148,3 +148,25 @@ test('Nur Ohne Kette lieferbar: Fragen, Wissen und Kacheln mit Kette fallen weg,
   assert.ok(!/Necklace|Kette/.test(ohne.produkt));
   assert.deepEqual(bfOhneKettePreis(bfDeal('qione-2-pro-necklace'), 1082, 1332, 'EUR'), {preis: 1032, streich: 1238});
 });
+
+test('Ohne Kette: Galerie eröffnet mit dem Gerät ohne Kette, Tab-Titel nennt den kaufbaren Inhalt (Challenger-Befund chm-20261130-15074b2c-r3)', async () => {
+  const {galerieMitOhneKette} = await import('../product-pages/alpha-vorlage-logik.js');
+  const ohne = bfDeal('qione-2-pro-necklace').ohneKette;
+  const g = ohne.galerieBild;
+  // Das Eröffnungsbild nennt keine Kette, weder im Dateinamen noch im Alt-Text.
+  assert.ok(g?.url && g.altText, 'galerieBild fehlt');
+  assert.ok(!/kette|necklace/i.test(`${g.url} ${g.altText}`), g.url);
+  // Es steht sonst nirgends auf der Seite (Box/Zusammenfassung zeigen QiOne1, Banner ein Trage-Foto).
+  assert.ok(!/QiOne1\.webp|box-baumwollband/.test(g.url), g.url);
+  const gold = {url: 'https://cdn.example/mail-bf2026-qione-2-pro-necklace.jpg', altText: 'QiOne® 2 Pro Anhänger mit Kette'};
+  const rest = [gold, {url: 'https://cdn.example/necklace_01.png', altText: ''}];
+  // „Ohne Kette“ gewählt: zuerst das Gerät ohne Kette, die übrigen Bilder unverändert dahinter.
+  assert.deepEqual(galerieMitOhneKette(rest, g), [g, ...rest]);
+  // Sonst (Kettenlänge gewählt) bleibt die Galerie, wie sie ist.
+  assert.deepEqual(galerieMitOhneKette(rest, null), rest);
+  assert.deepEqual(galerieMitOhneKette(null, null), []);
+  // Nie doppelt, falls das Bild schon in der Liste steht.
+  assert.deepEqual(galerieMitOhneKette([g, gold], g), [g, gold]);
+  // Tab-Titel: der Name der Wahl ohne „+ Necklace“.
+  assert.ok(ohne.produkt && !/Necklace|Kette/.test(ohne.produkt), ohne.produkt);
+});
