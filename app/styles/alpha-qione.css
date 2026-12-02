@@ -155,3 +155,11 @@
 .av-seite [data-konfigurator-schritt='bezahlart'] .tas-karten.av-karten--drei {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* TYPO-SKALA DIESER SEITE (Job 20261202-el-bc97bae2-faq-kette-pdp-de, Design-Rubrik
+   "10 Schriftgroessen, Soll <= 9"): die Stufe 4 der Alpha (21 px) steht hier auf
+   20 px, derselben Stufe, die Kopf und Fuss schon tragen. So zeigt die Seite eine
+   Groesse weniger, Rangfolge und Abstaende bleiben. Nur diese Seite (Handle). */
+.tas-seite[data-alpha-vorlage='qione-2-pro'] {
+  --tas-fs-4: 1.25rem;
+}
