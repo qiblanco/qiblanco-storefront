@@ -68,7 +68,18 @@ export function headers() {
 // aus: Größe ausverkauft (Bestand 0) zum Stand des Eintrags. Seit Elina EL-20261112-5f5fab2e entscheidet der LIVE-Bestand
 // (loader, lieferbar je Variante): eine Größe mit Bestand 0 wird gar nicht angezeigt, kommt Nachschub, ist sie wieder da.
 // `aus` gilt nur noch als Rückfall, wenn die Bestandsabfrage scheitert.
-type Set = {pille: string; neu: string; alt: string; link: string; aus?: boolean; bild?: string; lp?: LandesPreis};
+// option: Shopify-Option der Pille (z. B. {Größe: 'L'}). „Jetzt kaufen“ und Titel hängen sie an die Produkt-/Deal-Adresse,
+// damit die Seite dahinter dieselbe Größe vorwählt (getSelectedProductOptions liest ?Größe=…; ?variant= liest sie nicht).
+type Set = {
+  pille: string;
+  neu: string;
+  alt: string;
+  link: string;
+  aus?: boolean;
+  bild?: string;
+  lp?: LandesPreis;
+  option?: Record<string, string>;
+};
 type Kachel = {
   breit: boolean;
   zeile: string;
@@ -132,9 +143,9 @@ const KACHELN: Kachel[] = [
     neu: '1.378 €',
     start: 1,
     varianten: [
-      {pille: 'S', neu: '1.378 €', alt: '1.578 €', link: '/cart/43666904056076:1'},
-      {pille: 'M', neu: '1.378 €', alt: '1.578 €', link: '/cart/43666904088844:1'},
-      {pille: 'L', neu: '1.378 €', alt: '1.578 €', link: '/cart/43673322160396:1'},
+      {pille: 'S', neu: '1.378 €', alt: '1.578 €', link: '/cart/43666904056076:1', option: {Größe: 'S'}},
+      {pille: 'M', neu: '1.378 €', alt: '1.578 €', link: '/cart/43666904088844:1', option: {Größe: 'M'}},
+      {pille: 'L', neu: '1.378 €', alt: '1.578 €', link: '/cart/43673322160396:1', option: {Größe: 'L'}},
     ],
   },
   {
@@ -500,16 +511,26 @@ function Kaufen({href, name}: {href: string; name: string}) {
   );
 }
 
+// Gewählte Größe an die Produkt-/Deal-Adresse hängen (Befund 02.12.2026, Job aiceo-k2-20261202-de-bf-deals-groesse-jetzt-kaufen:
+// nach Klick auf L öffnete „Jetzt kaufen“ die Deal-Seite mit S vorgewählt). Startwert = vorgewählte Pille, steht schon im
+// Server-HTML. Rückweg: mitOption-Aufruf in SetKachel entfernen.
+function mitOption(ziel: string, option?: Record<string, string>): string {
+  if (!option || !ziel.startsWith('/products/')) return ziel;
+  return `${ziel}${ziel.includes('?') ? '&' : '?'}${new URLSearchParams(option).toString()}`;
+}
+
 function SetKachel({k}: {k: Kachel}) {
   const sets = (k.sets || k.varianten) as Set[];
   const [wahl, setWahl] = useState(k.start ?? 0);
   const s = sets[wahl];
-  const ziel =
+  const ziel = mitOption(
     dealSeite(s.pille) ||
-    dealSeite(k.name) ||
-    SET_SEITE[s.pille] ||
-    SEITE[k.name] ||
-    '/';
+      dealSeite(k.name) ||
+      SET_SEITE[s.pille] ||
+      SEITE[k.name] ||
+      '/',
+    s.option,
+  );
   const klasse = k.sets
     ? 'bfd--breit bfd--wahl'
     : `${k.breit ? 'bfd--breit' : 'bfd--klein'} bfd--groesse`;
