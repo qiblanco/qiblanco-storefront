@@ -50,6 +50,13 @@ export const KARTEN_FRAGE = {
     ueberschrift: 'Was heißt High Vibe?',
     anker: 'high-vibe-bedeutung',
   },
+  // seit 2026-12-02, Job 20261130-ki-lernschleife-bau-dach-c7389b,
+  // KI-Lernschleife lexikon-abschnitt:de-beg-lex-hohe-frequenz (19 von 19
+  // ausgewerteten KI-Antworten nannten uns nicht).
+  'lexikon-hohe-frequenz-schwingen': {
+    ueberschrift: 'Was bedeutet es, auf einer hohen Frequenz zu schwingen?',
+    anker: 'hohe-frequenz-bedeutung',
+  },
 };
 
 export function LexikonHub() {
