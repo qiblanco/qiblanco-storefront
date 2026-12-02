@@ -154,7 +154,7 @@
   color: inherit;
 }
 
-/* Sprungziel #google-rezensionen auf der Stimmen-Huelle (Vorgang #293): nativer
+/* Sprungziel #google-rezensionen auf der Stimmen-Hülle (Vorgang #293): nativer
    Hash-/No-JS-Sprung landet unter dem festen Kopf, gleicher Wert wie
    .GoogleRezensionenBereich. Ohne Sprung keine sichtbare Wirkung. */
 .avs[data-qb-reviews-section] {

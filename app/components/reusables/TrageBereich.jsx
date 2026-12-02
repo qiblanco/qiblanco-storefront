@@ -134,7 +134,7 @@ export function TrageBereich({handle}) {
 export function BewertungenHoch() {
   // Rezensionsziel (Vorgang #293, Job dauerbefund-kante-20261101-c96146f535-s02-r2):
   // auf den drei Kaufseiten stehen die Google-Bewertungen HIER, nicht in der
-  // .avs-Huelle (StimmenOhneBewertungen traegt nur die Instagram-Reihe). Der
+  // .avs-Hülle (StimmenOhneBewertungen trägt nur die Instagram-Reihe). Der
   // Sterne-Link der Nr.-1-Leiste (href="#google-rezensionen") findet sein Ziel
   // damit auch ohne JS, vor der Hydrierung und als Direktlink; mit JS scrollt
   // findeRezensionsZiel() an dieselbe Stelle wie bisher (die Leiste ist das
