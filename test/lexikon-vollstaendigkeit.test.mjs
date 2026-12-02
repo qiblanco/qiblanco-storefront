@@ -205,6 +205,9 @@ test('High Vibe: die Karte trägt die Kundenfrage als Überschrift, der Begriff 
   const block = hubQuelle.match(/export const KARTEN_FRAGE = \{([\s\S]*?)\n\};/);
   assert.ok(block, 'KARTEN_FRAGE fehlt im Hub');
   assert.match(block[1], /'lexikon-high-vibe': \{\s*ueberschrift: 'Was heißt High Vibe\?',\s*anker: 'high-vibe-bedeutung',/);
+  // 2026-12-02 (lexikon-abschnitt:de-beg-lex-hohe-frequenz): dieselbe Bauform.
+  assert.ok(LEXIKON.find((x) => x.slug === 'lexikon-hohe-frequenz-schwingen'), 'Der Eintrag lexikon-hohe-frequenz-schwingen fehlt');
+  assert.match(block[1], /'lexikon-hohe-frequenz-schwingen': \{\s*ueberschrift: 'Was bedeutet es, auf einer hohen Frequenz zu schwingen\?',\s*anker: 'hohe-frequenz-bedeutung',/);
   // Jeder Schlüssel ist ein echter slug, jeder Anker eindeutig gegen slugs und e.anker.
   const schluessel = [...block[1].matchAll(/'([a-z0-9-]+)': \{/g)].map((m) => m[1]);
   const slugs = LEXIKON.map((x) => x.slug);
