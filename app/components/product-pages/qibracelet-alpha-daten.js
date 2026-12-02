@@ -249,13 +249,13 @@ export const STIMMEN = null;
  * (Christian 14.11.2026 „ranken wir … durch geilen Inhalt?“, Repair r2 Punkt 5, Rang 0
  * CW-20261202-596a30e3; Job 20261115-seo-kaufbegriffe-r2-dach-produktlinks). Steht unter
  * den Kundenfragen, nie in Kaufbox, Hero oder Kaufleiste. Text über den Skill qiblanco-texte
- * (Akte d4939285eaf989e5). Gerendert in der Route als `nachsatz` von AlphaFaqMitRate.
+ * (Akte 3a3b8650580fc3c7; Vorfassung d4939285eaf989e5 vom KI-Klang-Richter als umständlich gewarnt). Gerendert in der Route als `nachsatz` von AlphaFaqMitRate.
  * Rückweg: diesen Export und das Prop in der Route entfernen.
  */
 export const RATGEBER_HINWEIS = {
-  vor: 'Armband, Anhänger und Kette mit Bild und Preis nebeneinander findest du unter',
+  vor: 'Das Armband ist rund 10 % stärker gebaut und wirkt so genau wie der Anhänger. Nimm, was zu dir passt:',
   linkText: 'Elektrosmog-Schutz als Schmuck im Überblick',
-  nach: '. Dort steht auch, worauf du beim Kauf achten solltest.',
+  nach: '.',
   href: '/pages/elektrosmog-schutz-schmuck',
 };
 
