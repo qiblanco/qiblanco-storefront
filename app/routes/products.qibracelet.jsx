@@ -201,7 +201,7 @@ function Konfigurator({product, ketten, vergleichsPreise}) {
                 // Interner Weg auf den Ratgeber (RATGEBER_HINWEIS in den Alpha-Daten).
                 <div className="taf-beratung" data-ratgeber-hinweis="">
                   <p className="taf-beratung-satz">
-                    {mitMarkeR(ALPHA_DATEN.RATGEBER_HINWEIS.satz)}{' '}
+                    {mitMarkeR(ALPHA_DATEN.RATGEBER_HINWEIS.vor)}{' '}
                     <a
                       className="taf-beratung-link"
                       href={ALPHA_DATEN.RATGEBER_HINWEIS.href}
@@ -209,7 +209,7 @@ function Konfigurator({product, ketten, vergleichsPreise}) {
                     >
                       {ALPHA_DATEN.RATGEBER_HINWEIS.linkText}
                     </a>
-                    .
+                    {ALPHA_DATEN.RATGEBER_HINWEIS.nach}
                   </p>
                 </div>
               }

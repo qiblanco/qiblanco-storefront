@@ -382,12 +382,13 @@ export const STIMMEN = null;
  * (Christian 14.11.2026 „ranken wir … durch geilen Inhalt?“, Repair r2 Punkt 5, Rang 0
  * CW-20261202-596a30e3; Job 20261115-seo-kaufbegriffe-r2-dach-produktlinks). Steht unter
  * den Kundenfragen, nie in Kaufbox, Hero oder Kaufleiste. Text über den Skill qiblanco-texte
- * (Akte 5843dfa438a1d570). Gerendert in der Route als `nachsatz` von AlphaFaqMitRate.
+ * (Akte d4939285eaf989e5). Gerendert in der Route als `nachsatz` von AlphaFaqMitRate.
  * Rückweg: diesen Export und das Prop in der Route entfernen.
  */
 export const RATGEBER_HINWEIS = {
-  satz: 'Wenn du schwankst, ob Armband, Anhänger oder Kette mit Gitterchip® besser passt, stehen alle drei nebeneinander auf der Seite',
+  vor: 'Armband, Anhänger und Kette mit Bild und Preis nebeneinander findest du unter',
   linkText: 'Elektrosmog-Schutz als Schmuck im Überblick',
+  nach: '. Dort steht auch, worauf du beim Kauf achten solltest.',
   href: '/pages/elektrosmog-schutz-schmuck',
 };
 
