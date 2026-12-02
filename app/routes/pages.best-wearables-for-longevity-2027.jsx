@@ -47,7 +47,9 @@ export const meta = () => {
   // reine Kopf-Änderung der Route bleibt. INHALT.seo_title/meta_description und
   // guide.json tragen die Vorfassung (77 bzw. 162 Z.): beim nächsten Umbau der
   // Seite dort nachziehen und diese zwei Konstanten entfernen.
-  const titel = 'Die besten Wearables für Longevity (Guide 2027) | Qi Blanco';
+  // Der Titel trägt den L22-Hauptbegriff „Langlebigkeit“ (Nachbau 2026-12-02,
+  // Job chm-20261129-fe2b0371-nb1): die Kürzung vom 29.11. hatte ihn gestrichen.
+  const titel = 'Die besten Wearables für Langlebigkeit 2027 | Qi Blanco';
   const beschreibung =
     'Welches Wearable ist 2027 das beste für Langlebigkeit? Smart Ring, Uhr, Glukosesensor oder Qi Blanco: worauf du achtest und was in deinen Zellen wirkt.';
   return [
