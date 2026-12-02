@@ -393,6 +393,10 @@ export const FAQ = {
       a: 'Du trägst ihn, wo du willst: an der Kette um den Hals oder in der Hosentasche, nah am Körper. Manche erleben die ersten Tage als intensiv. Dann trag ihn über der Kleidung oder leg ihn nachts ab, bis du dich an ihn gewöhnt hast. Seine Öse misst 2,5 mm, Necklace 2 passt dazu.',
     },
     {
+      f: 'Kann ich den QiOne® 2 Pro an meiner eigenen Kette tragen?',
+      a: "Ja, der QiOne® 2 Pro hält an jeder Kette, die durch seine Öse passt. Wir empfehlen eine Kette mit Unterbrechern statt einer durchgehend geschlossenen Metallkette. Im März 2027 kommt unsere Necklace 2 aus ethischem 750er Vollgold oder Chirurgenstahl. Bis dahin tut's das mitgelieferte Baumwollband.",
+    },
+    {
       f: 'Kann ich ihn zurückgeben, wenn er nicht zu mir passt?',
       a: 'Ja. Du testest ihn 20 Tage zu Hause, ab dem Tag, an dem er bei dir ankommt. Passt er nicht, schickst du ihn kostenlos zurück. Du bekommst den vollen Kaufpreis erstattet.',
     },
