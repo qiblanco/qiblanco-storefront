@@ -396,6 +396,14 @@ export default async function handleRequest(
       "'unsafe-inline'",
       'https://cdn.shopify.com',
       'https://fonts.googleapis.com',
+      // Chrome-Übersetzer (Seite übersetzen): der Browser hängt sein
+      // Stylesheet von www.gstatic.com/_/translate_http/ in UNSER Dokument,
+      // und dort gilt unsere Richtlinie. Ohne die Zeile übersetzt Chrome, aber
+      // Leiste und Originaltext-Kärtchen stehen ungestylt am Seitenende.
+      // Gemessen 2026-09-23 bis 2026-11-29: 23 Meldungen style-src-elem.
+      // Nur style-src: www.gstatic.com liefert hier CSS, kein Skript.
+      // Entschieden im Sammelvorgang 20261204-csp-eigene-klassen-qiblanco-com.
+      'https://www.gstatic.com',
       /*
        * fonts.bunny.net STEHT HIER BEWUSST NICHT, und das ist seit dem
        * 2026-08-24 entschieden (Job 20260824-storefront-hydration-418-und-
@@ -452,6 +460,12 @@ export default async function handleRequest(
        * der wichtigsten Anzeigen-Landingpage.
        */
       'data:',
+      // blob: — dieselbe Begründung wie data: darüber: ein fetch auf eine
+      // blob:-URL liest Bytes, die diese Seite selbst erzeugt hat, und
+      // verlässt den Browser nie. Gemeldet 2026-11-02 bis 11-04 auf
+      // /pages/Qi-Alpha (6 Meldungen). media-src trägt blob: schon.
+      // Sammelvorgang 20261204-csp-eigene-klassen-qiblanco-com.
+      'blob:',
       'https://monorail-edge.shopifysvc.com',
       // Shopify-eigene Telemetrie (OpenTelemetry-Kollektor). GLEICHE
       // REGISTRIERBARE DOMAIN wie monorail-edge daneben, also derselbe
@@ -637,6 +651,18 @@ export default async function handleRequest(
       'https://www.google.ie',
       'https://www.google.pl',
       'https://www.google.se',
+      // Zwei Google-Hosts AUSSERHALB der ccTLD-Ableitung, beide keine
+      // Länder-Hosts und damit kein Laufband: die Apex google.com (gemessen
+      // 2026-11-14 auf /pages/pre-access, connect-src UND img-src, deshalb
+      // STELLE 1 VON 2 — die zweite steht in img-src) und apis.google.com
+      // (gemessen 2026-10-16 auf /, nur connect-src). Beide gehören zur
+      // Google-Familie, die www.google.com hier längst trägt; Googles
+      // CSP-Leitfaden für Ads und GA4 mit Signals nennt *.google.com.
+      // Exakte Hosts statt Wildcard: *.google.com öffnete auch
+      // script.google.com und sites.google.com, also fremde Inhalte.
+      // Sammelvorgang 20261204-csp-eigene-klassen-qiblanco-com.
+      'https://google.com',
+      'https://apis.google.com',
       // Google Tag Manager, STELLE 3 VON 3. gtm.js wird von script-src
       // geladen und von img-src gepingt — beides steht seit jeher. Der
       // Container sendet zusätzlich per fetch/beacon zurück, und das
@@ -693,6 +719,12 @@ export default async function handleRequest(
     mediaSrc: [
       "'self'",
       'blob:',
+      // data: — ein Ton- oder Videostück, das als data:-URL IN der Seite
+      // steht (z. B. der stumme Freischalt-Ton für iOS), lädt nichts aus dem
+      // Netz. img-src, font-src und connect-src tragen data: schon.
+      // Gemeldet 2026-10-28 und 10-31 auf /products/qione-2-pro.
+      // Sammelvorgang 20261204-csp-eigene-klassen-qiblanco-com.
+      'data:',
       'https://cdn.shopify.com',
       // Safari spielt HLS nativ über video.src — das faellt auf mediaSrc,
       // nicht auf connectSrc. Beide Listen müssen den Video-Host tragen
@@ -820,7 +852,28 @@ export default async function handleRequest(
       'https://*.gorgias.chat',
       'https://*.gorgias.io',
       'https://www.facebook.com',
+      // Google-Apex, STELLE 2 VON 2 zu connect-src oben (dort die
+      // Begründung). Gemessen 2026-11-14 auf /pages/pre-access.
+      'https://google.com',
+      // Die beiden EIGENEN Schwesterläden. Bilder von dort sind unsere
+      // eigenen Inhalte, kein Drittanbieter. crystal-cacao.com: die Seite
+      // /pages/crystal-cacao zeigt Bilder vom Crystal-Cacao-Laden, 34
+      // Meldungen vom 2026-11-27 bis 12-04, an fast jedem Tag; die Bilder
+      // fehlen dort heute jedem Besucher. qi-blanco.com (Global
+      // Englisch-Shop): 1 Meldung 2026-10-30 auf /pages/Qi-Alpha.
+      // Sammelvorgang 20261204-csp-eigene-klassen-qiblanco-com.
+      'https://crystal-cacao.com',
+      'https://qi-blanco.com',
     ],
+    // frame-ancestors: Hydrogen setzt von sich aus 'none' — dann darf nicht
+    // einmal UNSERE EIGENE Adresse diese Seite einrahmen. Gemeldet 18-mal
+    // vom 2026-10-13 bis 12-02 auf /. Erlaubt wird nur der eigene Ursprung
+    // ('self' und als Literal, damit die Randprobe ihn liest); Rahmen
+    // FREMDER Seiten behandelt die Einbettungs-Weiche
+    // (app/lib/einbettungs-weiche.server.js) vor dieser Richtlinie.
+    // Schutz gegen Clickjacking von aussen bleibt damit unverändert.
+    // Sammelvorgang 20261204-csp-eigene-klassen-qiblanco-com.
+    frameAncestors: ["'self'", 'https://qiblanco.com'],
     shop: {
       checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
       storeDomain: context.env.PUBLIC_STORE_DOMAIN,
