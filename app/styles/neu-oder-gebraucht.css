@@ -34,6 +34,7 @@
   --nog-fs-lg: 1.25rem; /* 20px */
   --nog-fs-xl: 1.5625rem; /* 25px */
   --nog-fs-h2: clamp(1.5rem, 1.2rem + 1.2vw, 1.75rem); /* EIN H2-Stil */
+  --nog-fs-h2-mobil: 1.5rem; /* 24px, Hauswert Handy aus reset.css */
   --nog-fs-h1: clamp(2.25rem, 1.5rem + 2.8vw, 3rem);
 
   /* Spacing: 8pt-Grid */
@@ -401,6 +402,21 @@ body:has(.nog) ._form_15 input[type='submit'] {
   .nog .TrustpilotStimmen > p.text-sm\! {
     font-size: var(--nog-fs-xs) !important;
     color: var(--nog-muted);
+  }
+}
+
+/* Handy (< 750 px): die Trustpilot-Ueberschrift folgt dem Hauswert wie die
+   drei anderen H2 dieser Seite. Der Block darueber setzt sie per !important in
+   @layer utilities auf den Clamp-Wert und schlaegt damit die ungelayerte
+   Ruecknahme aus reset.css: bei 600 px Breite stand sie auf 26,4 px neben
+   24 px (h2-mobil-wache, seit 2026-10-17). Bauform wie app/styles/pdp-qi.css:
+   @media > @layer, damit die Ruecknahme in DERSELBEN Ebene steht wie die
+   Regel darueber. RUECKWEG: diesen Block entfernen. */
+@media (max-width: 749px) {
+  @layer utilities {
+    .nog .TrustpilotStimmen > h2 {
+      font-size: var(--nog-fs-h2-mobil) !important;
+    }
   }
 }
 
