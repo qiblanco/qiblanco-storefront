@@ -692,6 +692,20 @@ footer *{
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* Safe Area: seit dem 2026-11-22 traegt der Shop viewport-fit=cover
+     (D-4478, damit die festen Kaufleisten ueber dem Home-Balken sitzen).
+     Damit rueckt iOS die Seite nicht mehr selbst ein, und die Schublade
+     beginnt unter der Notch bzw. der Dynamic Island: Kopf und Schliesskreuz
+     lagen im oberen Band (Hochformat 24-59 px) und quer im rechten Band
+     (59 px), sichtbar und dort nicht sicher treffbar (schliesskreuz-wache,
+     B5, 12 Befunde am 2026-11-28, Job schliesskreuz-wache-20261128-8f5d5524).
+     Die Polsterung haelt den Inhalt aus beiden Baendern; die Flaeche selbst
+     bleibt randlos. Links braucht es nichts: im Hochformat ist der Wert 0,
+     quer liegt die Schublade rechts und erreicht den linken Rand nicht.
+     Unten haelt .cart-summary-aside den Home-Balken frei. Ohne Aussparung
+     ist env() 0, die Schublade bleibt dann unveraendert. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 aside header {
