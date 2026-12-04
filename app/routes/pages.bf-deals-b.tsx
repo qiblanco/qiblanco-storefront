@@ -15,7 +15,9 @@
 // 18:00 (EL-20261112-6b5fe5df), „Pre-Sale endet in“ bis 26.11. 23:59, „Black Friday endet in“ bis Sale-Ende.
 // Rückbau: diese Datei und app/styles/bf-deals-b.css löschen.
 import {useEffect, useRef, useState} from 'react';
-import {useLoaderData} from 'react-router';
+import {redirect, useLoaderData} from 'react-router';
+import {istMessfixtur} from '../lib/coming-home-live.server';
+import {bfAbschlussUmleitung} from '../components/black-friday-2026/bf-abschluss-weiterleitung';
 import {
   BF_GOLD_BILDER,
   BF_KAKAO_SEITE,
@@ -399,6 +401,13 @@ async function landesPreiseLaden(context: any, request: Request | undefined): Pr
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function loader({context, request}: {context?: any; request?: Request}) {
+  // Nach Black Friday (ab 04.12.2026 00:00 Berlin) dauerhaft (301) auf die Startseite, Parameter bleiben
+  // (Elina EL-20261204-6745287f Punkt 1, bf-abschluss-weiterleitung.js). Gilt auch für den Spiegel /pages/bf-deals.
+  // Messfixtur (Gate 12, nur localhost + Kopf) misst weiter die Seite, wie bei pre-access-b.
+  if (request && !istMessfixtur(request)) {
+    const ende = bfAbschlussUmleitung(request.url);
+    if (ende) throw redirect(ende.pfad, {status: ende.status, headers: ende.headers});
+  }
   const landesPreise = landesPreiseLaden(context, request);
   let lieferbar: Lieferbar = null;
   try {

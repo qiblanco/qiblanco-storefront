@@ -26,6 +26,7 @@ import {
   preAccessTabWache,
   preAccessUmleitung,
 } from '../components/black-friday-2026/bf-pre-access-weiterleitung';
+import {bfAbschlussUmleitung} from '../components/black-friday-2026/bf-abschluss-weiterleitung';
 import {redirect} from 'react-router';
 
 const ENDPUNKT = 'https://anmelden.dienst.qiblanco.com';
@@ -64,6 +65,10 @@ export function loader({request}: {request: Request}) {
     return {messfixtur: MESSFIXTUR_NAME, jetzt: MESSFIXTUR_JETZT};
   // Ab Black-Friday-Start (27.11.2026 00:00 Berlin) dauerhaft auf bf-deals, Parameter bleiben
   // (Elina EL-20261125-b4b99e96 A, EL-20261125-490a83e2; bf-pre-access-weiterleitung.js). Gilt auch für /pages/pre-access.
+  // Nach Black Friday (ab 04.12.2026 00:00 Berlin) direkt auf die Startseite statt über bf-deals
+  // (Elina EL-20261204-6745287f Punkt 1, bf-abschluss-weiterleitung.js). Gilt auch für /pages/pre-access.
+  const ende = bfAbschlussUmleitung(request.url);
+  if (ende) throw redirect(ende.pfad, {status: ende.status, headers: ende.headers});
   const um = preAccessUmleitung(request.url);
   if (um) throw redirect(um.pfad, {status: um.status, headers: um.headers});
   return {messfixtur: null, jetzt: null};
