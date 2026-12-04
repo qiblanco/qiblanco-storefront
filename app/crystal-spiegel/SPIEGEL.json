@@ -52,14 +52,14 @@
     "app/crystal-spiegel/components/reusables/KursEintragung.jsx": "1a6dbb8b26d1e4aac6fd4698299075280db3bd33d5ef857bc77e6823af3a7530",
     "app/crystal-spiegel/components/reusables/PodcastEinstieg.jsx": "6fe428f455c3dfc3a24817afa833b4449346992fba387f5ac10c8d799c97c80a",
     "app/crystal-spiegel/components/reusables/ZubereitungHinweis.jsx": "ced9f528b381dccdbd50bebb4ee664314722c56141ad2fe8860b6b8e9884a3e1",
-    "app/crystal-spiegel/components/reusables/amazonstil-daten.js": "523d8572c467ab1e0835ac146a85ab3519d0fee60fe135e8fbb17a3619d83cd9",
+    "app/crystal-spiegel/components/reusables/amazonstil-daten.js": "eb4c4e16e99dfa8a3b04b2026567e1a7e18f0b8e5ed1c4bcbe306f507e5ba34e",
     "app/crystal-spiegel/components/reusables/kakao-tiefe-daten.js": "cddc113663ea4f9acb5235b961ffaa7fa68c23358730ffe068ea1171c5a95d57",
     "app/crystal-spiegel/components/startseite/Analyseprofile.jsx": "f2e22e9e845549ce6cf261143d1d93def5de23407ba79748fdf2bcf26b7abad1",
     "app/crystal-spiegel/components/startseite/KaffeeVergleich.jsx": "96629fe32f9b2512ead4a7d6f65d7227e1f405624e06c2cd0caea699d0d46077",
     "app/crystal-spiegel/components/startseite/SortenSlider.jsx": "935c3f146679826f3f765fcf2bafaf401b082f510eacf1cb76f4767e47504d4a",
     "app/crystal-spiegel/components/startseite/Startseite.jsx": "7591af0ad981924d604a6b30346a72c6117a1afc6c87aad3347c07ea23c3b1a8",
     "app/crystal-spiegel/components/startseite/Verkaufsauftritt.jsx": "696c4354b364bda775c238ffb1d97a90c127beaacceefa4a620fda9134535e2c",
-    "app/crystal-spiegel/data/ig-testimonials.js": "d1ae95c96a8fd1bb9b952140491c0060f2d03d7b7be8a0d7c46ab2e9d778b383",
+    "app/crystal-spiegel/data/ig-testimonials.js": "82c40435f190ead852f8bbc67ad7b9540edb19e088f67a65acb1782df454e683",
     "app/crystal-spiegel/data/kakao-stimmen.js": "d23122789a2225d127859766d77880e6d204d7ee2bc516b3e77f3d0f44263956",
     "app/crystal-spiegel/data/product-faqs.js": "b7769792a9515ac0ffe428a59f468edeb6ced73d8432c3c8bf1f9a0e40caec7d",
     "app/crystal-spiegel/data/zubereitung-reel.js": "847ea2eef2b2761cf0f40f8a964bcc87ac08b4cf00f7fcc5acadae6ea87c19cc",
@@ -113,7 +113,7 @@
     "components",
     "utilities"
   ],
-  "quelle_commit": "58fcd0985dc6b0a888b6089602267a89ea1c3ba4",
+  "quelle_commit": "4bab960a51a12cbd5172305e1f734c133fc2bc2a",
   "quelle_repo": "crystal-cacao-node/repo",
   "seiten": {
     "awake": {
