@@ -81,6 +81,7 @@
     "app/crystal-spiegel/lib/startseite-fassung.js": "b6bf13cfece1a849e7126f1a89af418456ac5a9d99cd074c8639fe69a2c84bbe",
     "app/crystal-spiegel/lib/variants.js": "fd63f1f2f411e3848d80b15955a2e400ad50410470f94fe1b4cc1d6fa348eb33",
     "app/crystal-spiegel/routes/_index.jsx": "909e7d0cb5963e13b59a638c3a76785c81eb17dc9e8fb71def2e0664fc2c57ee",
+    "app/crystal-spiegel/routes/kurs-eintragung.jsx": "4e1d7bde4e63b316dc76b24b71ec92cb2b7e81cb9bb418095596e39d3296a513",
     "app/crystal-spiegel/routes/products.crystal-cacao-awake.jsx": "8c6dfc0f9dd50cc76956107dceda663ecd2f4378fb086327ac55014a0506fe04",
     "app/crystal-spiegel/routes/products.crystal-cacao-create.jsx": "4aa589b38e89156437d42d072fafa9e7fad10d8552c6a64aed19540dca9673db",
     "app/crystal-spiegel/seiten.js": "8635aa4ade0fd37a14753649652a5635b694c77523b16b2b7c69e59b1dddbe7e",
@@ -125,6 +126,13 @@
       "crystal_pfad": "/products/crystal-cacao-create",
       "crystal_route": "app/routes/products.crystal-cacao-create.jsx",
       "qb_pfad": "/products/crystal-cacao-create"
+    },
+    "kurs": {
+      "crystal_pfad": "/kurs-eintragung",
+      "crystal_route": "app/routes/kurs-eintragung.jsx",
+      "huelle": "app/routes/kurs-eintragung.jsx",
+      "naht_von": "start",
+      "qb_pfad": "/kurs-eintragung"
     },
     "start": {
       "crystal_pfad": "/",
