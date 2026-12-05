@@ -38,6 +38,11 @@ import {
   fehlerAlsDaten,
   fehlerKopfwert,
 } from '~/lib/cart-fehlertext.server';
+import {
+  EREIGNIS_KOPF,
+  sendeRueckfallEreignisse,
+  sitzungAusFormular,
+} from '~/lib/rueckfall-ereignisse.server';
 
 /**
  * Route-gebundenes Stylesheet (Muster mm-lp.css): die vier Regeln von
@@ -135,6 +140,7 @@ export async function action({request, context}) {
           const offen = codes.length ? '' : offenerRabatt(request);
           // Zuerst ein echter Korb über die Storefront API (öffentlicher
           // Token); der Permalink kennt nur Online-Store-Varianten (410).
+          let angelegterKorb = null;
           const korbZiel = await rueckfallKorbUrl({
             zeilen: inputs.lines,
             codes: offen ? [offen] : codes,
@@ -142,11 +148,26 @@ export async function action({request, context}) {
             env,
             land: storefront?.i18n?.country,
             sprache: storefront?.i18n?.language,
+            beiKorb: (korb) => {
+              angelegterKorb = korb;
+            },
+          });
+          // Warenkorb- und Kassen-Ereignis, die der Browser auf diesem Weg
+          // nicht senden kann (lib/rueckfall-ereignisse.server.js). Läuft im
+          // Hintergrund, die Weiterleitung wartet nicht darauf.
+          const ereignisse = sendeRueckfallEreignisse({
+            request,
+            context,
+            weg: korbZiel ? 'korb-kaufknopf' : 'kaufknopf',
+            zeilen: inputs.lines,
+            korb: korbZiel ? angelegterKorb : null,
+            sitzung: sitzungAusFormular(formData),
           });
           if (korbZiel) {
             return redirectDocument(korbZiel, {
               headers: {
                 [RUECKFALL_KOPF]: 'korb-kaufknopf',
+                [EREIGNIS_KOPF]: String(ereignisse.anzahl),
                 // Wortlaut der Storefront-API auch am Rückfall lesbar (F-3008).
                 ...(fehlerKopfwert(result)
                   ? {[FEHLER_KOPF]: fehlerKopfwert(result)}
@@ -164,6 +185,7 @@ export async function action({request, context}) {
             {
               headers: {
                 [RUECKFALL_KOPF]: 'kaufknopf',
+                [EREIGNIS_KOPF]: String(ereignisse.anzahl),
                 // Wortlaut der Storefront-API auch am Rückfall lesbar (F-3008).
                 ...(fehlerKopfwert(result)
                   ? {[FEHLER_KOPF]: fehlerKopfwert(result)}

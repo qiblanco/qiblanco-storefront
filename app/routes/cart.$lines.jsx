@@ -15,6 +15,10 @@ import {
   RUECKFALL_KOPF,
 } from '~/lib/kassen-rueckfall.server';
 import {FEHLER_KOPF, fehlerKopfwert} from '~/lib/cart-fehlertext.server';
+import {
+  EREIGNIS_KOPF,
+  sendeRueckfallEreignisse,
+} from '~/lib/rueckfall-ereignisse.server';
 import {bindeQiMasterAddons} from '~/lib/qi-master-addons.server';
 import {begrenzeAngebot} from '~/lib/angebot-limit.server';
 import {legeKakaoSetZeile} from '~/lib/kakao-set-zeile.server';
@@ -215,6 +219,7 @@ export async function loader({request, context, params}) {
       // Zuerst ein echter Korb über die Storefront API (öffentlicher Token):
       // der Permalink kennt nur Online-Store-Varianten und antwortet sonst 410
       // (Bündel, Heal-World-Geschenk im QR-Link HEALWORLD5).
+      let angelegterKorb = null;
       const korbZiel = await rueckfallKorbUrl({
         zeilen: linesMap,
         codes: discountArray,
@@ -222,11 +227,24 @@ export async function loader({request, context, params}) {
         env,
         land: storefront?.i18n?.country,
         sprache: storefront?.i18n?.language,
+        beiKorb: (korb) => {
+          angelegterKorb = korb;
+        },
+      });
+      // Warenkorb- und Kassen-Ereignis im Hintergrund (lib/rueckfall-ereignisse.server.js);
+      // ein Kassen-Link hat keine Browser-Sitzung, das Ereignis bekommt eine eigene.
+      const ereignisse = sendeRueckfallEreignisse({
+        request,
+        context,
+        weg: korbZiel ? 'korb' : 'permalink',
+        zeilen: linesMap,
+        korb: korbZiel ? angelegterKorb : null,
       });
       if (korbZiel) {
         return redirect(korbZiel, {
           headers: {
             [RUECKFALL_KOPF]: 'korb',
+            [EREIGNIS_KOPF]: String(ereignisse.anzahl),
             ...(fehler ? {[FEHLER_KOPF]: fehler} : {}),
           },
         });
@@ -236,6 +254,7 @@ export async function loader({request, context, params}) {
         {
           headers: {
             [RUECKFALL_KOPF]: 'permalink',
+            [EREIGNIS_KOPF]: String(ereignisse.anzahl),
             ...(fehler ? {[FEHLER_KOPF]: fehler} : {}),
           },
         },

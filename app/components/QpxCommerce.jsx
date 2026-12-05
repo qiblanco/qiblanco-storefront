@@ -10,6 +10,7 @@ import {
   META_EVENT_VIEW_CONTENT,
   META_EVENT_ADD_TO_CART,
 } from '~/lib/meta-event-id';
+import {sitzungAnKorbFormular} from '~/lib/qpx-sitzung-am-korb';
 
 /**
  * QpxCommerce — First-Party-Commerce-Bridge für den eigenen qpx-Receiver.
@@ -62,6 +63,12 @@ export function QpxCommerce() {
       }
     });
   }, [subscribe]);
+
+  // Kassen-Rückfall (lib/rueckfall-ereignisse.server.js): leitet der Server
+  // den Kaufknopf ohne Warenkorb direkt in die Kasse, sendet ER add_to_cart
+  // und initiate_checkout. Damit sie in derselben qpx-Sitzung landen, legt
+  // jedes Absenden eines /cart-Formulars die Sitzung als Feld qpx_ses bei.
+  useEffect(() => sitzungAnKorbFormular(), []);
 
   return null;
 }
