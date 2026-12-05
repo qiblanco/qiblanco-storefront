@@ -163,7 +163,7 @@ test('fremder Referer zählt nicht als Seite; kaputte Kennungen werden nie über
     request: anfrage({keks: `_qpx_anon=<script>; _fbp=kaputt; CookieConsent=${ZUSTIMMUNG}`, referer: 'https://l.instagram.com/x'}),
     env: ENV,
     weg: 'kaufknopf',
-    sitzung: 'nicht-gueltig',
+    sitzung: 'kaputt',
   });
   assert.equal(ev[0].url, 'https://qiblanco.com/cart');
   assert.equal(ev[0].anon_id, undefined);
