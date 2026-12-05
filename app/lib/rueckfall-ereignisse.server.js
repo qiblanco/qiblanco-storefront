@@ -40,7 +40,7 @@ import {hasAttributionConsent} from '~/lib/cart-attribution.server';
 import {consentStateFromCookies} from '~/lib/checkout-tracking';
 import {buyerCountry} from '~/lib/consent-policy';
 import {uuid} from '~/lib/meta-event-id';
-import {upstreamHeaders} from '~/routes/collect';
+import {upstreamHeaders} from '~/routes/collect.jsx';
 
 /** Präfix der event_id, an dem eine Zählung die Rückfall-Ereignisse erkennt. */
 export const RUECKFALL_EREIGNIS_PRAEFIX = 'qbm-kr-';
