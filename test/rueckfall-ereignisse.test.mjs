@@ -160,15 +160,34 @@ test('ohne Browser-Sitzung (Kassen-Link) eigene Sitzung, beide Ereignisse in der
 
 test('fremder Referer zählt nicht als Seite; kaputte Kennungen werden nie übernommen', () => {
   const ev = m.baueRueckfallEreignisse({
-    request: anfrage({keks: `_qpx_anon=<script>; _fbp=kaputt; CookieConsent=${ZUSTIMMUNG}`, referer: 'https://l.instagram.com/x'}),
+    request: anfrage({keks: `_qpx_anon=${ANON}; _fbp=kaputt; CookieConsent=${ZUSTIMMUNG}`, referer: 'https://l.instagram.com/x'}),
     env: ENV,
     weg: 'kaufknopf',
     sitzung: 'kaputt',
   });
+  assert.equal(ev.length, 2);
   assert.equal(ev[0].url, 'https://qiblanco.com/cart');
-  assert.equal(ev[0].anon_id, undefined);
+  assert.equal(ev[0].anon_id, ANON);
   assert.equal(ev[0].fbp, undefined);
   assert.equal(ev[0].sitzung_quelle, 'server');
+});
+
+test('Einwilligung ohne gültiges _qpx_anon (Browser trackt nicht): nichts geht raus', () => {
+  for (const keks of [
+    `CookieConsent=${ZUSTIMMUNG}`,
+    `_fbp=fb.1.1764900000000.123456789; CookieConsent=${ZUSTIMMUNG}`,
+    `_qpx_anon=<script>; CookieConsent=${ZUSTIMMUNG}`,
+    `_qpx_anon=; CookieConsent=${ZUSTIMMUNG}`,
+  ]) {
+    const {r, calls, warte} = senden(anfrage({keks}));
+    assert.equal(r.anzahl, 0, keks);
+    assert.equal(calls.length, 0);
+    assert.equal(warte.length, 0);
+    assert.equal(m.baueRueckfallEreignisse({request: anfrage({keks}), env: ENV, weg: 'kaufknopf'}).length, 0);
+  }
+  // Gegenprobe: dieselbe Anfrage mit _qpx_anon sendet beide Ereignisse.
+  const {r} = senden(anfrage({keks: `_qpx_anon=${ANON}; CookieConsent=${ZUSTIMMUNG}`}));
+  assert.equal(r.anzahl, 2);
 });
 
 test('der Kunde wartet nie: Empfänger hängt oder wirft, sendeRueckfallEreignisse kehrt sofort zurück', async () => {

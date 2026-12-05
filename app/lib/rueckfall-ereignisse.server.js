@@ -16,8 +16,10 @@
  * User-Agent und X-QPX-Client-IP aus upstreamHeaders()).
  *
  * - Einwilligung: dieselbe Bedingung, unter der qpx.js im Browser lädt
- *   (hasAttributionConsent = consent-policy.js, Spiegel des qpx-Loaders).
- *   Ohne sie geht nichts raus. `consent` am Ereignis ist der gelesene Stand
+ *   (hasAttributionConsent = consent-policy.js, Spiegel des qpx-Loaders)
+ *   UND ein gültiges `_qpx_anon`-Cookie (setzt nur der qpx-Loader nach
+ *   Zustimmung über window.Cookiebot; Job 20261205-kassen-rueckfall-
+ *   einwilligung-qpx-anon-und-empfaengerfeld). Ohne beides geht nichts raus. `consent` am Ereignis ist der gelesene Stand
  *   des CookieConsent-Cookies, nie erfunden.
  * - Kennung: anon_id aus dem Cookie `_qpx_anon`, fbp/fbc aus `_fbp`/`_fbc`.
  *   Die Sitzung (`_qpx_ses`, sessionStorage) kann der Server nicht lesen; der
@@ -187,12 +189,19 @@ export function baueRueckfallEreignisse({request, env, weg, zeilen = [], korb = 
   const kopf = request.headers.get('Cookie');
   const k = kekse(kopf);
   const anon = KENNUNG_RE.test(k._qpx_anon || '') ? k._qpx_anon : '';
+  // Ohne gültiges `_qpx_anon` trackt der Browser nicht: das Cookie setzt nur
+  // der qpx-Loader, und der lädt qpx.js nur, wenn window.Cookiebot zugestimmt
+  // hat. Das CookieConsent-Cookie allein reicht nicht (Cookiebot-Skript
+  // blockiert: Cookie da, Browser stumm). Der Server erfasst nie mehr als der
+  // Browser (Challenger chm-20261205-d59ae358-r1 Befund 2; die Erweiterung hat
+  // sich Christian vorbehalten, forschung mailnaht-consent-cookie-fallback).
+  if (!anon) return [];
   const eigeneSitzung = KENNUNG_RE.test(sitzung || '') ? sitzung : '';
 
   /** @type {Record<string, any>} */
   const basis = {
     event_time: Math.floor(jetzt / 1000),
-    ...(anon ? {anon_id: anon} : {}),
+    anon_id: anon,
     session_id: eigeneSitzung || uuid(),
     sitzung_quelle: eigeneSitzung ? 'browser' : 'server',
     url: seitenUrl(request),
