@@ -193,7 +193,14 @@ export function korbRueckfallAn(env) {
 export const KORB_MERKMAL = 'sfapi-neuanlage';
 
 const KORB_MUTATION = `mutation KassenRueckfallKorb($input: CartInput!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {
-  cartCreate(input: $input) { cart { id checkoutUrl totalQuantity } userErrors { code message } }
+  cartCreate(input: $input) {
+    cart {
+      id checkoutUrl totalQuantity
+      cost { subtotalAmount { amount currencyCode } }
+      lines(first: 50) { nodes { quantity merchandise { ... on ProductVariant { product { id title } } } } }
+    }
+    userErrors { code message }
+  }
 }`;
 
 /**
@@ -203,7 +210,11 @@ const KORB_MUTATION = `mutation KassenRueckfallKorb($input: CartInput!, $country
  *   zeilen: Array<{merchandiseId?: string, quantity?: number, attributes?: Array<{key: string, value: string}>}>,
  *   codes?: string[], request: Request, env: any, land?: string, sprache?: string,
  *   fetchImpl?: typeof fetch, fristMs?: number,
+ *   beiKorb?: (korb: any) => void,
  * }} a
+ * `beiKorb` bekommt den angelegten Korb (Menge, Summe, Produkte) für die
+ * Rückfall-Ereignisse (lib/rueckfall-ereignisse.server.js); ein Fehler darin
+ * hält die Kasse nie auf.
  * @returns {Promise<string | null>}
  */
 export async function rueckfallKorbUrl({
@@ -215,6 +226,7 @@ export async function rueckfallKorbUrl({
   sprache = 'DE',
   fetchImpl = globalThis.fetch,
   fristMs = 5000,
+  beiKorb,
 }) {
   if (!korbRueckfallAn(env)) return null;
   if (!Array.isArray(zeilen) || !zeilen.length) return null;
@@ -272,6 +284,13 @@ export async function rueckfallKorbUrl({
     const korb = daten?.data?.cartCreate?.cart;
     if (!korb?.id || !korb?.checkoutUrl || !(Number(korb.totalQuantity) > 0)) return null;
     checkoutUrl = String(korb.checkoutUrl);
+    if (typeof beiKorb === 'function') {
+      try {
+        beiKorb(korb);
+      } catch {
+        // Ereignisse sind Beiwerk, die Kasse geht vor.
+      }
+    }
   } catch {
     return null;
   } finally {
