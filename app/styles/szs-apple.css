@@ -43,6 +43,100 @@
   font-weight: 600;
   line-height: 1.2;
 }
+/* ---- Drei Bewegtbilder vor den drei Zeilen (Christian 20.09.2026) ---------
+   Markup und Herkunft: SzsGimmick in SchlafZellenSchutzApple.jsx. Das Bild ist
+   1em hoch, die Zeile trägt line-height 1.2: die Zeilenhöhe entscheidet, die
+   drei Zeilen werden nicht höher. Farbe: die Gold-Tinte des Baukastens
+   (--as-gold-tinte), kein zweiter Goldton. Ruhiger Takt 5,5 bis 7 s,
+   ease-in-out; sie begleiten die Zeilen, wer liest, muss nicht hinsehen. */
+.szs-dreizeiler > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--as-s-1);
+}
+.szs-gimmick {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  overflow: visible;
+  color: var(--as-gold-tinte);
+}
+.szs-gimmick-linie {
+  opacity: 0.32;
+}
+.szs-gimmick-welle {
+  transform-box: view-box;
+  transform-origin: 12px 11px;
+  animation: szs-gimmick-absinken 7s ease-in-out infinite;
+}
+@keyframes szs-gimmick-absinken {
+  0% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(6px) scaleY(0.08); }
+  72% { transform: translateY(6px) scaleY(0.08); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+.szs-gimmick-rahmen {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: szs-gimmick-sammeln 5.5s ease-in-out infinite;
+}
+.szs-gimmick-schaerfe {
+  animation: szs-gimmick-schaerfe 5.5s ease-in-out infinite;
+}
+@keyframes szs-gimmick-sammeln {
+  0%,
+  100% { transform: scale(1.16); }
+  50% { transform: scale(0.84); }
+}
+@keyframes szs-gimmick-schaerfe {
+  0%,
+  100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.szs-gimmick-ring1,
+.szs-gimmick-ring2 {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: szs-gimmick-puls 6s ease-out infinite;
+}
+.szs-gimmick-ring2 {
+  animation-delay: -3s;
+}
+@keyframes szs-gimmick-puls {
+  0% { transform: scale(0.18); opacity: 0; }
+  18% { opacity: 0.6; }
+  100% { transform: scale(1); opacity: 0; }
+}
+/* Weniger Bewegung im System: ein ausgestaltetes Standbild je Zeile, nicht
+   der Nullzustand der Keyframes (der Puls stünde sonst bei opacity 0).
+   animation: none zuerst, sonst schlägt der Lauf die Werte darunter. */
+@media (prefers-reduced-motion: reduce) {
+  .szs-gimmick-welle,
+  .szs-gimmick-rahmen,
+  .szs-gimmick-schaerfe,
+  .szs-gimmick-ring1,
+  .szs-gimmick-ring2 {
+    animation: none;
+  }
+  .szs-gimmick-welle {
+    transform: translateY(3px) scaleY(0.45);
+  }
+  .szs-gimmick-rahmen {
+    transform: scale(0.96);
+  }
+  .szs-gimmick-schaerfe {
+    opacity: 1;
+  }
+  .szs-gimmick-ring1 {
+    transform: scale(0.52);
+    opacity: 0.55;
+  }
+  .szs-gimmick-ring2 {
+    transform: scale(1);
+    opacity: 0.28;
+  }
+}
 .szs-kopf-video {
   margin: 0 auto;
   width: 100%;
@@ -99,6 +193,9 @@
   }
   .szs-kopf .szs-kauf {
     align-items: flex-start;
+  }
+  .szs-dreizeiler > span {
+    justify-content: flex-start;
   }
 }
 

@@ -97,6 +97,79 @@ function Kaufzeile({preis}) {
 }
 
 /*
+ * DREI BEWEGTBILDER VOR DEN DREI ZEILEN. Christian, 20.09.2026: „Tiefer
+ * schlafen. / Starker Fokus. / Innere Ruhe. Gimmicks entwickeln und
+ * hochladen.“ In C seit storefront 4349b782 (HeroGimmick, SchlafZellenSchutz.jsx);
+ * beim Umbau auf die Apple-Fassung (8c014846, 30.10.) fielen sie still weg,
+ * ohne dass ein Auftrag sie gestrichen hätte. Hier dieselben drei Motive mit
+ * eigenen Klassen (die C-Regeln hängen am Scope .lp-a3, den es hier nicht gibt):
+ * absinkende Welle, sich sammelnder Fokusrahmen, zwei versetzte Ringe um eine
+ * stehende Mitte. Inline-SVG statt GIF/Video/Lottie: keine Anfrage, skaliert
+ * mit der Schrift, trägt currentColor, hält bei prefers-reduced-motion als
+ * Standbild an. Bewegung und Standbild: szs-apple.css (Block „Drei
+ * Bewegtbilder“). Bewacht von worker-pool/pruefungen/
+ * probe_drei_animationen_vor_den_zeilen_css_kanal__20260920.py.
+ */
+const GIMMICK_ART = ['schlaf', 'fokus', 'ruhe'];
+
+function SzsGimmick({art}) {
+  return (
+    <svg
+      className={`szs-gimmick szs-gimmick--${art}`}
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {art === 'schlaf' && (
+        <>
+          <path className="szs-gimmick-linie" d="M3 17h18" />
+          <path className="szs-gimmick-welle" d="M3 11q3-6 6 0t6 0t6 0" />
+        </>
+      )}
+      {art === 'fokus' && (
+        <>
+          <g className="szs-gimmick-rahmen">
+            <path d="M5 9V5h4" />
+            <path d="M15 5h4v4" />
+            <path d="M19 15v4h-4" />
+            <path d="M9 19H5v-4" />
+          </g>
+          <circle
+            className="szs-gimmick-schaerfe"
+            cx="12"
+            cy="12"
+            r="1.7"
+            fill="currentColor"
+            stroke="none"
+          />
+        </>
+      )}
+      {art === 'ruhe' && (
+        <>
+          <circle className="szs-gimmick-ring1" cx="12" cy="12" r="9" />
+          <circle className="szs-gimmick-ring2" cx="12" cy="12" r="9" />
+          <circle
+            className="szs-gimmick-kern"
+            cx="12"
+            cy="12"
+            r="1.7"
+            fill="currentColor"
+            stroke="none"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/*
  * KOPF. Christian 19./20.09.2026: mobil steht die 360-Grad-Drehung direkt
  * hinter „Innere Ruhe.“ und vor dem Absatz (Reihenfolge im HTML, Probe
  * probe_video_mobil_nach_innere_ruhe__20260920.py). Desktop: Text links,
@@ -109,8 +182,11 @@ function Kopf({preis}) {
         <p className="as-overline">{mitMarkeR(KOPF.overline)}</p>
         <h1 className="as-h1">{mitMarkeR(KOPF.titel)}</h1>
         <p className="szs-dreizeiler">
-          {KOPF.dreizeiler.map((z) => (
-            <span key={z}>{z}</span>
+          {KOPF.dreizeiler.map((z, i) => (
+            <span key={z}>
+              <SzsGimmick art={GIMMICK_ART[i]} />
+              {z}
+            </span>
           ))}
         </p>
       </div>
