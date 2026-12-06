@@ -218,3 +218,21 @@ test('Champion mobil nach Zeiger: lp-a-weiter-1 und fester Knopf folgen pointer 
     else assert.equal(t.sticky, true, v);
   }
 });
+
+test('drei Bewegtbilder vor den drei Zeilen (Christian 20.09.2026), jede bewegte Lage hält bei prefers-reduced-motion an', () => {
+  const jsx = readFileSync(new URL('./SchlafZellenSchutzApple.jsx', import.meta.url), 'utf8');
+  assert.equal(D.KOPF.dreizeiler.length, 3);
+  assert.match(jsx, /GIMMICK_ART\s*=\s*\['schlaf',\s*'fokus',\s*'ruhe'\]/);
+  assert.match(jsx, /<SzsGimmick art=\{GIMMICK_ART\[i\]\} \/>\s*\{z\}/, 'Bild steht VOR dem Zeilentext');
+  assert.doesNotMatch(jsx, /\.gif\b/);
+  const css = readFileSync(new URL('../../../styles/szs-apple.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const reduce = mediaBloecke(css).filter((b) => /prefers-reduced-motion:\s*reduce/.test(b.bedingung)).map((b) => b.rumpf).join('\n');
+  let ausserhalb = css;
+  for (const b of mediaBloecke(css)) ausserhalb = ausserhalb.replace(b.rumpf, ' ');
+  const lagen = [...jsx.matchAll(/className="(szs-gimmick-[a-z0-9]+)"/g)].map((m) => m[1]);
+  const bewegt = lagen.filter((l) => new RegExp(`\\.${l}\\b[^{}]*\\{[^}]*animation:\\s*(?!none)`).test(ausserhalb));
+  assert.ok(bewegt.length >= 5, `bewegte Lagen: ${bewegt}`);
+  for (const l of bewegt) {
+    assert.match(reduce, new RegExp(`\\.${l}\\b[^{}]*\\{[^}]*animation:\\s*none`), `${l} läuft bei reduce weiter`);
+  }
+});
