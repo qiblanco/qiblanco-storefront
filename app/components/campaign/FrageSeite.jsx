@@ -194,9 +194,11 @@ export function FrageSeite({seite, anhang = null}) {
  *
  * Dasselbe gilt seit 2026-11-09 für die Begründungsabsätze über das Feld
  * `"begruendung_links"` (Hebel GS-139, Auftrag 20261109-gs139-kritik-
- * inhaltslinks-bau): auf /pages/ist-qi-blanco-serioes verlinkt der Satz zu den
- * fünf Arbeiten auf /pages/kritik, Ankertext aus deren Titel ohne das Wort
- * „Kritik“. Das FAQPage-Schema liest weiter den reinen Absatztext.
+ * inhaltslinks-bau). Der GS-139-Link auf /pages/kritik ist seit 2026-12-08
+ * wieder entfernt (Abbruchkriterium nach 28 Tagen, Auftrag 20261109-gs139-
+ * kritik-nachmessung-28d). Das Feld bleibt, weil spätere Seiten es nutzen
+ * (ist-qi-blanco-serioes: Impressum/Rückgabe, was-ist-elektrosmog: Schlaf).
+ * Das FAQPage-Schema liest weiter den reinen Absatztext.
  */
 function mitTextLink(absatz, links) {
   for (const l of links || []) {
