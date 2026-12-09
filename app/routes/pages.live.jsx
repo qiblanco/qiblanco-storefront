@@ -809,9 +809,20 @@ function TerminKachel({naechster}) {
  * 09.12.2026). Vorher stand dort nur das Datum, die Uhrzeit nur im
  * dateTime-Attribut; eine Ausnahme wie 14:00 Uhr wäre still verschwunden.
  * Ohne Uhrzeit „Uhrzeit folgt“, nie eine erfundene Uhrzeit (Nachtrag P2).
+ * Die Uhrzeit bricht nur als Ganzes um (.lv-wann-zeit): auf dem Handy stand
+ * sonst „(Berlin)“ allein in der zweiten Zeile.
  */
-function wannLang(t) {
-  return `${t.datumLang}, ${t.uhrzeit ? `${t.uhrzeit} (Berlin)` : 'Uhrzeit folgt'}`;
+function zeitBerlin(t) {
+  return t.uhrzeit ? `${t.uhrzeit} (Berlin)` : 'Uhrzeit folgt';
+}
+
+function WannLang({t}) {
+  return (
+    <>
+      {t.datumLang},{' '}
+      <span className="lv-wann-zeit">{zeitBerlin(t)}</span>
+    </>
+  );
 }
 
 /** Nächster Termin groß, darunter die nächsten Sonntage (Apple-Fassung). */
@@ -882,7 +893,7 @@ function TerminApple({naechster, weitere, messfixtur}) {
                   data-ch-live-weitere-eintrag={w.datum}
                 >
                   <time className="lva-weitere-wann" dateTime={w.startUtc}>
-                    {wannLang(w)}
+                    <WannLang t={w} />
                   </time>
                   <span className="lva-weitere-thema">
                     {w.titel || 'Thema folgt'}
@@ -1199,7 +1210,7 @@ function Termin({naechster, weitere, messfixtur}) {
                   data-ch-live-weitere-eintrag={w.datum}
                 >
                   <time className="lv-weitere-wann" dateTime={w.startUtc}>
-                    {wannLang(w)}
+                    <WannLang t={w} />
                   </time>{' '}
                   <span className="lv-weitere-titel">
                     {w.titel || 'Thema folgt'}
