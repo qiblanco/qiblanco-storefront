@@ -803,6 +803,17 @@ function TerminKachel({naechster}) {
   );
 }
 
+/**
+ * Datum und Uhrzeit eines Eintrags unter „Die nächsten Sonntage“, sichtbar
+ * am Eintrag: „Sonntag, 20. Dezember 2026, 12:00 Uhr (Berlin)“ (Christian
+ * 09.12.2026). Vorher stand dort nur das Datum, die Uhrzeit nur im
+ * dateTime-Attribut; eine Ausnahme wie 14:00 Uhr wäre still verschwunden.
+ * Ohne Uhrzeit „Uhrzeit folgt“, nie eine erfundene Uhrzeit (Nachtrag P2).
+ */
+function wannLang(t) {
+  return `${t.datumLang}, ${t.uhrzeit ? `${t.uhrzeit} (Berlin)` : 'Uhrzeit folgt'}`;
+}
+
 /** Nächster Termin groß, darunter die nächsten Sonntage (Apple-Fassung). */
 function TerminApple({naechster, weitere, messfixtur}) {
   const wurzel = useRef(null);
@@ -871,7 +882,7 @@ function TerminApple({naechster, weitere, messfixtur}) {
                   data-ch-live-weitere-eintrag={w.datum}
                 >
                   <time className="lva-weitere-wann" dateTime={w.startUtc}>
-                    {w.datumKurz}
+                    {wannLang(w)}
                   </time>
                   <span className="lva-weitere-thema">
                     {w.titel || 'Thema folgt'}
@@ -1188,7 +1199,7 @@ function Termin({naechster, weitere, messfixtur}) {
                   data-ch-live-weitere-eintrag={w.datum}
                 >
                   <time className="lv-weitere-wann" dateTime={w.startUtc}>
-                    {w.datumKurz}
+                    {wannLang(w)}
                   </time>{' '}
                   <span className="lv-weitere-titel">
                     {w.titel || 'Thema folgt'}
