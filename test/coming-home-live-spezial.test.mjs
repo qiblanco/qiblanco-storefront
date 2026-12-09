@@ -259,3 +259,45 @@ test('data-ch-live-eintrag steht nur im Rückblick, auch wenn „Die nächsten S
   assert.ok(listenMarker.length >= 1, 'Liste „Die nächsten Sonntage“ ohne data-ch-live-weitere-eintrag');
   for (const i of listenMarker) assert.ok(drin(i, weitere), `data-ch-live-weitere-eintrag außerhalb der Liste an ${traeger(i)}`);
 });
+
+// UHRZEIT AM EINTRAG (Christian 09.12.2026, Job 20261209-prio7-coming-home-live-
+// bloecke-texte-und-uhrzeit-je-termin): jeder Eintrag unter „Die nächsten
+// Sonntage“ zeigt Datum UND Uhrzeit sichtbar, „Sonntag, 20. Dezember 2026,
+// 12:00 Uhr (Berlin)“. Vorher stand dort nur datumKurz, die Uhrzeit nur im
+// dateTime-Attribut: eine Ausnahme wie 14:00 Uhr wäre still verschwunden.
+// Gemessen wie oben am Quelltext (kein Test hier rendert JSX), dazu die echte
+// wannLang aus der Route an echten seitenDaten.
+test('„Die nächsten Sonntage“ zeigen Datum und Uhrzeit sichtbar am Eintrag', () => {
+  const weitere = bloecke(ROUTE, 'weitere');
+  assert.ok(weitere.length >= 1, 'kein Block data-ch-live="weitere"');
+  for (const [a, e] of weitere) {
+    const block = ROUTE.slice(a, e);
+    const zeit = /<time\s[^>]*weitere-wann[^>]*>([\s\S]*?)<\/time>/.exec(block);
+    assert.ok(zeit, `Liste ${traeger(a + 1)} ohne <time … weitere-wann>`);
+    assert.match(zeit[1], /\{\s*wannLang\(w\)\s*\}/, `Liste ${traeger(a + 1)} zeigt nicht wannLang(w): ${zeit[1].trim()}`);
+    assert.doesNotMatch(zeit[1], /datumKurz/, `Liste ${traeger(a + 1)} zeigt noch datumKurz`);
+  }
+
+  const quelle = /function wannLang\(t\)\s*\{[\s\S]*?\n\}/.exec(ROUTE);
+  assert.ok(quelle, 'function wannLang(t) fehlt in pages.live.jsx');
+  const wannLang = new Function(`${quelle[0]}; return wannLang;`)();
+
+  const jetzt = new Date('2026-12-09T06:00:00Z');
+  const art = (datum, zeit) => ({
+    ...vorschau(datum, `Thema ${datum}`),
+    tags: ['ch-termin', `ch-datum-${datum}`, ...(zeit ? [`ch-zeit-${zeit}`] : []), 'ch-vorschau'],
+  });
+  const d = seitenDaten(
+    [art('2026-12-13', '1400'), art('2026-12-20', '1400'), art('2026-12-27', '1200'), art('2027-01-03', null)],
+    jetzt,
+  );
+  assert.equal(d.naechster.datum, '2026-12-13');
+  assert.deepEqual(
+    d.weitere.map(wannLang),
+    [
+      'Sonntag, 20. Dezember 2026, 14:00 Uhr (Berlin)',
+      'Sonntag, 27. Dezember 2026, 12:00 Uhr (Berlin)',
+      'Sonntag, 3. Januar 2027, Uhrzeit folgt',
+    ],
+  );
+});

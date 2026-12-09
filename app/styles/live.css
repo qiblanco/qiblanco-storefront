@@ -620,3 +620,15 @@ body:has(.lv) {
     gap: var(--lv-s2);
   }
 }
+
+/* Die nächsten Sonntage (Apple-Fassung, 09.12.2026): am Eintrag stehen jetzt
+   Datum und Uhrzeit voll („Sonntag, 20. Dezember 2026, 12:00 Uhr (Berlin)“).
+   In die 220-px-Spalte aus service-apple.css passt das nicht. Darum auch ab
+   Tablet untereinander wie auf dem Handy: erst wann, darunter das Thema.
+   Die Regel steht hier, weil nur /pages/live diese Datei lädt. */
+@media (min-width: 750px) {
+  .lv .lva-weitere-punkt {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--as-s-1);
+  }
+}
