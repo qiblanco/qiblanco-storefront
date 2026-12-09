@@ -632,3 +632,9 @@ body:has(.lv) {
     gap: var(--as-s-1);
   }
 }
+
+/* Die Uhrzeit am Eintrag („12:00 Uhr (Berlin)“) bricht nur als Ganzes um.
+   Auf dem Handy stand sonst „(Berlin)“ allein in der zweiten Zeile. */
+.lv .lv-wann-zeit {
+  white-space: nowrap;
+}

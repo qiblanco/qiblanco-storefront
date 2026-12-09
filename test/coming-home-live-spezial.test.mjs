@@ -274,13 +274,26 @@ test('„Die nächsten Sonntage“ zeigen Datum und Uhrzeit sichtbar am Eintrag'
     const block = ROUTE.slice(a, e);
     const zeit = /<time\s[^>]*weitere-wann[^>]*>([\s\S]*?)<\/time>/.exec(block);
     assert.ok(zeit, `Liste ${traeger(a + 1)} ohne <time … weitere-wann>`);
-    assert.match(zeit[1], /\{\s*wannLang\(w\)\s*\}/, `Liste ${traeger(a + 1)} zeigt nicht wannLang(w): ${zeit[1].trim()}`);
+    assert.match(zeit[1], /<WannLang\s+t=\{w\}\s*\/>/, `Liste ${traeger(a + 1)} zeigt nicht <WannLang t={w} />: ${zeit[1].trim()}`);
     assert.doesNotMatch(zeit[1], /datumKurz/, `Liste ${traeger(a + 1)} zeigt noch datumKurz`);
   }
 
-  const quelle = /function wannLang\(t\)\s*\{[\s\S]*?\n\}/.exec(ROUTE);
-  assert.ok(quelle, 'function wannLang(t) fehlt in pages.live.jsx');
-  const wannLang = new Function(`${quelle[0]}; return wannLang;`)();
+  // WannLang zeigt „<datumLang>, <zeitBerlin>“, die Uhrzeit in einem Stück
+  // (.lv-wann-zeit, white-space: nowrap in live.css; Handy 390 px, 09.12.).
+  const komp = /function WannLang\(\{t\}\)\s*\{[\s\S]*?\n\}/.exec(ROUTE);
+  assert.ok(komp, 'function WannLang({t}) fehlt in pages.live.jsx');
+  assert.match(
+    komp[0],
+    /\{t\.datumLang\},\{' '\}\s*<span className="lv-wann-zeit">\{zeitBerlin\(t\)\}<\/span>/,
+    'WannLang zeigt nicht „{t.datumLang}, <span className=\"lv-wann-zeit\">{zeitBerlin(t)}</span>“',
+  );
+  const css = readFileSync(new URL('../app/styles/live.css', import.meta.url), 'utf8');
+  assert.match(css, /\.lv \.lv-wann-zeit\s*\{[^}]*white-space:\s*nowrap/, 'live.css: .lv-wann-zeit ohne white-space: nowrap');
+
+  const quelle = /function zeitBerlin\(t\)\s*\{[\s\S]*?\n\}/.exec(ROUTE);
+  assert.ok(quelle, 'function zeitBerlin(t) fehlt in pages.live.jsx');
+  const zeitBerlin = new Function(`${quelle[0]}; return zeitBerlin;`)();
+  const wannLang = (t) => `${t.datumLang}, ${zeitBerlin(t)}`;
 
   const jetzt = new Date('2026-12-09T06:00:00Z');
   const art = (datum, zeit) => ({
