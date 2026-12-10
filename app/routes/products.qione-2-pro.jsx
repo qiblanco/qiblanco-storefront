@@ -287,7 +287,7 @@ function QiOneNutzen({daten}) {
             ? {
                 // Google-Zitat einheitlich „4,8 ★★★★★ G“ (Christian 17.11.2026, GoogleZitat.jsx).
                 text: istGoogleZitatText(s.link.text)
-                  ? <GoogleZitat komma={google.komma} klasse="avq-gzitat" />
+                  ? <GoogleZitat komma={google.komma} klasse="avq-gzitat" marker="z" />
                   : s.link.text.replace('{sterne}', google.komma),
                 href: s.link.href === 'google' ? google.url : s.link.href,
                 fremd: s.link.href === 'google',

@@ -147,7 +147,7 @@ function QiOneNutzen({daten}) {
                 // auch hier (ohne die Klasse stand #F4B400 als zweiter Goldton auf
                 // /pages/qione-2-pro, Design-Rubrik 94, Job 20261120-repair-lp-qione-2-pro).
                 text: istGoogleZitatText(s.link.text)
-                  ? <GoogleZitat komma={google.komma} klasse="avq-gzitat" />
+                  ? <GoogleZitat komma={google.komma} klasse="avq-gzitat" marker="z" />
                   : s.link.text.replace('{sterne}', google.komma),
                 href: s.link.href === 'google' ? google.url : s.link.href,
                 fremd: s.link.href === 'google',
