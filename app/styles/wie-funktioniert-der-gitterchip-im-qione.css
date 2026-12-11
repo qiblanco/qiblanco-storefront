@@ -898,3 +898,38 @@
     animation: gc-erscheint 0.8s ease-out 1s 1 both !important;
   }
 }
+
+/*
+ * KEINE WAAGRECHTE BILDLAUFLEISTE AM DESKTOP (Job 20261211-folge-de-shop-
+ * 100vw-ueberlauf-und-yt-vorschau-rueckfall, Befund des Layout- und
+ * Sprach-Tors vom 11.12.2026). Der Scroll-Film bricht aus dem 1120-px-Rahmen
+ * randlos aus, mit dem Bausatz-Rezept `width: 100vw` und
+ * `margin-left: calc(50% - 50vw)` (app.css). `100vw` zählt die senkrechte
+ * Bildlaufleiste mit (Windows, 8 bis 15 px): bei 1440 px Fenster war der
+ * Block 1440 px breit und begann bei -7,5 px, die Seite war aber nur 1425 px
+ * breit und scrollte waagrecht.
+ *
+ * Die Breite kommt jetzt aus dem Rahmen der Seite statt aus dem Fenster:
+ * .gc ist so breit wie die Seite (ohne Leiste) und wird Größen-Container.
+ * 100cqw ist seine Inhaltsbreite, dazu kommen seine beiden Innenabstände
+ * (--gc-s2, siehe `.gc { padding }` oben). Das ergibt genau die Seitenbreite.
+ * Randlos bleibt randlos; ohne sichtbare Leiste (Handy, macOS) ist der Wert
+ * gleich 100vw, dort ändert sich nichts. Das Video trägt aus app.css zusätzlich
+ * `min-width: 100vw`; 100 % ist die Breite seines (jetzt richtig breiten)
+ * Rahmens.
+ * Im angedockten Chat (html.qb-chat-docked) gelten weiter die spezifischeren
+ * Regeln 7 und 8 aus app.css.
+ */
+.gc {
+  container-type: inline-size;
+}
+
+.gc .ScrollScrubVideoBlock {
+  --gc-seitenbreite: calc(100cqw + 2 * var(--gc-s2));
+  width: var(--gc-seitenbreite);
+  margin-left: calc(50% - var(--gc-seitenbreite) / 2);
+}
+
+.gc .ScrollScrubVideo video {
+  min-width: 100%;
+}

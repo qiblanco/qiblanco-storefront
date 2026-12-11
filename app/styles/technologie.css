@@ -151,3 +151,18 @@
 .tech-seite .ScrollMikroskopvideo .VideoOverlay .TextContent-Start h2 {
   font-size: 2.2rem;
 }
+
+/*
+ * KEINE WAAGRECHTE BILDLAUFLEISTE AM DESKTOP (Job 20261211-folge-de-shop-
+ * 100vw-ueberlauf-und-yt-vorschau-rueckfall, Befund des Layout- und
+ * Sprach-Tors vom 11.12.2026). Das Video des Mikroskop-Films trägt aus
+ * app.css `min-width: 100vw`. `100vw` zählt die senkrechte Bildlaufleiste
+ * mit (Windows, 8 bis 15 px): bei 1440 px Fenster war das Video 1440 px breit,
+ * die Seite aber nur 1425 px, und die Seite scrollte waagrecht.
+ * 100 % ist die Breite des Rahmens .VideoOverlay, der schon randlos über die
+ * ganze Seite läuft. Randlos bleibt randlos; ohne sichtbare Leiste (Handy,
+ * macOS) sind 100 % und 100vw gleich, dort ändert sich nichts.
+ */
+.tech-seite .ScrollMikroskopvideo video {
+  min-width: 100%;
+}
