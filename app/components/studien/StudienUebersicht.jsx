@@ -168,33 +168,25 @@ function kboxMaxVon(studien) {
  * RANDMASKE: der Rahmen schneidet NICHT (overflow sichtbar), damit der in die
  * Montage eingebackene Schlagschatten weich in den transparenten Rand
  * ausläuft. Ein Schnitt an der Content-Box (Alpha > 8) zog ihn als feine
- * gerade Linie ab (Sicht-Tor medien_kante, 2026-12-11). Dafür blendet eine
- * Maske an JEDER Seite den Streifen zwischen Leinwandkante und Inhalt aus
- * (höchstens RAND_MASKE_PROZENT), damit kein Schattenrest an der Leinwandkante
- * stehen bleibt (e0001 unten: Inhalt endet 1,3 % vor der Kante). Reicht der
- * Schatten schon im Bild bis an die Kante (e0005 oben/unten: Alpha 9 bzw. 24
- * in der Randzeile, die Seite selbst beginnt erst bei 4,3 % der Höhe), wird
- * dort RAND_MASKE_PROZENT ausgeblendet. Nur für vermessene Bilder: ohne
- * coverNorm ist unbekannt, wo der Inhalt liegt.
+ * gerade Linie ab (Sicht-Tor medien_kante, 2026-12-11). Manche Montagen tragen
+ * den Schatten aber selbst bis an die Leinwandkante (e0003/e0004 links,
+ * e0005 oben/unten mit Alpha 9 bzw. 24 in der Randzeile): dort blendet die
+ * Maske an jeder Seite die äußeren 1,5 % ganz und bis 4 % weich aus.
+ * Gemessen am Alpha-Kanal der fünf Titelbilder beginnt die deckende Seite
+ * (Alpha >= 250) überall erst ab 4,26 % (e0005 unten), die Maske trifft also
+ * nur Schatten. Nur für vermessene Bilder (eckdaten.coverNorm), weil nur dort
+ * der Rand geprüft ist.
  */
-const RAND_MASKE_PROZENT = 4;
+const RAND_MASKE = ['to bottom', 'to right']
+  .map(
+    (r) =>
+      `linear-gradient(${r}, transparent 0, transparent 1.5%, #000 4%, #000 96%, transparent 98.5%, transparent 100%)`,
+  )
+  .join(', ');
 
 function karteRandMaske(studie) {
   const n = studie.eckdaten?.coverNorm;
-  if (!n || !(n.kBox > 0) || !(n.kH > 0) || !(n.kW > 0)) return null;
-  const eps = 0.0005;
-  const breite = (abstand) =>
-    abstand <= eps ? RAND_MASKE_PROZENT : Math.min(RAND_MASKE_PROZENT, abstand);
-  const r = (x) => Number(x.toFixed(3));
-  const verlauf = (richtung, wa, we) =>
-    `linear-gradient(${richtung}, transparent 0, transparent ${r(wa * 0.85)}%, #000 ${r(wa)}%, #000 ${r(
-      100 - we,
-    )}%, transparent ${r(100 - we * 0.85)}%, transparent 100%)`;
-  const oben = breite((n.kY / n.kH) * 100);
-  const unten = breite(((n.kH - n.kY - 1) / n.kH) * 100);
-  const links = breite((n.kX / n.kW) * 100);
-  const rechts = breite(((n.kW - n.kX - n.kBox) / n.kW) * 100);
-  return `${verlauf('to bottom', oben, unten)}, ${verlauf('to right', links, rechts)}`;
+  return n && n.kBox > 0 ? RAND_MASKE : null;
 }
 
 /** Variablen einer Studienkarte (Content-Norm + Flächenfaktor + Randmaske). */
