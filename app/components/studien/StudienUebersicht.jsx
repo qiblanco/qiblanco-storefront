@@ -164,10 +164,42 @@ function kboxMaxVon(studien) {
   return studien.reduce((m, st) => Math.max(m, coverNorm(st).kBox), 0) || 1;
 }
 
-/** Variablen einer Studienkarte (Content-Norm + Flächenfaktor). */
+/**
+ * RANDMASKE: der Rahmen schneidet NICHT (overflow sichtbar), damit der in die
+ * Montage eingebackene Schlagschatten weich in den transparenten Rand
+ * ausläuft. Ein Schnitt an der Content-Box (Alpha > 8) zog ihn als feine
+ * gerade Linie ab (Sicht-Tor medien_kante, 2026-12-11). Reicht der Schatten
+ * schon im Bild bis an die Leinwandkante (e0005 oben/unten: Alpha 9 bzw. 24
+ * in der Randzeile, die Seite selbst beginnt erst bei 4,3 % der Höhe), blendet
+ * eine Maske die äußeren RAND_MASKE_PROZENT dieser Seite aus. Nur für
+ * vermessene Bilder: ohne coverNorm ist unbekannt, ob dort Schatten oder Seite
+ * liegt.
+ */
+const RAND_MASKE_PROZENT = 4;
+
+function karteRandMaske(studie) {
+  const n = studie.eckdaten?.coverNorm;
+  if (!n || !(n.kBox > 0)) return null;
+  const eps = 0.0005;
+  const f = RAND_MASKE_PROZENT;
+  const verlauf = (richtung, anfang, ende) =>
+    `linear-gradient(${richtung}, ${anfang ? `transparent 0, #000 ${f}%` : '#000 0'}, ${
+      ende ? `#000 ${100 - f}%, transparent 100%` : '#000 100%'
+    })`;
+  const oben = n.kY <= eps;
+  const unten = n.kH - n.kY - 1 <= eps;
+  const links = n.kX <= eps;
+  const rechts = n.kW - n.kX - n.kBox <= eps;
+  const lagen = [];
+  if (oben || unten) lagen.push(verlauf('to bottom', oben, unten));
+  if (links || rechts) lagen.push(verlauf('to right', links, rechts));
+  return lagen.length ? lagen.join(', ') : null;
+}
+
+/** Variablen einer Studienkarte (Content-Norm + Flächenfaktor + Randmaske). */
 function karteCoverVars(studie, kboxMax) {
   const n = coverNorm(studie);
-  return {
+  const vars = {
     '--st-kh': n.kH,
     '--st-kw': n.kW,
     '--st-kx': n.kX,
@@ -175,6 +207,9 @@ function karteCoverVars(studie, kboxMax) {
     '--st-kbox': n.kBox,
     '--st-fw': Number(Math.sqrt(n.kBox / kboxMax).toFixed(5)),
   };
+  const maske = karteRandMaske(studie);
+  if (maske) vars['--st-maske'] = maske;
+  return vars;
 }
 
 /**

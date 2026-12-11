@@ -775,15 +775,20 @@
 /* Content-Norm der Studienkarten (Job 20261211-de-studienkarten-content-norm-
    paritaet-zu-us, gleich wie Global Englisch-Shop US-Theme 0cf96e1). Der Rahmen
    IST die sichtbare Content-Box (aspect-ratio = --st-kbox, Werte aus
-   eckdaten.coverNorm wie beim Faecher); das Bild liegt unbeschnitten darin,
-   overflow schneidet nur den transparenten Rand. Breite = --st-fw x Spalte,
-   fw = sqrt(kbox / kbox_max) aus der Komponente: gleiche sichtbare Flaeche je
-   Karte. Kein Schatten, keine Rundung am Rahmen: die Montagen tragen eigene.
+   eckdaten.coverNorm wie beim Faecher); das Bild liegt darin, sein
+   transparenter Rand ragt unsichtbar ueber den Rahmen. Bewusst KEIN overflow:
+   hidden: der Schnitt bei Alpha 8 zog den eingebackenen Schlagschatten als
+   feine gerade Linie ab (Sicht-Tor medien_kante). Wo der Schatten schon im
+   Bild an die Leinwand stoesst, blendet --st-maske ihn aus (Komponente).
+   pointer-events am Bild aus: der transparente Rand faengt keine Klicks auf
+   dem Text daneben. Breite = --st-fw x Spalte, fw = sqrt(kbox / kbox_max):
+   gleiche sichtbare Flaeche je Karte. Kein Schatten, keine Rundung am Rahmen:
+   die Montagen tragen eigene.
    RUECKWEG: Klasse --norm in StudienUebersicht.jsx entfernen (git revert). */
 .qb-st-karte-cover.qb-st-karte-cover--norm {
   --st-cover-w: 100%;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   width: calc(var(--st-fw, 1) * var(--st-cover-w));
   max-width: none;
   aspect-ratio: var(--st-kbox, 0.75);
@@ -799,6 +804,11 @@
   height: calc(var(--st-kh, 1) * 100%);
   max-width: none;
   border-radius: 0;
+  pointer-events: none;
+  -webkit-mask-image: var(--st-maske, none);
+  mask-image: var(--st-maske, none);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 .qb-st-karte-titel { font-size: var(--st-fs-xl); line-height: 1.25; margin: 0 0 var(--st-s1); }
 .qb-st-karte-titel a { color: var(--st-dunkel); text-decoration: none; }
