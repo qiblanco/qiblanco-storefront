@@ -164,7 +164,7 @@ function AiSummaryKarte({aiSummary}) {
           </li>
         ))}
       </ul>
-      <span className="text-xs text-gray-400 mt-auto">Mit KI zusammengefasst</span>
+      <span className="text-xs text-[#697079] mt-auto">Mit KI zusammengefasst</span>
     </div>
   );
 }
@@ -696,8 +696,11 @@ function ReviewKarte({review, quelle = 'google'}) {
           )}
           <div className="min-w-0">
             <div className="font-medium text-sm truncate">{review.name}</div>
+            {/* Kartengrund #f3f6f9: gray-500 (#6a7282) = 4.46:1, unter WCAG AA 4.5:1. #5f6670 = 5.35:1,
+                derselbe Ton wie US --qbr-muted (qb-reviews.css); #697079 = US --qbr-faint (4.62:1).
+                Job 20261210-responsive-kontrast-zwei-tokens-shop. */}
             {datum ? (
-              <div className="text-xs text-gray-500">{datum}</div>
+              <div className="text-xs text-[#5f6670]">{datum}</div>
             ) : null}
           </div>
         </div>
@@ -799,7 +802,7 @@ function ReviewKarte({review, quelle = 'google'}) {
             </a>
           ))}
           {bilder.length > MAX_BILDER ? (
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-[#5f6670]">
               +{bilder.length - MAX_BILDER}
             </span>
           ) : null}
