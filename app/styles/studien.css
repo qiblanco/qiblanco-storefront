@@ -778,8 +778,9 @@
    eckdaten.coverNorm wie beim Faecher); das Bild liegt darin, sein
    transparenter Rand ragt unsichtbar ueber den Rahmen. Bewusst KEIN overflow:
    hidden: der Schnitt bei Alpha 8 zog den eingebackenen Schlagschatten als
-   feine gerade Linie ab (Sicht-Tor medien_kante). Wo der Schatten schon im
-   Bild an die Leinwand stoesst, blendet --st-maske ihn aus (Komponente).
+   feine gerade Linie ab (Sicht-Tor medien_kante). --st-maske (Komponente)
+   blendet je Seite den Streifen zwischen Leinwandkante und Inhalt aus, damit
+   kein Schattenrest an der Leinwandkante steht.
    pointer-events am Bild aus: der transparente Rand faengt keine Klicks auf
    dem Text daneben. Breite = --st-fw x Spalte, fw = sqrt(kbox / kbox_max):
    gleiche sichtbare Flaeche je Karte. Kein Schatten, keine Rundung am Rahmen:
