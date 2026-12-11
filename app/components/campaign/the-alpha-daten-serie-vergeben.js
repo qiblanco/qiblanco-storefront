@@ -19,5 +19,9 @@ export const THE_ALPHA_SERIE = 111;
  * Shopify sind sie dafür kaufbar; hier bleiben sie gesperrt, damit der normale
  * Shop sie nie anbietet. Gekauft werden sie nur im Premium-Bereich
  * /products/qi-alpha-reserviert/<schlüssel>.
+ *
+ * 11.12.2026 (Christian, Job 20261211-prio1-qi-alpha-nummer-77-reservieren-…):
+ * 77 per persönlichem Link reserviert, 44 wieder frei (Namen nur in der
+ * Server-Liste).
  */
-export const THE_ALPHA_VERGEBEN = [2, 33, 44, 88, 99, 111];
+export const THE_ALPHA_VERGEBEN = [2, 33, 77, 88, 99, 111];

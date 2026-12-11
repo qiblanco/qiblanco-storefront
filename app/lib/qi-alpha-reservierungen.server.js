@@ -25,13 +25,9 @@ export const RESERVIERUNGEN = [
     schluessel: 'zrtdN1K39oTMjNu4gqfp7n',
     shop: 'deutsch',
     angelegt: '2026-11-01',
-    nummern: [{n: 88, name: 'Lisa'}],
-  },
-  {
-    schluessel: '90TDcbhtcWSZCCyM47GABe',
-    shop: 'deutsch',
-    angelegt: '2026-11-01',
-    nummern: [{n: 44, name: 'Verena'}],
+    nummern: [
+      {n: 88, name: 'Lisa'},
+    ],
   },
   {
     schluessel: 'wSIMCnsmwwigXD36YlzcmS',
@@ -40,6 +36,14 @@ export const RESERVIERUNGEN = [
     nummern: [
       {n: 2, name: 'Daniela'},
       {n: 99, name: 'Matthias'},
+    ],
+  },
+  {
+    schluessel: 'IWRHVdErn66LgBDbepasiI',
+    shop: 'deutsch',
+    angelegt: '2026-12-11',
+    nummern: [
+      {n: 77, name: 'Elina Gerlinger'},
     ],
   },
 ];
