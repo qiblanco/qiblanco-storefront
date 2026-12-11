@@ -166,3 +166,16 @@
 .tech-seite .ScrollMikroskopvideo video {
   min-width: 100%;
 }
+
+/*
+ * DASSELBE AM HANDY-UMBRUCH (gleicher Job, Nachher-Messung live 06:56Z): unter
+ * 749 px setzt app.css das Video auf `width: auto !important; max-width: 100vw`.
+ * Mit sichtbarer Leiste (Layout-Tor 390 px, 15 px Leiste) war es damit 390 px
+ * breit bei 375 px Seite. Gedeckelt wird jetzt auf die Rahmenbreite; ohne
+ * sichtbare Leiste (echtes Handy) sind 100 % und 100vw gleich.
+ */
+@media screen and (max-width: 749px) {
+  .tech-seite .ScrollMikroskopvideo video {
+    max-width: 100%;
+  }
+}
