@@ -485,3 +485,25 @@
 .as-seite[data-apple-seite^='schlaf-zellen-schutz'] {
   overflow-x: clip;
 }
+
+/*
+ * RICHTIGE BREITE STATT ABSCHNEIDEN (Job 20261211-folge-de-shop-100vw-
+ * ueberlauf-und-yt-vorschau-rueckfall, Nachtrag N-20261211T055229Z-ea7e92 aus
+ * dem Layout-Tor-Lauf 11.12.2026): der `clip` oben schneidet den Überstand nur
+ * ab. Der Block selbst begann weiter bei -7,5 px und war 15 px breiter als die
+ * Seite; bei 390 px ragte die Fußnote darunter 8 px über den Rand und war
+ * links angeschnitten („Gegenüberstellung aus den in-vitro-Zellstudien …“).
+ * .as-seite läuft hier schon über die ganze Seitenbreite ohne Innenabstand.
+ * Der Block nimmt deshalb 100 % ihrer Breite statt 100vw (100vw zählt die
+ * senkrechte Bildlaufleiste mit), das Video 100 % seines Rahmens. Randlos
+ * bleibt randlos; ohne sichtbare Leiste (Handy, macOS) ist das dieselbe
+ * Breite wie vorher. Nur direkte Kinder von .as-seite: steckt der Block
+ * einmal tiefer, gilt weiter die Regel aus app.css (dort fängt der `clip`).
+ */
+.as-seite[data-apple-seite^='schlaf-zellen-schutz'] > .ScrollScrubVideoBlock {
+  width: 100%;
+  margin-inline: 0;
+}
+.as-seite[data-apple-seite^='schlaf-zellen-schutz'] > .ScrollScrubVideoBlock .ScrollScrubVideo video {
+  min-width: 100%;
+}
