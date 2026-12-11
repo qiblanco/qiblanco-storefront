@@ -772,6 +772,45 @@
 }
 .qb-st-karte-cover:hover { transform: scale(1.02); }
 .qb-st-karte-cover img { display: block; width: 100%; height: auto; border-radius: var(--st-r1); }
+/* Content-Norm der Studienkarten (Job 20261211-de-studienkarten-content-norm-
+   paritaet-zu-us, gleich wie Global Englisch-Shop US-Theme 0cf96e1). Der Rahmen
+   IST die sichtbare Content-Box (aspect-ratio = --st-kbox, Werte aus
+   eckdaten.coverNorm wie beim Faecher); das Bild liegt darin, sein
+   transparenter Rand ragt unsichtbar ueber den Rahmen. Bewusst KEIN overflow:
+   hidden: der Schnitt bei Alpha 8 zog den eingebackenen Schlagschatten als
+   feine gerade Linie ab (Sicht-Tor medien_kante). --st-maske (Komponente)
+   blendet je Seite die aeusseren 1,5 % ganz und bis 4 % weich aus, damit kein
+   Schattenrest an der Leinwandkante steht (deckende Seite erst ab 4,26 %).
+   pointer-events am Bild aus: der transparente Rand faengt keine Klicks auf
+   dem Text daneben. Breite = --st-fw x Spalte, fw = sqrt(kbox / kbox_max):
+   gleiche sichtbare Flaeche je Karte. Kein Schatten, keine Rundung am Rahmen:
+   die Montagen tragen eigene.
+   RUECKWEG: Klasse --norm in StudienUebersicht.jsx entfernen (git revert). */
+.qb-st-karte-cover.qb-st-karte-cover--norm {
+  --st-cover-w: 100%;
+  position: relative;
+  overflow: visible;
+  width: calc(var(--st-fw, 1) * var(--st-cover-w));
+  max-width: none;
+  aspect-ratio: var(--st-kbox, 0.75);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.qb-st-karte-cover.qb-st-karte-cover--norm img {
+  position: absolute;
+  left: calc(var(--st-kx, 0) / var(--st-kbox, 0.75) * -100%);
+  top: calc(var(--st-ky, 0) * -100%);
+  width: calc(var(--st-kw, 0.75) / var(--st-kbox, 0.75) * 100%);
+  height: calc(var(--st-kh, 1) * 100%);
+  max-width: none;
+  border-radius: 0;
+  pointer-events: none;
+  -webkit-mask-image: var(--st-maske, none);
+  mask-image: var(--st-maske, none);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 .qb-st-karte-titel { font-size: var(--st-fs-xl); line-height: 1.25; margin: 0 0 var(--st-s1); }
 .qb-st-karte-titel a { color: var(--st-dunkel); text-decoration: none; }
 .qb-st-karte-titel a:hover { color: var(--st-akzent-tinte); }
@@ -865,12 +904,14 @@
     gap: var(--st-s3);
   }
   .qb-st-karte-cover { max-width: 200px; }
+  .qb-st-karte-cover.qb-st-karte-cover--norm { --st-cover-w: min(100%, 200px); }
 }
 
 @media (max-width: 640px) {
   .qb-st-wrap { padding: var(--st-s4) var(--st-s2) var(--st-s8); }
   .qb-st-karte { padding: var(--st-s3); }
   .qb-st-karte-cover { max-width: 150px; }
+  .qb-st-karte-cover.qb-st-karte-cover--norm { --st-cover-w: min(100%, 150px); }
   .qb-st-pdf-karte { flex-direction: column; align-items: flex-start; }
   /* Beleg-Kopf stapelt: Titelseite zuerst (sie traegt den PDF-Weg), die
      Metadaten darunter. Zweispaltig blieben beide Spalten zu schmal, um

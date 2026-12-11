@@ -148,6 +148,64 @@ function kachelVars(studie, i) {
 }
 
 /**
+ * FLÄCHEN-ANGLEICHUNG DER STUDIENKARTEN (Job 20261211-de-studienkarten-content-
+ * norm-paritaet-zu-us, Parität zum Global Englisch-Shop, US-Theme 0cf96e1).
+ *
+ * Die fünf Titelbilder sind Montagen mit transparentem Rand und verschiedenen
+ * Seitenverhältnissen. Mit 100 % Kartenspalte je Bild streute die SICHTBARE
+ * Fläche um rund 35 % (US gemessen, dieselbe Darstellung), und Schatten und
+ * Rundung lagen um die leere Leinwand. Jetzt ist der Rahmen genau die
+ * Content-Box aus `coverNorm` (dieselben Werte wie der Fächer oben), und die
+ * Breite ist `--st-fw` x Spalte mit fw = sqrt(kBox / kBox_max): gleiche
+ * Breite mal Höhe = gleiche Fläche für alle Karten.
+ * Probe: design-meister/probe_flaechen_harmonie.py --selektor .qb-st-karte-cover
+ */
+function kboxMaxVon(studien) {
+  return studien.reduce((m, st) => Math.max(m, coverNorm(st).kBox), 0) || 1;
+}
+
+/**
+ * RANDMASKE: der Rahmen schneidet NICHT (overflow sichtbar), damit der in die
+ * Montage eingebackene Schlagschatten weich in den transparenten Rand
+ * ausläuft. Ein Schnitt an der Content-Box (Alpha > 8) zog ihn als feine
+ * gerade Linie ab (Sicht-Tor medien_kante, 2026-12-11). Manche Montagen tragen
+ * den Schatten aber selbst bis an die Leinwandkante (e0003/e0004 links,
+ * e0005 oben/unten mit Alpha 9 bzw. 24 in der Randzeile): dort blendet die
+ * Maske an jeder Seite die äußeren 1,5 % ganz und bis 4 % weich aus.
+ * Gemessen am Alpha-Kanal der fünf Titelbilder beginnt die deckende Seite
+ * (Alpha >= 250) überall erst ab 4,26 % (e0005 unten), die Maske trifft also
+ * nur Schatten. Nur für vermessene Bilder (eckdaten.coverNorm), weil nur dort
+ * der Rand geprüft ist.
+ */
+const RAND_MASKE = ['to bottom', 'to right']
+  .map(
+    (r) =>
+      `linear-gradient(${r}, transparent 0, transparent 1.5%, #000 4%, #000 96%, transparent 98.5%, transparent 100%)`,
+  )
+  .join(', ');
+
+function karteRandMaske(studie) {
+  const n = studie.eckdaten?.coverNorm;
+  return n && n.kBox > 0 ? RAND_MASKE : null;
+}
+
+/** Variablen einer Studienkarte (Content-Norm + Flächenfaktor + Randmaske). */
+function karteCoverVars(studie, kboxMax) {
+  const n = coverNorm(studie);
+  const vars = {
+    '--st-kh': n.kH,
+    '--st-kw': n.kW,
+    '--st-kx': n.kX,
+    '--st-ky': n.kY,
+    '--st-kbox': n.kBox,
+    '--st-fw': Number(Math.sqrt(n.kBox / kboxMax).toFixed(5)),
+  };
+  const maske = karteRandMaske(studie);
+  if (maske) vars['--st-maske'] = maske;
+  return vars;
+}
+
+/**
  * WEITERFÜHRENDE FACHARTIKEL — die fehlende Richtung der internen Verlinkung.
  *
  * WARUM ES DIESEN BLOCK GIBT (Befund 2026-09-09, am ausgelieferten Rand
@@ -254,6 +312,7 @@ const WEITERFUEHREND = [
 export function StudienUebersicht({schutzfrage = false} = {}) {
   const produkte = untersuchteProdukte();
   const anzahl = zahlwort(STUDIEN.length);
+  const kartenKboxMax = kboxMaxVon(STUDIEN);
 
   /**
    * KLICKVERHALTEN (Teil B2/B3): Klick/Enter/Space auf eine Titelseite im
@@ -382,7 +441,7 @@ export function StudienUebersicht({schutzfrage = false} = {}) {
 
           <div className="qb-st-karten">
             {STUDIEN.map((s) => (
-              <StudienKarte key={s.id} studie={s} />
+              <StudienKarte key={s.id} studie={s} kboxMax={kartenKboxMax} />
             ))}
           </div>
 
@@ -836,7 +895,7 @@ function Evidenzstufe() {
   );
 }
 
-function StudienKarte({studie}) {
+function StudienKarte({studie, kboxMax = 1}) {
   const e = studie.eckdaten;
   const laie = studie.laienSummary || {};
   const jahr = (e.veroeffentlicht || '').slice(0, 4);
@@ -852,7 +911,8 @@ function StudienKarte({studie}) {
        stehen dann bei jeder Studie an derselben Stelle untereinander. */
     <article className="qb-st-karte" id={studie.id} tabIndex={-1}>
       <a
-        className="qb-st-karte-cover"
+        className="qb-st-karte-cover qb-st-karte-cover--norm"
+        style={karteCoverVars(studie, kboxMax)}
         href={e.pdfUrl}
         target="_blank"
         rel="noopener noreferrer"
