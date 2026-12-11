@@ -23,13 +23,14 @@ const {gravurText} = await import(
   join(WURZEL, 'app/components/campaign/the-alpha-kauf-laden.js')
 );
 
-test('Liste: fehlerfrei, Christians vier Nummern, 2 und 99 in EINEM Link', () => {
+test('Liste: fehlerfrei, Christians Nummern (77 Elina Gerlinger seit 11.12., 44 frei), 2 und 99 in EINEM Link', () => {
   assert.deepEqual(r.listeFehler(RESERVIERUNGEN, THE_ALPHA_SERIE), []);
   const je = Object.fromEntries(
     RESERVIERUNGEN.flatMap((x) => x.nummern.map((y) => [y.n, y.name])),
   );
   assert.equal(je[88], 'Lisa');
-  assert.equal(je[44], 'Verena');
+  assert.equal(je[44], undefined);
+  assert.equal(je[77], 'Elina Gerlinger');
   assert.equal(je[2], 'Daniela');
   assert.equal(je[99], 'Matthias');
   const c = RESERVIERUNGEN.find((x) => x.nummern.some((y) => y.n === 2));
@@ -92,8 +93,9 @@ test('reservierungZu: liefert nur die eigene Reservierung, unbekannt = null', ()
 });
 
 test('Sperre im Warenkorb: reservierte Nummer nur mit dem Schlüssel IHRES Links', () => {
-  const a = RESERVIERUNGEN[0];
-  const c = RESERVIERUNGEN[2];
+  // nach Nummer statt Position (seit 11.12. steht 44 nicht mehr in der Liste)
+  const a = RESERVIERUNGEN.find((x) => x.nummern.some((y) => y.n === 88));
+  const c = RESERVIERUNGEN.find((x) => x.nummern.some((y) => y.n === 2));
   const zeilen = [
     {id: 'ohne', nummer: 88, attributes: []},
     {
@@ -120,7 +122,7 @@ test('Sperre im Warenkorb: reservierte Nummer nur mit dem Schlüssel IHRES Links
 });
 
 test('reserviertStand: kaufbar = reserviert, gekauft (Shopify gesperrt) = vergeben', () => {
-  const c = r.reservierungZu(RESERVIERUNGEN, RESERVIERUNGEN[2].schluessel);
+  const c = r.reservierungZu(RESERVIERUNGEN, RESERVIERUNGEN.find((x) => x.nummern.some((y) => y.n === 2)).schluessel);
   const st = r.reserviertStand(c, [
     {id: 'v2', title: '2/111', availableForSale: true},
     {id: 'v99', title: '99/111', availableForSale: false},

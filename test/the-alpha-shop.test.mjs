@@ -26,11 +26,12 @@ const variante = (n, frei = true) => ({
   price: {amount: '2000.0', currencyCode: 'EUR'},
 });
 
-test('Nummernstand: 1..111, Christians vergebene 2/33/44/88/99/111 nie wählbar', () => {
+test('Nummernstand: 1..111, Christians vergebene 2/33/77/88/99/111 nie wählbar, 44 wieder frei (11.12.)', () => {
   const alle = Array.from({length: 111}, (_, i) => variante(i + 1));
   const {nummern, frei} = regeln.nummernStand(alle);
   assert.equal(nummern.length, 111);
-  for (const n of [2, 33, 44, 88, 99, 111]) assert.equal(nummern[n - 1].status, 'vergeben', String(n));
+  for (const n of [2, 33, 77, 88, 99, 111]) assert.equal(nummern[n - 1].status, 'vergeben', String(n));
+  assert.equal(nummern[43].status, 'frei');
   assert.equal(frei, 105);
   assert.equal(nummern[68].status, 'frei');
   assert.equal(nummern[68].variante.id, 'gid://shopify/ProductVariant/69');
