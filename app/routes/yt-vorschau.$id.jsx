@@ -22,13 +22,56 @@ import {istYoutubeId, VORSCHAU_DATEIEN} from '~/lib/youtube-einbettung';
  * eine Woche (`Cache-Control: public`).
  *
  * FEHLT DAS BILD BEI YOUTUBE (maxresdefault gibt es nicht zu jedem Video),
- * antwortet die Route 404 OHNE Rumpf. Das ist Absicht: die Fassade steigt
- * auf das `error`-Ereignis des Bildes eine Stufe ab (maxres → sd → hq).
+ * steigt die Route selbst ab: maxresdefault → sddefault → hqdefault
+ * (Job 20261211-folge-de-shop-100vw-ueberlauf-und-yt-vorschau-rueckfall).
+ * Vorher antwortete sie 404 und verliess sich darauf, dass die Fassade auf
+ * das `error`-Ereignis des Bildes eine Stufe absteigt. Das trug nicht überall:
+ * ein Bild, das vor der Hydration scheitert, meldet sein `error` an niemanden,
+ * und Einbettungen ohne die Fassade haben gar keinen Abstieg. Das Layout- und
+ * Sprach-Tor fand am 11.12.2026 auf /pages/vitamine-mineralien ein fehlendes
+ * Vorschaubild (BJIlBNu89GA: maxresdefault 404, hqdefault 200).
+ * Jetzt liefert die Route das beste vorhandene Bild der Kette ab der
+ * erfragten Stufe, legt es unter der erfragten Adresse in den Hauscache und
+ * nennt die gelieferte Datei im Kopf `X-QB-Vorschau-Datei`. 404 gibt es nur
+ * noch, wenn YouTube keine Stufe der Kette hat. Der Abstieg der Fassade bleibt
+ * als zweite Sicherung stehen.
  */
 
 const TTL_S = 60 * 60 * 24 * 7;
 const FEHLT_TTL_S = 60 * 60;
 const MAX_BYTES = 2 * 1024 * 1024;
+
+/* Abstiegskette je erfragter Datei: die erfragte Stufe zuerst, dann die
+ * kleineren. hqdefault gibt es zu jedem Video; mqdefault (320x180) ist eine
+ * eigene Kachelgröße und steigt nicht weiter ab. */
+const ABSTIEG = {
+  maxresdefault: ['maxresdefault', 'sddefault', 'hqdefault'],
+  sddefault: ['sddefault', 'hqdefault'],
+  hqdefault: ['hqdefault'],
+  mqdefault: ['mqdefault'],
+};
+
+/**
+ * Holt eine Datei bei YouTube.
+ * @returns {Promise<{rumpf: ArrayBuffer, typ: string} | 'fehlt' | 'stoerung'>}
+ */
+async function holeVonYoutube(id, datei) {
+  let antwort;
+  try {
+    antwort = await fetch(`https://i.ytimg.com/vi/${id}/${datei}.jpg`, {
+      headers: {Accept: 'image/jpeg,image/*'},
+    });
+  } catch {
+    return 'stoerung';
+  }
+  if (antwort.status === 404) return 'fehlt';
+  if (!antwort.ok) return 'stoerung';
+  const typ = antwort.headers.get('Content-Type') || 'image/jpeg';
+  if (!/^image\/(jpeg|webp)\b/.test(typ)) return 'stoerung';
+  const rumpf = await antwort.arrayBuffer();
+  if (!rumpf.byteLength || rumpf.byteLength > MAX_BYTES) return 'stoerung';
+  return {rumpf, typ};
+}
 
 function fehlt(status = 404) {
   return new Response(null, {
@@ -37,16 +80,15 @@ function fehlt(status = 404) {
   });
 }
 
-function bild(rumpf, typ, herkunft) {
-  return new Response(rumpf, {
-    status: 200,
-    headers: {
-      'Content-Type': typ,
-      'Cache-Control': `public, max-age=${TTL_S}, stale-while-revalidate=86400`,
-      'X-Content-Type-Options': 'nosniff',
-      'X-QB-Vorschau': herkunft,
-    },
-  });
+function bild(rumpf, typ, herkunft, datei) {
+  const headers = {
+    'Content-Type': typ,
+    'Cache-Control': `public, max-age=${TTL_S}, stale-while-revalidate=86400`,
+    'X-Content-Type-Options': 'nosniff',
+    'X-QB-Vorschau': herkunft,
+  };
+  if (datei) headers['X-QB-Vorschau-Datei'] = datei;
+  return new Response(rumpf, {status: 200, headers});
 }
 
 /** @param {import('react-router').LoaderFunctionArgs} args */
@@ -64,33 +106,43 @@ export async function loader({params, request, context}) {
       cache = await caches.open('hydrogen');
       const treffer = await cache.match(schluessel);
       if (treffer) {
-        return bild(treffer.body, treffer.headers.get('Content-Type') || 'image/jpeg', 'cache');
+        return bild(
+          treffer.body,
+          treffer.headers.get('Content-Type') || 'image/jpeg',
+          'cache',
+          treffer.headers.get('X-QB-Vorschau-Datei') || datei,
+        );
       }
     }
   } catch {
     /* Cache nicht verfügbar: dann direkt abrufen */
   }
 
-  let antwort;
-  try {
-    antwort = await fetch(`https://i.ytimg.com/vi/${id}/${datei}.jpg`, {
-      headers: {Accept: 'image/jpeg,image/*'},
-    });
-  } catch {
-    return fehlt(502);
+  /* Abstieg: die erste Stufe, die YouTube hat, gewinnt. Eine Störung
+   * (Netz, 5xx, falscher Typ) ist kein „fehlt“: dann wird nicht still eine
+   * kleinere Stufe ausgeliefert und unter der erfragten Adresse eine Woche
+   * lang festgehalten, sondern 502 gemeldet (der nächste Abruf versucht es neu). */
+  let gefunden = null;
+  for (const stufe of ABSTIEG[datei]) {
+    const erg = await holeVonYoutube(id, stufe);
+    if (erg === 'stoerung') return fehlt(502);
+    if (erg === 'fehlt') continue;
+    gefunden = {...erg, stufe};
+    break;
   }
-  if (!antwort.ok) return fehlt();
-  const typ = antwort.headers.get('Content-Type') || 'image/jpeg';
-  if (!/^image\/(jpeg|webp)\b/.test(typ)) return fehlt(502);
-  const rumpf = await antwort.arrayBuffer();
-  if (!rumpf.byteLength || rumpf.byteLength > MAX_BYTES) return fehlt(502);
+  if (!gefunden) return fehlt();
+  const {rumpf, typ, stufe} = gefunden;
 
   if (cache) {
     try {
       const ablage = cache.put(
         schluessel,
         new Response(rumpf.slice(0), {
-          headers: {'Content-Type': typ, 'Cache-Control': `max-age=${TTL_S}`},
+          headers: {
+            'Content-Type': typ,
+            'Cache-Control': `max-age=${TTL_S}`,
+            'X-QB-Vorschau-Datei': stufe,
+          },
         }),
       );
       if (context?.waitUntil) context.waitUntil(ablage);
@@ -99,5 +151,5 @@ export async function loader({params, request, context}) {
       /* Ablage gescheitert: nächster Abruf holt erneut */
     }
   }
-  return bild(rumpf, typ, 'quelle');
+  return bild(rumpf, typ, 'quelle', stufe);
 }
