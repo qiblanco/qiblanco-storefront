@@ -34,7 +34,7 @@ import {
  * DREHBUCH für A, B und C: Titelkarte „Kohärentes Licht“ → beim Scrollen
  * „- Ultra High Vibe Mode -“ → Wörterbuch (Pulp Fiction) → Video Luca →
  * Manifestation + RAW/DIAMANT → Protection + ENDLESS/POSSIBILITY → Longevity
- * → Seitenansicht mit Etikett → Schluss-Szene „Qi Alpha®“ → Limited 1st.
+ * → Seitenansicht mit Etikett → Schluss-Szene „Qi Alpha®“ → Limited First
  * Edition → 111/111 → roter Balken „Jetzt Exklusiv Reservieren“ → Ende der
  * Seite (Christian 27.10., Z258–Z274: „Die Seite muss hier aufhören“). Die Varianten setzen diese
  * Bausteine verschieden zusammen (Bildwahl, Länge, Akzent), die Geschichte
@@ -64,7 +64,7 @@ import {
  * - Kapitelzeilen kommen als ganze Zeile, Zeile für Zeile (Z10a), nicht
  *   Wort für Wort.
  * - Die Schluss-Szene ist eine Scroll-Bühne wie oben: „Qi Alpha®“, Limited
- *   1st. Edition, 111/111, Reservierungsknopf, je ein Schritt (Z12).
+ *   First Edition, 111/111, Reservierungsknopf, je ein Schritt (Z12).
  * - KEIN SCHWARZ ZWISCHEN DEN BÜHNEN (Christian 30.10.2026, Z3: „die Bereiche,
  *   wo dann komplett schwarz sind, die könnte man noch mal verkürzen … wenn
  *   oben das Letzte, was man sieht, weg ist, dass man dann maximal noch
@@ -940,7 +940,7 @@ export function TapMarke({bild, marke = THE_ALPHA_MARKE, etikett = marke}) {
 }
 
 /** Schluss-Szene, der letzte Bildschirm (Christians Skizze 27.10., Z268–Z274):
- * „Qi Alpha®“ groß in der Titel-Typo, Limited 1st. Edition, 111/111, der rote
+ * „Qi Alpha®“ groß in der Titel-Typo, Limited First Edition, 111/111, der rote
  * Balken. Danach ist die Seite zu Ende (Z258–Z263). `children` (Preis und
  * ruhige Zeilen einer Variante) stehen zwischen 111/111 und dem Knopf. */
 export function TapEdition({schluss = THE_ALPHA_SCHLUSS, marke = THE_ALPHA_MARKE, children}) {

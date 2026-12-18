@@ -147,7 +147,7 @@ export const meta = ({data}) => {
       ...teilenSatz(THE_ALPHA_PDP_PFAD, {
         titel: `${data?.product?.title ?? 'Qi Alpha®'} | ${MARKE}`,
         beschreibung:
-          'Qi Alpha® mit Diamant, Limited 1st. Edition: 111 Stück, jedes mit eigener Nummer der Alpha-Serie. Jetzt exklusiv reservieren.',
+          'Qi Alpha® mit Diamant, Limited First Edition: 111 Stück, jedes mit eigener Nummer der Alpha-Serie. Jetzt exklusiv reservieren.',
         typ: 'product',
       }),
     ];

@@ -56,7 +56,7 @@ export function links() {
 
 /** @type {MetaFunction} */
 export const meta = () => [
-  {title: 'Qi Alpha®, Limited 1st. Edition 111/111 | Qi Blanco'},
+  {title: 'Qi Alpha®, Limited First Edition 111/111 | Qi Blanco'},
   {
     name: 'description',
     content:
@@ -64,11 +64,11 @@ export const meta = () => [
       // am 8. November.“; der Termin ist vorbei (Job 20261123-qi-alpha-lp-c-
       // meta-ohne-live-termin, Launch-Register qi-master, Baustein lp).
       // „20 Tage ab Erhalt testen“ wörtlich wie die Schwesterseite /pages/Qi-Alpha-B.
-      'Qi Alpha® mit Diamant, Limited 1st. Edition: 111 Stück mit eigener Nummer, 10.639 €, ' +
+      'Qi Alpha® mit Diamant, Limited First Edition: 111 Stück mit eigener Nummer, 10.639 €, ' +
       '20 Tage ab Erhalt testen, Versand im Januar 2027.',
   },
   {name: 'robots', content: 'noindex,nofollow'},
-  {property: 'og:title', content: 'Qi Alpha®, Limited 1st. Edition 111/111'},
+  {property: 'og:title', content: 'Qi Alpha®, Limited First Edition 111/111'},
   {
     property: 'og:image',
     content:

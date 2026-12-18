@@ -56,15 +56,15 @@ export function links() {
 
 /** @type {MetaFunction} */
 export const meta = () => [
-  {title: 'Qi Alpha®, Limited 1st. Edition 111/111 | Qi Blanco'},
+  {title: 'Qi Alpha®, Limited First Edition 111/111 | Qi Blanco'},
   {
     name: 'description',
     content:
-      'Qi Alpha® mit Naturdiamant und Gitterchip®, Limited 1st. Edition: 111 Stück, jedes mit eigener ' +
+      'Qi Alpha® mit Naturdiamant und Gitterchip®, Limited First Edition: 111 Stück, jedes mit eigener ' +
       'Nummer. 10.639 €, 20 Tage ab Erhalt testen, Versand im Januar 2027.',
   },
   {name: 'robots', content: 'noindex,nofollow'},
-  {property: 'og:title', content: 'Qi Alpha®, Limited 1st. Edition 111/111'},
+  {property: 'og:title', content: 'Qi Alpha®, Limited First Edition 111/111'},
   {
     property: 'og:image',
     content:

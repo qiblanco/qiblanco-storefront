@@ -163,7 +163,9 @@ export function nummerAnzeige(titel) {
  * Edition““. Am 01.11.2026 hat Christian die Warenkorbzeile neu gefasst
  * (unten, PR #1183); sein jüngeres Wort gilt für die Zeile. Aus Z14 bleibt
  * die Variante: die Shopify-Varianten von qi-alpha-wunschnummer heißen
- * „19/111 - 1st. Edition“ (Kasse, Bestellbestätigung, Rechnung). Vorher
+ * „19/111 – First Edition“ (Kasse, Bestellbestätigung, Rechnung; bis
+ * 18.12.2026 „19/111 - 1st. Edition“, Christian 18.12.: „Wie im 360 Grad
+ * video ... First Edition“). Vorher
  * hießen sie „19/111“, „Alpha 19/111“ und „Alpha 19/100“; jeder Leser hier
  * versteht alle vier Schreibweisen.
  */
@@ -178,11 +180,12 @@ export const QI_ALPHA_NAME = 'Qi Alpha®';
 export const WUNSCHNUMMER_ZUSATZ = 'Wunschnummer';
 
 /**
- * „Alpha 19/100“, „Alpha 19/111“, „19/111“, „19/111 - 1st. Edition“ ->
+ * „Alpha 19/100“, „Alpha 19/111“, „19/111“, „19/111 - 1st. Edition“,
+ * „19/111 – First Edition“ ->
  * „19/111“; sonst null.
  */
 export function nummerKurz(titel) {
-  const m = /^(?:Alpha\s*)?(\d{1,3})\s*\/\s*(100|111)(?:\s*-\s*1st\.\s*Edition)?$/.exec(
+  const m = /^(?:Alpha\s*)?(\d{1,3})\s*\/\s*(100|111)(?:\s*[-–]\s*(?:1st\.|First)\s*Edition)?$/.exec(
     String(titel ?? '').trim(),
   );
   return m ? `${Number(m[1])}/111` : null;

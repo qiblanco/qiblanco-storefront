@@ -111,9 +111,9 @@ export function kaufAuswahl(addons, haupt) {
   };
 }
 
-/** „69/111 - 1st. Edition“; ohne Wunsch „xx/111 - 1st. Edition“. */
+/** „69/111 – First Edition“; ohne Wunsch „xx/111 – First Edition“. */
 export function gravurText(nummer, serie = THE_ALPHA_SERIE) {
-  return `${nummer ?? 'xx'}/${serie} - 1st. Edition`;
+  return `${nummer ?? 'xx'}/${serie} – First Edition`;
 }
 
 /*

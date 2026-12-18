@@ -115,9 +115,9 @@ test('Kettenwahl: Christians 60/50/45 in seiner Reihenfolge, dann Chirurgenstahl
   assert.deepEqual(regeln.kettenOptionen(null).map((x) => x.art), ['stahl']);
 });
 
-test('Gravur und Box-Unterschrift: „69/111 - 1st. Edition“, ohne Wunsch „xx/111“', () => {
-  assert.equal(regeln.gravurText(69), '69/111 - 1st. Edition');
-  assert.equal(regeln.gravurText(null), 'xx/111 - 1st. Edition');
+test('Gravur und Box-Unterschrift: „69/111 – First Edition“, ohne Wunsch „xx/111“', () => {
+  assert.equal(regeln.gravurText(69), '69/111 – First Edition');
+  assert.equal(regeln.gravurText(null), 'xx/111 – First Edition');
 });
 
 test('Raten: der Ratencode 9.999 € ist weg, Ratenzahlung geht mit jeder Konfiguration', () => {
@@ -138,7 +138,7 @@ test('Inhalte nur aus Christians Vorlage: Kopf, Produkt, Zusammenfassung, Box', 
   assert.equal(daten.KOPF.titel, 'Kohärentes Licht');
   assert.equal(daten.KOPF.unter, '- Ultra High Vibe Mode -');
   assert.equal(daten.PRODUKT.name, 'Qi Alpha®');
-  assert.equal(daten.PRODUKT.edition, '1st. Edition · 111 Stück');
+  assert.equal(daten.PRODUKT.edition, 'First Edition · 111 Stück');
   assert.deepEqual(daten.PRODUKT.herkunft, ['Designed in Germany.', 'Made in Germany.']);
   assert.equal(daten.ZUSAMMENFASSUNG.titel, 'Dein neuer Qi Alpha®.');
   assert.equal(daten.ZUSAMMENFASSUNG.unter, 'Genau so, wie du ihn willst.');
@@ -441,7 +441,7 @@ test('jede gezeichnete Stelle mit ® läuft durch den Helfer (Kopf, Zusammenfass
   assert.match(shop, /<h1 id="tas-name" className="tas-name">\s*<MarkeR text=\{PRODUKT\.name\} \/>/);
   assert.match(shop, /<Zeichen art=\{p\.zeichen\} \/>\s*\{mitMarkeR\(p\.text\)\}/);
   assert.match(shop, /<MarkeR text=\{ZUSAMMENFASSUNG\.titel\} \/>/);
-  // Zusammenfassung und Box: „Qi Alpha® · 19/111 - 1st. Edition“
+  // Zusammenfassung und Box: „Qi Alpha® · 19/111 – First Edition“
   assert.equal((shop.match(/<MarkeR text=\{PRODUKT\.name\} \/> · \{gravur\}/g) || []).length, 2);
   // kein Datentext mit ® roh gezeichnet
   assert.doesNotMatch(ohneKommentareMR(shop), /\{PRODUKT\.name\}(?! \/>)|\{ZUSAMMENFASSUNG\.titel\}(?! \/>)|(?<!key=)\{p\.text\}/);

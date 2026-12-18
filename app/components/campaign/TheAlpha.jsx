@@ -26,7 +26,7 @@ import {
  * Titelkarte „Kohärentes Licht“ → beim Scrollen „- Ultra High Vibe Mode -“ →
  * Wörterbuch im Pulp-Fiction-Stil (Quelle Google AI) → Video Luca →
  * Manifestation + RAW/DIAMANT → Protection + ENDLESS/POSSIBILITY → Longevity
- * → Seitenansicht mit Etikett THE ALPHA → „THE ALPHA“ → Limited 1st. Edition
+ * → Seitenansicht mit Etikett THE ALPHA → „THE ALPHA“ → Limited First Edition
  * 111/111 → roter Balken „Jetzt Exklusiv Reservieren“ (TheAlphaKauf, Ziel aus
  * the-alpha-daten.js).
  *

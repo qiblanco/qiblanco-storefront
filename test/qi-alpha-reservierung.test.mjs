@@ -192,7 +192,7 @@ test('einheitenLinien: zwei Geräte = Qi Alpha® Menge 2, zwei Nummern mit Name,
 });
 
 test('Gravur ohne Namen: nur Nummer und Edition', () => {
-  assert.equal(gravurText(88), '88/111 - 1st. Edition');
+  assert.equal(gravurText(88), '88/111 – First Edition');
   assert.doesNotMatch(gravurText(88), /Lisa|reserv/i);
 });
 
