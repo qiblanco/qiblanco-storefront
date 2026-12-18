@@ -54,7 +54,7 @@ export function links() {
 }
 
 const BESCHREIBUNG =
-  'Qi Alpha® mit Diamant, Limited 1st. Edition: 111 Stück, jedes mit eigener Nummer der Alpha-Serie. Jetzt exklusiv reservieren.';
+  'Qi Alpha® mit Diamant, Limited First Edition: 111 Stück, jedes mit eigener Nummer der Alpha-Serie. Jetzt exklusiv reservieren.';
 const TEILBILD =
   'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qi-alpha-01-front.jpg?v=1792849253';
 
@@ -73,7 +73,7 @@ const TEILBILD =
  */
 function seitenSchema() {
   const url = absoluteCanonical(KANON_PFAD);
-  const name = 'Qi Alpha®, Limited 1st. Edition 111/111';
+  const name = 'Qi Alpha®, Limited First Edition 111/111';
   return [
     {
       'script:ld+json': {
@@ -95,7 +95,7 @@ function seitenSchema() {
 
 /** @type {MetaFunction} */
 export const meta = () => [
-  {title: 'Qi Alpha®, Limited 1st. Edition 111/111 | Qi Blanco'},
+  {title: 'Qi Alpha®, Limited First Edition 111/111 | Qi Blanco'},
   {name: 'description', content: BESCHREIBUNG},
   // Link-Vorschau-Titel (30.11.2026, PR-Manager letztes Wort: der alte Titel lag über
   // LIX 40; Text über qiblanco-texte, akte 8a7ec61a2cd3956c). <title> bleibt.

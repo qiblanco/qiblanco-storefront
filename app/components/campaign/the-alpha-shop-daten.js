@@ -37,7 +37,7 @@ export const KOPF = {
 
 /*
  * PRODUKTKOPF genau in Christians Folge und Wortlaut (27.10.2026 Z237–Z252):
- * „Qi Alpha® / Ultimate Wearable / 1st. Edition · 111 Stück“, drei Punkte je
+ * „Qi Alpha® / Ultimate Wearable / First Edition · 111 Stück“, drei Punkte je
  * mit eigenem, ruhig bewegtem roten Zeichen, Preis, Herkunft. Gestrichen:
  * „Weltneuheit“, der lange Claim, die Steuerzeile und der Knopf unter dem
  * Preis (Z229, Z232, Z237: „nicht sagen sondern zeigen“). Gekauft wird im
@@ -46,7 +46,7 @@ export const KOPF = {
 export const PRODUKT = {
   name: 'Qi Alpha®',
   claim: 'Ultimate Wearable',
-  edition: '1st. Edition · 111 Stück',
+  edition: 'First Edition · 111 Stück',
   punkte: [
     {zeichen: 'gitter', text: 'Zweiteiliger Gitterchip®'},
     {

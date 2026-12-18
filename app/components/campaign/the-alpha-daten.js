@@ -228,7 +228,7 @@ export const QI_ALPHA_LEISTE = 'QI ALPHA®';
 
 /** Schluss der Vorlage (Punkt 9 und 10). */
 export const THE_ALPHA_SCHLUSS = {
-  edition: 'Limited 1st. Edition',
+  edition: 'Limited First Edition',
   auflage: '111/111',
   knopf: 'Jetzt Exklusiv Reservieren',
 };

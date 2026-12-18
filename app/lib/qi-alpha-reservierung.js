@@ -18,7 +18,7 @@
  * gelangen nie in das Browser-Paket). Neue Links:
  * homepage-bauer/bin/qi-alpha-reservierung neu --nummer N --name NAME.
  *
- * NAME NIE AUF DER GRAVUR: die Gravur bleibt „88/111 - 1st. Edition“
+ * NAME NIE AUF DER GRAVUR: die Gravur bleibt „88/111 – First Edition“
  * (gravurText). Der Name steht in der Auswahl und als Zeilen-Merkmal
  * „Reservierung“ an der Nummern-Zeile, also auf Bestellung und Rechnung
  * (Christian: „Das steht nur bei der Auswahl und eventuell auf der Rechnung.“).

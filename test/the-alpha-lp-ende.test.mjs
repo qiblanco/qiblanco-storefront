@@ -4,7 +4,7 @@
  * Nachträge vom 27.10.2026 (Z258–Z299):
  *  - die Seite endet mit dem roten Knopf (Z258–Z263), B ohne Live/Fragen,
  *  - der Schluss-Titel heißt „Qi Alpha®“ und steht in der Schluss-Szene
- *    über Limited 1st. Edition (Z264, Z268–Z274),
+ *    über Limited First Edition (Z264, Z268–Z274),
  *  - Shop-Kopf, Band, Fuß und AI Anna fehlen auf den Film-Routen (Z275–Z279),
  *    über das Routen-Merkmal handle.filmSeite, nicht über einen Pfad,
  *  - Wörter bauen sich mit dem Scrollen auf (Z294), das Wörterbuch trägt die
@@ -101,7 +101,7 @@ test('Wörterbuch: Wortlaut unverändert, Fettungen der Vorlage', () => {
 test('Schluss-Szene ohne Preis und Detailzeile, kein zweiter Knopf (A, B, C)', () => {
   // Christian, Nachtrag 27.10.2026 ~21:40 Bangkok: „der knopf kommt raus“
   // (umrandeter Zwischenknopf in C) und Preis samt Detailzeile raus. Schluss
-  // genau: Qi Alpha® / Limited 1st. Edition / 111/111 / roter Knopf / Ende.
+  // genau: Qi Alpha® / Limited First Edition / 111/111 / roter Knopf / Ende.
   for (const f of [
     'app/components/campaign/TheAlpha.jsx',
     'app/components/campaign/TheAlphaVarianteB.jsx',

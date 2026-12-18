@@ -121,7 +121,7 @@ const addonLinie = (handle, titel, optionen = [], produktTitel = 'P') => ({
 });
 
 test('Nummer in allen vier Schreibweisen wird „N/111“', () => {
-  for (const t of ['Alpha 19/100', 'Alpha 19/111', '19/111', '19/111 - 1st. Edition']) {
+  for (const t of ['Alpha 19/100', 'Alpha 19/111', '19/111', '19/111 - 1st. Edition', '19/111 – First Edition']) {
     assert.equal(addons.nummerKurz(t), '19/111', t);
   }
   assert.equal(addons.nummerKurz('60 cm'), null);
@@ -129,7 +129,7 @@ test('Nummer in allen vier Schreibweisen wird „N/111“', () => {
 });
 
 test('Nummern-Zeile heißt „Qi Alpha® 19/111 – Wunschnummer“, auch mit Edition-Variante (01.11. vor Z14)', () => {
-  for (const t of ['Alpha 19/111', '19/111', '19/111 - 1st. Edition']) {
+  for (const t of ['Alpha 19/111', '19/111', '19/111 - 1st. Edition', '19/111 – First Edition']) {
     for (const produkt of ['Qi Alpha®', 'Qi Alpha® Wunschnummer']) {
       const z = addons.addonZeile(
         addonLinie('qi-alpha-wunschnummer', t, [{name: 'Nummer', value: t}], produkt),
@@ -215,8 +215,10 @@ test('Reservierter Link: Schlüssel und Rabatt überleben Umordnung und neuen Va
   const r = await import('../app/lib/qi-alpha-reservierung.js');
   const liste = [{schluessel: 'a'.repeat(16), nummern: [{n: 88, name: 'Test'}]}];
   const rabatte = {['a'.repeat(16)]: {code: 'GEHEIM'}};
-  // Die Variante heißt nach dem Shopify-Write „88/111 - 1st. Edition“.
+  // Die Variante heißt nach dem Shopify-Write „88/111 - 1st. Edition“,
+  // seit 18.12.2026 „88/111 – First Edition“.
   assert.equal(r.nummerAusVariantenTitel('88/111 - 1st. Edition'), 88);
+  assert.equal(r.nummerAusVariantenTitel('88/111 – First Edition'), 88);
   const merkmale = r.reservierungsMerkmale('a'.repeat(16), 'Test');
   const plan = addons.reihenfolgeKorrektur([
     {id: 'n', handle: 'qi-alpha-wunschnummer', quantity: 1, merchandiseId: 'gid://v/n', attributes: merkmale},

@@ -26,7 +26,7 @@ import {
  * GESCHICHTE WIE A (Z7/Z8, Drehbuch Z24–Z98): Titelkarte „Kohärentes Licht“
  * → „- Ultra High Vibe Mode -“ → Wörterbuch (Pulp Fiction, Quelle Google AI)
  * → Lucas Video → Manifestation (RAW/DIAMANT) → Protection
- * (ENDLESS/POSSIBILITY) → Longevity → THE ALPHA → Limited 1st. Edition
+ * (ENDLESS/POSSIBILITY) → Longevity → THE ALPHA → Limited First Edition
  * 111/111 → roter Knopf (TheAlphaKauf, Ziel aus the-alpha-daten.js).
  *
  * WAS B ANDERS MACHT (Z9, Feinheiten, nicht Geschichte):
@@ -36,7 +36,7 @@ import {
  * „Die Seite muss hier aufhören“); Live-Anmeldung und Fragen stehen nicht
  * mehr auf der Landingpage, die Fragen gehören auf die Shopseite (Z262/Z267).
  * Seit dem Nachtrag 27.10. (~21:40 Bangkok) trägt die Schluss-Szene weder
- * Preis noch Detailzeile: Qi Alpha® / Limited 1st. Edition / 111/111 / roter
+ * Preis noch Detailzeile: Qi Alpha® / Limited First Edition / 111/111 / roter
  * Knopf / Ende. Preis und Details zeigt die Shopseite.
  *
  * Bausteine und Tokens: TheAlphaPremium.jsx / the-alpha-premium.css (geteilt,

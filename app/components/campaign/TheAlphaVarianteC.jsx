@@ -21,7 +21,7 @@ import {tacScrollFilm} from '~/components/campaign/the-alpha-c-scroll';
  * GESCHICHTE WIE A (Z7/Z8, Drehbuch Z24–Z98): Titelkarte „Kohärentes Licht“
  * → „- Ultra High Vibe Mode -“ → Wörterbuch (Pulp Fiction, Quelle Google AI)
  * → Lucas Video → Manifestation (RAW/DIAMANT) → Protection
- * (ENDLESS/POSSIBILITY) → Longevity → THE ALPHA → Limited 1st. Edition
+ * (ENDLESS/POSSIBILITY) → Longevity → THE ALPHA → Limited First Edition
  * 111/111 → roter Knopf (TheAlphaKauf, Ziel aus the-alpha-daten.js).
  *
  * WAS C ANDERS MACHT (Z9, Feinheiten aus Messdaten, Belege in
@@ -29,7 +29,7 @@ import {tacScrollFilm} from '~/components/campaign/the-alpha-c-scroll';
  *  - Länge: der kurze Schnitt, kürzere Bühnen, nichts nach dem Knopf.
  * Seit 27.10. (Christian, Nachtrag ~21:40 Bangkok): kein zweiter Knopf mit
  * Umriss mehr, und die Schluss-Szene trägt weder Preis noch Detailzeile. Sie
- * heißt genau Qi Alpha® / Limited 1st. Edition / 111/111 / roter Knopf / Ende,
+ * heißt genau Qi Alpha® / Limited First Edition / 111/111 / roter Knopf / Ende,
  * wie in A und B. Preis und Details zeigt die Shopseite.
  *
  * SCROLLGEFÜHL WIE APPLE (Christian 27.10.2026: „muss sich vom scrollgeüfhl so

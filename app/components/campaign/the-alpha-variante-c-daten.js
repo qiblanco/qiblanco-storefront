@@ -3,7 +3,7 @@
  * hinaus hat, Seite /pages/The-Alpha-B. Seit 26.10.2026 (Grossjob 20261026-
  * prio1-the-alpha-variante-a-designmeister-premium-gestaltung, s03) erzählt C
  * dieselbe Geschichte wie A; die Fassung vom 25.10. (Grossjob 20261025, s05)
- * begann mit „Limited 1st. Edition · nur 111 Stück / Mehr als Schmuck …“ und
+ * begann mit „Limited First Edition · nur 111 Stück / Mehr als Schmuck …“ und
  * hatte Christians Konzept verlassen (Z5/Z6).
  *
  * KI-optimiert heißt hier (Christian Z9: „C: KI-optimiert (Messdaten), aber
