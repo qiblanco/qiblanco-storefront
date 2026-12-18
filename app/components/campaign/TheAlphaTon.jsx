@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {bindeIosVideo, iosZweigAn} from '~/components/campaign/the-alpha-video-ios';
+import {ohneQuelle} from '~/components/campaign/the-alpha-video-quelle';
 
 /*
  * THE ALPHA TON: Ton und Video der Film-Seite (Grossjob 20261026-prio1-the-
@@ -601,6 +602,7 @@ function binde_videos(wurzel, m) {
   // Lehnt der Browser ab (iOS: Stromsparmodus, „Video-Vorschauen
   // automatisch abspielen“ aus; NACHTRAG 30.10.), bleibt das Poster stehen,
   // bis eine Geste kommt: dann startet nachholen() es im Rahmen der Geste.
+  const wartetQuelle = new WeakSet();
   const spiele = (v) => {
     if (!v.dataset.tapImBild || document.hidden || !eingeblendet(v)) return;
     const iv = ios.get(v);
@@ -608,6 +610,22 @@ function binde_videos(wurzel, m) {
     // ios.js Nachtrag 02.11.), bleibt das Video stehen.
     if (iv && iv.zeigtLeinwand()) return;
     if (iv) iv.sichtbar();
+    // Keine abspielbare Quelle: das Poster bleibt stehen, statt dass Safari
+    // auf das leere Videobild schaltet (the-alpha-video-quelle.js). Das
+    // iPhone hat seinen eigenen Rückfall (Standbild, Leinwand) und bleibt,
+    // wie es ist.
+    if (!iv && ohneQuelle(v)) {
+      if (!wartetQuelle.has(v)) {
+        wartetQuelle.add(v);
+        const nachgewaehlt = () => {
+          wartetQuelle.delete(v);
+          spiele(v);
+        };
+        v.addEventListener('loadstart', nachgewaehlt, {once: true});
+        aufraeumen.push(() => v.removeEventListener('loadstart', nachgewaehlt));
+      }
+      return;
+    }
     let p;
     try {
       p = v.play();
