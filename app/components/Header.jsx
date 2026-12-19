@@ -789,6 +789,9 @@ export function HeaderMenu({
  */
 // Ereignis: ein Mega-Menü hat geöffnet, alle anderen schließen sofort.
 const MENUE_OFFEN = 'qb-megamenue-offen';
+// Kennung des zuletzt geöffneten Mega-Menüs: ist schon eines offen, wartet ein
+// Nachbar 300 ms statt 100 ms (Schrägweg über seine Ecke ins offene Panel).
+let offenesMenue = null;
 
 function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   const [open, setOpen] = useState(false); // mobile accordion
@@ -841,8 +844,14 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
 
   const oeffne = () => {
     oeffnenTimeout.current = null;
+    offenesMenue = kennung.current;
     setHover(true);
     window.dispatchEvent(new CustomEvent(MENUE_OFFEN, {detail: kennung.current}));
+  };
+
+  const schliesse = () => {
+    if (offenesMenue === kennung.current) offenesMenue = null;
+    setHover(false);
   };
 
   const oeffneSofort = () => {
@@ -857,7 +866,8 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
     streifenEnde();
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
-    oeffnenTimeout.current = setTimeout(oeffne, 100);
+    const anderesIstOffen = offenesMenue && offenesMenue !== kennung.current;
+    oeffnenTimeout.current = setTimeout(oeffne, anderesIstOffen ? 300 : 100);
   };
 
   // Kopf-Streifen um den Menüpunkt: solange die Maus darin ist, bleibt das
@@ -907,12 +917,12 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
         streifenEnde();
         if (ev.target?.closest?.('.submenu')) return; // im Panel: onSubmenuEnter hält offen
         if (wrapper && wrapper.contains(ev.target)) return; // zurück auf dem Menüpunkt
-        hoverTimeout.current = setTimeout(() => setHover(false), 600);
+        hoverTimeout.current = setTimeout(schliesse, 600);
       };
       document.addEventListener('mousemove', streifen.current, true);
       return;
     }
-    hoverTimeout.current = setTimeout(() => setHover(false), 600); // delay close
+    hoverTimeout.current = setTimeout(schliesse, 600); // delay close
   };
 
   // Das Panel hängt als Portal im React-Baum dieses Menüpunkts: der Weg vom
