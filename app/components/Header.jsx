@@ -789,9 +789,26 @@ export function HeaderMenu({
  */
 // Ereignis: ein Mega-Menü hat geöffnet, alle anderen schließen sofort.
 const MENUE_OFFEN = 'qb-megamenue-offen';
-// Kennung des zuletzt geöffneten Mega-Menüs: ist schon eines offen, wartet ein
-// Nachbar 300 ms statt 100 ms (Schrägweg über seine Ecke ins offene Panel).
+// Kennung des zuletzt geöffneten Mega-Menüs: ist schon eines offen und fährt
+// die Maus nach unten, wartet ein Nachbar 300 ms statt 100 ms (Schrägweg über
+// seine Ecke ins offene Panel).
 let offenesMenue = null;
+// Letzte zwei Zeigerpositionen (ein Zuhörer für alle Menüpunkte): die 300 ms
+// gelten nur, wenn die Maus beim Betreten NACH UNTEN fährt, also schräg Richtung
+// offenes Panel. Waagerecht von Menüpunkt zu Menüpunkt öffnet wie vorher nach
+// 100 ms.
+const zeiger = {vorher: null, jetzt: null, an: false};
+function zeigerMerken(e) {
+  const j = zeiger.jetzt;
+  if (j && j.x === e.clientX && j.y === e.clientY) return;
+  zeiger.vorher = j;
+  zeiger.jetzt = {x: e.clientX, y: e.clientY};
+}
+function faehrtNachUnten(e) {
+  const j = zeiger.jetzt;
+  const ref = j && j.x === e.clientX && j.y === e.clientY ? zeiger.vorher : j;
+  return !!ref && e.clientY - ref.y > 0;
+}
 
 function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   const [open, setOpen] = useState(false); // mobile accordion
@@ -823,6 +840,10 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
+    if (!zeiger.an) {
+      zeiger.an = true;
+      document.addEventListener('mousemove', zeigerMerken, {capture: true, passive: true});
+    }
     const anderesOffen = (e) => {
       if (e.detail === kennung.current) return;
       if (streifen.current) {
@@ -861,13 +882,14 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
     oeffne();
   };
 
-  const onMouseEnter = () => {
+  const onMouseEnter = (e) => {
     if (viewport !== 'desktop') return;
     streifenEnde();
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
     const anderesIstOffen = offenesMenue && offenesMenue !== kennung.current;
-    oeffnenTimeout.current = setTimeout(oeffne, anderesIstOffen ? 300 : 100);
+    const schraeg = anderesIstOffen && e && faehrtNachUnten(e);
+    oeffnenTimeout.current = setTimeout(oeffne, schraeg ? 300 : 100);
   };
 
   // Kopf-Streifen um den Menüpunkt: solange die Maus darin ist, bleibt das
