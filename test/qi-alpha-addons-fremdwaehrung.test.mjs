@@ -60,7 +60,7 @@ for (const [land, waehrung] of [
     const {haupt, addons} = markt(waehrung, 75000, 169609);
     const a = laden.kaufAuswahl(addons, haupt);
     assert.equal(a.nummernAn, true, `${land}: Nummern-Schritt fehlt`);
-    assert.equal(a.stand.frei, 104, `${land}: 111 minus 7 vergebene (Christians 6 + 29, Elina 19.12.2026)`);
+    assert.equal(a.stand.frei, 103, `${land}: 111 minus 8 vergebene (Christians 6 + 22 + 29, Elina 19.12.2026)`);
     const gold = a.ketten.filter((k) => k.art === 'gold');
     assert.deepEqual(gold.map((k) => k.titel), ['60 cm', '50 cm', '45 cm'], `${land}: Goldketten fehlen`);
     assert.equal(a.ketten.at(-1).art, 'stahl');
