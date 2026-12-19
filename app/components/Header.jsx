@@ -834,6 +834,7 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   }, []);
 
   const oeffne = () => {
+    oeffnenTimeout.current = null;
     setHover(true);
     window.dispatchEvent(new CustomEvent(MENUE_OFFEN, {detail: kennung.current}));
   };
@@ -856,7 +857,21 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
     if (viewport !== 'desktop') return;
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
+    oeffnenTimeout.current = null;
     hoverTimeout.current = setTimeout(() => setHover(false), 600); // delay close
+  };
+
+  // Das Panel hängt als Portal im React-Baum dieses Menüpunkts: der Weg vom
+  // Panel zurück auf den Menüpunkt ist für React KEIN mouseenter (man war nie
+  // „draußen“), der Schließ-Zeitgeber aus onSubmenuLeave lief weiter und das
+  // Menü klappte unter der Maus zu. mouseover feuert dagegen immer: solange
+  // die Maus über Menüpunkt oder Panel ist, wird nichts geschlossen.
+  const onMouseOver = () => {
+    if (viewport !== 'desktop') return;
+    clearTimeout(hoverTimeout.current);
+    if (!hover && !oeffnenTimeout.current) {
+      oeffnenTimeout.current = setTimeout(oeffne, 100);
+    }
   };
 
   return (
@@ -864,6 +879,7 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
       className="header-menu-item-wrapper"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onMouseOver={onMouseOver}
       onFocus={oeffneSofort}
       onBlur={onMouseLeave}
     >
