@@ -111,6 +111,21 @@ export function kaufAuswahl(addons, haupt) {
   };
 }
 
+/**
+ * Die belegten Nummern für die FAQ-Zeile „Bereits vergeben sind …“ (Elina
+ * 19.12.2026, EL-20261216-2b00bfa3: „Eine bereits vergebene Nummer … muss
+ * überall als belegt erscheinen“). Derselbe Stand wie im Nummernraster der
+ * Kaufbox (kaufAuswahl): Shopify-Sperre ODER feste Liste. So steht eine im
+ * Shop verkaufte Nummer (z. B. 22) auch im Satz, ohne Handpflege.
+ * undefined = kein Wunschnummer-Produkt im Markt -> die FAQ nimmt die feste
+ * Liste THE_ALPHA_VERGEBEN.
+ */
+export function vergebeneNummern(addons, haupt) {
+  const {stand} = kaufAuswahl(addons, haupt);
+  if (!stand?.nummern?.length) return undefined;
+  return stand.nummern.filter((x) => x.status === 'vergeben').map((x) => x.n);
+}
+
 /** „69/111 – First Edition“; ohne Wunsch „xx/111 – First Edition“. */
 export function gravurText(nummer, serie = THE_ALPHA_SERIE) {
   return `${nummer ?? 'xx'}/${serie} – First Edition`;

@@ -23,5 +23,10 @@ export const THE_ALPHA_SERIE = 111;
  * 11.12.2026 (Christian, Job 20261211-prio1-qi-alpha-nummer-77-reservieren-…):
  * 77 per persönlichem Link reserviert, 44 wieder frei (Namen nur in der
  * Server-Liste).
+ *
+ * 19.12.2026 Elina EL-20261216-2b00bfa3: 29 reserviert (Zusatzrechnung, kein
+ * Link). In Shopify gesperrt (DENY); hier zusätzlich, damit sie nie frei
+ * erscheint. Die FAQ-Zeile der Kaufseite nimmt seitdem den echten Stand
+ * (vergebeneNummern in the-alpha-kauf-laden.js), diese Liste ist ihr Rückfall.
  */
-export const THE_ALPHA_VERGEBEN = [2, 33, 77, 88, 99, 111];
+export const THE_ALPHA_VERGEBEN = [2, 29, 33, 77, 88, 99, 111];

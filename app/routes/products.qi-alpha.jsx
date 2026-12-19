@@ -16,6 +16,7 @@ import rechtszeileStyles from '~/styles/qi-alpha-rechtszeile.css?url';
 import {QiAlphaRechtsZeile} from '~/components/campaign/QiAlphaRechtsZeile';
 import {TheAlphaWissen} from '~/components/the-alpha-shop/TheAlphaWissen';
 import {TheAlphaFaq} from '~/components/campaign/TheAlphaFaq';
+import {vergebeneNummern} from '~/components/campaign/the-alpha-kauf-laden';
 import {produktMeta, MARKE} from '~/lib/produkt-seo';
 import {istVorschauNoindex} from '~/lib/vorschau-noindex';
 import {teilenSatz} from '~/lib/teilen-vorschau';
@@ -288,6 +289,12 @@ export default function Product() {
   // (products.qi-alpha-reserviert.$schluessel.jsx, gleiche Seite, gleicher
   // Code); hier ist es immer undefined.
   const {product, addons, reservierung} = useLoaderData();
+  // FAQ „Bereits vergeben sind …“ aus dem echten Stand (Elina 19.12.2026,
+  // EL-20261216-2b00bfa3), derselbe wie im Nummernraster der Kaufbox.
+  const vergeben = vergebeneNummern(
+    addons,
+    product?.selectedOrFirstAvailableVariant,
+  );
   // Unter „What's in the Box“: Wissens-Strecke und Fragen (Christian
   // 26.10.2026, Z150–Z208; Grossjob 20261026-…-premium-gestaltung, s07).
   // Dazwischen die Anmeldung zum Live am 08.11. (Christian 25.10.2026: „Es
@@ -307,7 +314,7 @@ export default function Product() {
         nachDerBox={
           <>
             <TheAlphaWissen />
-            <TheAlphaFaq ton="hell" />
+            <TheAlphaFaq ton="hell" vergeben={vergeben} />
           </>
         }
       />
