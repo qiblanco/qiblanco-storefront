@@ -794,21 +794,44 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   // Aufgeklappte Gruppe im mobilen Untermenü (z. B. „Online-Kurse" unter Mehr)
   const [offeneGruppeMobil, setOffeneGruppeMobil] = useState(null);
   const hoverTimeout = useRef(null);
+  const oeffnenTimeout = useRef(null);
   const triggerRef = useRef(null);
 
   const toggleOpen = () => setOpen((prev) => !prev);
 
   // --- Hover control with delay ---
-  const onMouseEnter = () => {
+  // HOVER-TOLERANZ (Christian 19.12.2026: „wenn ich von der Maus von 1 nach Y
+  // fahre, dass es sich wieder schnell wegklickt“, Job 20261219-prio1-shop-
+  // megamenue-regression-repair-dach-usa). Zwischen Menüpunkt und Kopf-
+  // Unterkante liegt ein Streifen Kopf (~23 px), der weder zum Menüpunkt noch
+  // zum Panel gehört; ein schräger Weg zur ersten Reihe lag dort gemessen
+  // 400-480 ms und das Panel schloss nach 250 ms. Verlässt die Maus den
+  // Menüpunkt nach UNTEN, wartet das Schließen deshalb 600 ms; seitlich bleibt
+  // es bei 250 ms. Und ein Nachbar-Menü (Studien) öffnet erst nach 100 ms
+  // Verweilen, damit der schräge Weg von „Shop“ in die rechte Spalte es nicht
+  // im Vorbeistreifen aufklappt und das Shop-Panel verdrängt. Tastatur (Fokus)
+  // öffnet sofort.
+  const oeffneSofort = () => {
     if (viewport !== 'desktop') return;
     clearTimeout(hoverTimeout.current);
+    clearTimeout(oeffnenTimeout.current);
     setHover(true);
   };
 
-  const onMouseLeave = () => {
+  const onMouseEnter = () => {
     if (viewport !== 'desktop') return;
     clearTimeout(hoverTimeout.current);
-    hoverTimeout.current = setTimeout(() => setHover(false), 250); // delay close
+    clearTimeout(oeffnenTimeout.current);
+    oeffnenTimeout.current = setTimeout(() => setHover(true), 100);
+  };
+
+  const onMouseLeave = (e) => {
+    if (viewport !== 'desktop') return;
+    clearTimeout(hoverTimeout.current);
+    clearTimeout(oeffnenTimeout.current);
+    const r = e?.currentTarget?.getBoundingClientRect?.();
+    const nachUnten = r && typeof e.clientY === 'number' && e.clientY >= r.bottom - 1;
+    hoverTimeout.current = setTimeout(() => setHover(false), nachUnten ? 600 : 250); // delay close
   };
 
   return (
@@ -816,7 +839,7 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
       className="header-menu-item-wrapper"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      onFocus={onMouseEnter}
+      onFocus={oeffneSofort}
       onBlur={onMouseLeave}
     >
       <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
@@ -1014,9 +1037,16 @@ function SubmenuPortal({item, hover, setHover, close, triggerRef, hoverTimeout})
     setHover(true);
   };
 
-  const onSubmenuLeave = () => {
+  // Zurück nach oben in den Kopf-Streifen (Richtung Menüpunkt) gilt dieselbe
+  // Toleranz wie nach unten (600 ms), sonst 250 ms (siehe MenuItem).
+  const onSubmenuLeave = (e) => {
     clearTimeout(hoverTimeout.current);
-    hoverTimeout.current = setTimeout(() => setHover(false), 250);
+    const kopf =
+      typeof document === 'undefined'
+        ? 0
+        : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--qb-kopf-hoehe')) || 0;
+    const nachOben = typeof e?.clientY === 'number' && e.clientY <= kopf + 1;
+    hoverTimeout.current = setTimeout(() => setHover(false), nachOben ? 600 : 250);
   };
 
   // Symbolspalte nur, wo die Punkte Symbole tragen (Shop, Mehr) — Studien
