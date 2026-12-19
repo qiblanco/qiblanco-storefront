@@ -787,6 +787,9 @@ export function HeaderMenu({
 /**
  * Handles parent items with optional children
  */
+// Ereignis: ein Mega-Menü hat geöffnet, alle anderen schließen sofort.
+const MENUE_OFFEN = 'qb-megamenue-offen';
+
 function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   const [open, setOpen] = useState(false); // mobile accordion
   const [hover, setHover] = useState(false); // desktop hover/focus
@@ -804,34 +807,56 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   // fahre, dass es sich wieder schnell wegklickt“, Job 20261219-prio1-shop-
   // megamenue-regression-repair-dach-usa). Zwischen Menüpunkt und Kopf-
   // Unterkante liegt ein Streifen Kopf (~23 px), der weder zum Menüpunkt noch
-  // zum Panel gehört; ein schräger Weg zur ersten Reihe lag dort gemessen
-  // 400-480 ms und das Panel schloss nach 250 ms. Verlässt die Maus den
-  // Menüpunkt nach UNTEN, wartet das Schließen deshalb 600 ms; seitlich bleibt
-  // es bei 250 ms. Und ein Nachbar-Menü (Studien) öffnet erst nach 100 ms
-  // Verweilen, damit der schräge Weg von „Shop“ in die rechte Spalte es nicht
-  // im Vorbeistreifen aufklappt und das Shop-Panel verdrängt. Tastatur (Fokus)
-  // öffnet sofort.
+  // zum Panel gehört; ein schräger Weg zur ersten Reihe oder zur rechten
+  // Spalte lag dort gemessen 400-480 ms, das Panel schloss nach 250 ms. Darum:
+  // 1) Verlassen des Menüpunkts schließt erst nach 600 ms;
+  // 2) ein Nachbar-Menü öffnet erst nach 100 ms Verweilen (kein Aufklappen im
+  //    Vorbeistreifen auf dem Weg von „Shop“ in die rechte Spalte);
+  // 3) öffnet ein Menü wirklich, schließen alle anderen sofort (Ereignis
+  //    MENUE_OFFEN), damit der längere Nachlauf nie zwei Panels zeigt.
+  // Tastatur (Fokus) öffnet sofort.
+  const kennung = useRef(Math.random().toString(36).slice(2));
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const anderesOffen = (e) => {
+      if (e.detail === kennung.current) return;
+      clearTimeout(hoverTimeout.current);
+      clearTimeout(oeffnenTimeout.current);
+      setHover(false);
+    };
+    window.addEventListener(MENUE_OFFEN, anderesOffen);
+    return () => {
+      window.removeEventListener(MENUE_OFFEN, anderesOffen);
+      clearTimeout(hoverTimeout.current);
+      clearTimeout(oeffnenTimeout.current);
+    };
+  }, []);
+
+  const oeffne = () => {
+    setHover(true);
+    window.dispatchEvent(new CustomEvent(MENUE_OFFEN, {detail: kennung.current}));
+  };
+
   const oeffneSofort = () => {
     if (viewport !== 'desktop') return;
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
-    setHover(true);
+    oeffne();
   };
 
   const onMouseEnter = () => {
     if (viewport !== 'desktop') return;
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
-    oeffnenTimeout.current = setTimeout(() => setHover(true), 100);
+    oeffnenTimeout.current = setTimeout(oeffne, 100);
   };
 
-  const onMouseLeave = (e) => {
+  const onMouseLeave = () => {
     if (viewport !== 'desktop') return;
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
-    const r = e?.currentTarget?.getBoundingClientRect?.();
-    const nachUnten = r && typeof e.clientY === 'number' && e.clientY >= r.bottom - 1;
-    hoverTimeout.current = setTimeout(() => setHover(false), nachUnten ? 600 : 250); // delay close
+    hoverTimeout.current = setTimeout(() => setHover(false), 600); // delay close
   };
 
   return (
@@ -1037,16 +1062,11 @@ function SubmenuPortal({item, hover, setHover, close, triggerRef, hoverTimeout})
     setHover(true);
   };
 
-  // Zurück nach oben in den Kopf-Streifen (Richtung Menüpunkt) gilt dieselbe
-  // Toleranz wie nach unten (600 ms), sonst 250 ms (siehe MenuItem).
-  const onSubmenuLeave = (e) => {
+  // Gleicher Nachlauf wie beim Menüpunkt (600 ms, siehe MenuItem): der Weg
+  // zurück durch den Kopf-Streifen zum Menüpunkt darf das Panel nicht schließen.
+  const onSubmenuLeave = () => {
     clearTimeout(hoverTimeout.current);
-    const kopf =
-      typeof document === 'undefined'
-        ? 0
-        : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--qb-kopf-hoehe')) || 0;
-    const nachOben = typeof e?.clientY === 'number' && e.clientY <= kopf + 1;
-    hoverTimeout.current = setTimeout(() => setHover(false), nachOben ? 600 : 250);
+    hoverTimeout.current = setTimeout(() => setHover(false), 600);
   };
 
   // Symbolspalte nur, wo die Punkte Symbole tragen (Shop, Mehr) — Studien
