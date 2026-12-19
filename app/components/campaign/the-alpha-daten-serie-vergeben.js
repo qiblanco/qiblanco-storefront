@@ -28,5 +28,8 @@ export const THE_ALPHA_SERIE = 111;
  * Link). In Shopify gesperrt (DENY); hier zusätzlich, damit sie nie frei
  * erscheint. Die FAQ-Zeile der Kaufseite nimmt seitdem den echten Stand
  * (vergebeneNummern in the-alpha-kauf-laden.js), diese Liste ist ihr Rückfall.
+ *
+ * 19.12.2026 Elina EL-20261216-2b00bfa3: 22 verkauft (#13604, Shopify DENY),
+ * nachgetragen, damit Liste und Seite gleich sind (Naht-Probe naht_vergeben_faq).
  */
-export const THE_ALPHA_VERGEBEN = [2, 29, 33, 77, 88, 99, 111];
+export const THE_ALPHA_VERGEBEN = [2, 22, 29, 33, 77, 88, 99, 111];
