@@ -26,13 +26,13 @@ const variante = (n, frei = true) => ({
   price: {amount: '2000.0', currencyCode: 'EUR'},
 });
 
-test('Nummernstand: 1..111, Christians vergebene 2/33/77/88/99/111 nie wählbar, 44 wieder frei (11.12.)', () => {
+test('Nummernstand: 1..111, vergebene 2/29/33/77/88/99/111 nie wählbar, 44 wieder frei (11.12.), 29 reserviert (Elina 19.12.)', () => {
   const alle = Array.from({length: 111}, (_, i) => variante(i + 1));
   const {nummern, frei} = regeln.nummernStand(alle);
   assert.equal(nummern.length, 111);
-  for (const n of [2, 33, 77, 88, 99, 111]) assert.equal(nummern[n - 1].status, 'vergeben', String(n));
+  for (const n of [2, 29, 33, 77, 88, 99, 111]) assert.equal(nummern[n - 1].status, 'vergeben', String(n));
   assert.equal(nummern[43].status, 'frei');
-  assert.equal(frei, 105);
+  assert.equal(frei, 104);
   assert.equal(nummern[68].status, 'frei');
   assert.equal(nummern[68].variante.id, 'gid://shopify/ProductVariant/69');
 });
@@ -596,4 +596,14 @@ test('Stahlkette (Christian 31.10.2026): nur 60 cm aus Chirurgenstahl, inklusive
     assert.equal(r[0].titel, 'stahl');
     assert.equal(r[0].variante, null);
   }
+});
+
+test('FAQ-Liste aus dem echten Stand: Shopify-Sperre (22) plus feste Liste (Elina 19.12.2026, EL-20261216-2b00bfa3)', () => {
+  const alle = Array.from({length: 111}, (_, i) => variante(i + 1, i + 1 !== 22));
+  const haupt = {availableForSale: true, price: {amount: '10639.0', currencyCode: 'EUR'}};
+  const addons = {wunschnummer: {variants: {nodes: alle}}};
+  const liste = regeln.vergebeneNummern(addons, haupt);
+  // Ohne Markt-Treffer (kein Wunschnummer-Produkt) gilt die feste Liste: undefined.
+  assert.equal(regeln.vergebeneNummern({}, haupt), undefined);
+  assert.deepEqual(liste, [2, 22, 29, 33, 77, 88, 99, 111]);
 });

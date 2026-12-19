@@ -85,7 +85,7 @@ test('Verdrahtung: Wissen und Fragen unter der Box, Stile route-gebunden', () =>
   // a-auf-b-niveau); die Fragen samt Anna-Hinweis bleiben das Letzte (Z17).
   assert.match(
     r,
-    /nachDerBox=\{\s*<>\s*<TheAlphaWissen \/>\s*<TheAlphaFaq ton="hell" \/>\s*<\/>/,
+    /nachDerBox=\{\s*<>\s*<TheAlphaWissen \/>\s*<TheAlphaFaq ton="hell" vergeben=\{vergeben\} \/>\s*<\/>/,
   );
   for (const s of ['shopStyles', 'wissenStyles', 'faqStyles']) assert.match(r, new RegExp(`href: ${s}`));
 });
