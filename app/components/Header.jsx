@@ -816,11 +816,16 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   //    MENUE_OFFEN), damit der längere Nachlauf nie zwei Panels zeigt.
   // Tastatur (Fokus) öffnet sofort.
   const kennung = useRef(Math.random().toString(36).slice(2));
+  const streifen = useRef(null); // Maus im Kopf-Streifen unter dem Menüpunkt (siehe onMouseLeave)
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const anderesOffen = (e) => {
       if (e.detail === kennung.current) return;
+      if (streifen.current) {
+        document.removeEventListener('mousemove', streifen.current, true);
+        streifen.current = null;
+      }
       clearTimeout(hoverTimeout.current);
       clearTimeout(oeffnenTimeout.current);
       setHover(false);
@@ -830,6 +835,7 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
       window.removeEventListener(MENUE_OFFEN, anderesOffen);
       clearTimeout(hoverTimeout.current);
       clearTimeout(oeffnenTimeout.current);
+      if (streifen.current) document.removeEventListener('mousemove', streifen.current, true);
     };
   }, []);
 
@@ -848,16 +854,45 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
 
   const onMouseEnter = () => {
     if (viewport !== 'desktop') return;
+    streifenEnde();
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
     oeffnenTimeout.current = setTimeout(oeffne, 100);
   };
 
-  const onMouseLeave = () => {
+  // Kopf-Streifen unter dem Menüpunkt: solange die Maus darin ist, bleibt das
+  // Panel offen, egal wie langsam sie fährt; erst wer den Streifen verlässt
+  // (nicht ins Panel), startet den Nachlauf. Ein Nachbar-Menü schließt es über
+  // MENUE_OFFEN.
+  const streifenEnde = () => {
+    if (streifen.current) {
+      document.removeEventListener('mousemove', streifen.current, true);
+      streifen.current = null;
+    }
+  };
+
+  const onMouseLeave = (e) => {
     if (viewport !== 'desktop') return;
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
     oeffnenTimeout.current = null;
+    streifenEnde();
+    const wrapper = e?.currentTarget;
+    const r = wrapper?.getBoundingClientRect?.();
+    const kopf =
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--qb-kopf-hoehe')) || 0;
+    const imStreifen = (y) => r && y >= r.bottom - 1 && y <= kopf;
+    if (hover && typeof e?.clientY === 'number' && imStreifen(e.clientY)) {
+      streifen.current = (ev) => {
+        if (imStreifen(ev.clientY)) return;
+        streifenEnde();
+        if (ev.target?.closest?.('.submenu')) return; // im Panel: onSubmenuEnter hält offen
+        if (wrapper && wrapper.contains(ev.target)) return; // zurück auf dem Menüpunkt
+        hoverTimeout.current = setTimeout(() => setHover(false), 600);
+      };
+      document.addEventListener('mousemove', streifen.current, true);
+      return;
+    }
     hoverTimeout.current = setTimeout(() => setHover(false), 600); // delay close
   };
 
@@ -868,6 +903,7 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   // die Maus über Menüpunkt oder Panel ist, wird nichts geschlossen.
   const onMouseOver = () => {
     if (viewport !== 'desktop') return;
+    streifenEnde();
     clearTimeout(hoverTimeout.current);
     if (!hover && !oeffnenTimeout.current) {
       oeffnenTimeout.current = setTimeout(oeffne, 100);
