@@ -860,7 +860,7 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
     oeffnenTimeout.current = setTimeout(oeffne, 100);
   };
 
-  // Kopf-Streifen unter dem Menüpunkt: solange die Maus darin ist, bleibt das
+  // Kopf-Streifen um den Menüpunkt: solange die Maus darin ist, bleibt das
   // Panel offen, egal wie langsam sie fährt; erst wer den Streifen verlässt
   // (nicht ins Panel), startet den Nachlauf. Ein Nachbar-Menü schließt es über
   // MENUE_OFFEN.
@@ -881,10 +881,29 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
     const r = wrapper?.getBoundingClientRect?.();
     const kopf =
       parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--qb-kopf-hoehe')) || 0;
-    const imStreifen = (y) => r && y >= r.bottom - 1 && y <= kopf;
-    if (hover && typeof e?.clientY === 'number' && imStreifen(e.clientY)) {
+    // Streifen = Kopf von der Oberkante der Menüzeile bis zur Kopf-Unterkante,
+    // waagerecht über Menüzeile und Panel-Inhalt (Schrägweg in die rechte Spalte).
+    let links = r ? r.left : 0;
+    let rechts = r ? r.right : 0;
+    const zeile = wrapper?.parentElement?.getBoundingClientRect?.();
+    if (zeile) {
+      links = Math.min(links, zeile.left);
+      rechts = Math.max(rechts, zeile.right);
+    }
+    document.querySelectorAll('.submenu').forEach((sm) => {
+      if (sm.getBoundingClientRect().top < -5) return;
+      Array.from(sm.children).forEach((k) => {
+        const kr = k.getBoundingClientRect();
+        if (kr.width > 0) {
+          links = Math.min(links, kr.left);
+          rechts = Math.max(rechts, kr.right);
+        }
+      });
+    });
+    const imStreifen = (x, y) => r && y >= r.top && y <= kopf && x >= links && x <= rechts;
+    if (hover && typeof e?.clientY === 'number' && imStreifen(e.clientX, e.clientY)) {
       streifen.current = (ev) => {
-        if (imStreifen(ev.clientY)) return;
+        if (imStreifen(ev.clientX, ev.clientY)) return;
         streifenEnde();
         if (ev.target?.closest?.('.submenu')) return; // im Panel: onSubmenuEnter hält offen
         if (wrapper && wrapper.contains(ev.target)) return; // zurück auf dem Menüpunkt
