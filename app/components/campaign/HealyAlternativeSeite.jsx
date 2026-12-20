@@ -232,7 +232,7 @@ export function fragen(preis) {
       a: 'Healy ist ein kleines Gerät mit Akku für Mikrostrom-Frequenz-Programme. Du wählst die Programme in einer App aus, zum Lieferumfang gehören Anschlusskabel, Klebeelektroden und Armbänder. Der QiOne® 2 Pro ist ein Anhänger aus Chirurgenstahl mit einem Chip aus 750er Gold, er hat keine Elektronik, und du trägst ihn einfach den ganzen Tag.',
     },
     {
-      id: 'healy-geraet',
+      id: 'was-ist-healy',
       q: 'Was ist das Healy Frequenzgerät?',
       a: 'Healy ist ein kleines Gerät von Healy World. Es gibt Mikrostrom-Frequenzprogramme ab und wird über die Healy App auf dem Smartphone gesteuert, ob Apple oder Android, verbunden per Bluetooth. Der Strom gelangt über Klebeelektroden oder ein Armband an deine Haut. Healy Discover ist 55 × 57 × 13 mm groß und wiegt 32 g. Im Akku stecken 145 mAh, dazu kommen mehr als 60 Programme in 7 Gruppen. Unser QiOne® 2 Pro kommt ganz ohne Strom, Akku und App aus.',
     },
