@@ -44,9 +44,9 @@ const ANDERES = linie('qione-2-pro', 'QiOne® 2 Pro');
 test('Warenkorbzeile der Vorbestellung trägt Christians Wortlaut (Name seit 17.10.: Qi Alpha)', () => {
   assert.equal(warenkorbTitel(QI_ALPHA), 'Qi Alpha®');
   assert.equal(warenkorbTitel(QI_MASTER), 'Qi Alpha®');
-  assert.equal(warenkorbUnterzeile(QI_ALPHA), 'Vorbestellung · Versand Jan 2027');
+  assert.equal(warenkorbUnterzeile(QI_ALPHA), 'Vorbestellung · Versand bis März 2027');
   assert.equal(warenkorbUnterzeile(ANDERES), null);
-  assert.equal(versandhinweisFürLinien([QI_ALPHA]), 'Versandbereit für Dich: Jan 2027');
+  assert.equal(versandhinweisFürLinien([QI_ALPHA]), 'Versandbereit für Dich: bis März 2027');
 });
 
 test('jedes andere Produkt behält seinen Produkttitel', () => {
@@ -56,12 +56,12 @@ test('jedes andere Produkt behält seinen Produkttitel', () => {
 test('Lieferhinweis nennt den Vorbestellungs-Termin, sobald sie im Korb liegt', () => {
   assert.equal(
     versandhinweisFürLinien([QI_MASTER]),
-    'Versandbereit für Dich: Jan 2027',
+    'Versandbereit für Dich: bis März 2027',
   );
   // auch gemischt: eine Bestellung geht als EINE Sendung raus
   assert.equal(
     versandhinweisFürLinien([ANDERES, QI_MASTER]),
-    'Versandbereit für Dich: Jan 2027',
+    'Versandbereit für Dich: bis März 2027',
   );
 });
 
@@ -300,20 +300,20 @@ test('Sammelhinweis: mehrere Vorbestellungen nennen den spätesten Termin', () =
   // Gold + Stahl, in beiden Reihenfolgen (seit 29.11.2026 beide März 2027)
   assert.equal(versandhinweisFürLinien([gold, stahl]), STAHL);
   assert.equal(versandhinweisFürLinien([stahl, gold]), STAHL);
-  // Qi Alpha (Jan 2027) + Stahl, in beiden Reihenfolgen
-  assert.equal(versandhinweisFürLinien([QI_ALPHA, stahl]), STAHL);
+  // Qi Alpha (bis März 2027) + Stahl (März 2027): gleicher Monat, die erste Zeile bleibt
+  assert.equal(versandhinweisFürLinien([QI_ALPHA, stahl]), 'Versandbereit für Dich: bis März 2027');
   assert.equal(versandhinweisFürLinien([stahl, QI_ALPHA]), STAHL);
   // Stahl allein
   assert.equal(versandhinweisFürLinien([stahl]), STAHL);
-  // Qi Alpha (2027-01) + Gold (2027-03): der spätere Termin
-  assert.equal(versandhinweisFürLinien([QI_ALPHA, gold]), STAHL);
+  // Qi Alpha (2027-03) + Gold (2027-03): gleicher Monat, die erste Zeile bleibt
+  assert.equal(versandhinweisFürLinien([QI_ALPHA, gold]), 'Versandbereit für Dich: bis März 2027');
   // ohne Vorbestellung: Standardtext
   const anderes = linie('qione-2-pro', 'QiOne 2 Pro');
   assert.equal(versandhinweisFürLinien([anderes]), STANDARD_VERSANDHINWEIS);
   // Teillieferung (Christian 29.11.2026): Sofortware + Necklace 2 nennt beide Teile
   assert.equal(versandhinweisFürLinien([anderes, stahl]), TEIL);
   assert.equal(versandhinweisFürLinien([stahl, anderes]), TEIL);
-  assert.equal(versandhinweisFürLinien([anderes, QI_ALPHA]), 'Versandbereit für Dich: Jan 2027');
+  assert.equal(versandhinweisFürLinien([anderes, QI_ALPHA]), 'Versandbereit für Dich: bis März 2027');
 });
 
 test('Jede Vorbestellung trägt einen sortierbaren Termin-Schlüssel reif (YYYY-MM)', () => {

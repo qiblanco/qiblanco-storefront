@@ -46,6 +46,6 @@ export const TAC_ABSCHLUSS = {
   sicher: [
     '20 Tage ab Erhalt testen, voller Kaufpreis zurück',
     'Auch in Raten zahlbar',
-    'Versand im\u00a0Januar\u00a02027, zu 100\u00a0% versichert',
+    'Versand bis\u00a0März\u00a02027, zu 100\u00a0% versichert',
   ],
 };
