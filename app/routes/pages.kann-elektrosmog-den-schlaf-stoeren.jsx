@@ -73,9 +73,14 @@ const TITEL = "Kann Elektrosmog den Schlaf stören? | Qi Blanco";
 // stoeren) steht der Suchbegriff „Elektrosmog und Schlaf" vorn, und der
 // Praxis-Abschnitt ist genannt. Die Feldstudie bleibt mit ihrem Gegenstand
 // (Funkfeld einer Versuchsanlage) drin, nicht verallgemeinert.
+// Seit 2026-12-20 (SEO-Job vom 16.12.2026 zur Schlafseite, Eigner M1C,
+// Elinas Dauerregel de-abschwaech-regel EL-20261126-0c6dc7be): die
+// Beschreibung sagt in voller Stärke, was die Schlafexperimente am Kopf zeigen
+// (Hirnströme im Schlaf, je stärker das Feld, desto mehr). Die Feldstudie mit
+// den 397 Anwohnern steht nicht mehr auf der Seite. Der Titel bleibt.
 const BESCHREIBUNG =
-  'Elektrosmog und Schlaf: Bei 397 Anwohnern änderte das Funkfeld einer ' +
-  'Versuchsanlage nichts. Was abends wirklich stört und was du am Bett tun kannst.';
+  'Elektrosmog und Schlaf:' +
+  ' Je stärker das Funkfeld, desto mehr verändern sich deine Hirnströme im Schlaf. Drei Handgriffe für Handy, Router und Kopfende.';
 
 /**
  * DATUM ALS KONSTANTE, NICHT ALS LAUFZEIT-UHR: ein `dateModified`, das sich bei
@@ -84,7 +89,7 @@ const BESCHREIBUNG =
  * `lastmod`-Wert in NUR_ROUTE_SEITEN im selben Commit.
  */
 const VEROEFFENTLICHT = '2026-09-16';
-const GEAENDERT = '2026-11-17';
+const GEAENDERT = '2026-12-20';
 
 export function links() {
   return [{rel: 'stylesheet', href: fragenStyles}];
@@ -144,7 +149,7 @@ const ABSCHNITT = {
     },
     {
       "titel": "Radiowecker, Ladegerät und Kabel am Kopfende",
-      "text": "Elektrische Geräte bilden im Betrieb ein Magnetfeld, und das nimmt mit jedem Zentimeter Abstand stark ab. Schon bei 30 Zentimetern bleiben die meisten Haushaltsgeräte deutlich unter dem empfohlenen Referenzwert. Wer am Kopfkissen möglichst wenig Feld möchte, stellt Radiowecker und Netzteil eine Armlänge entfernt."
+      "text": "Elektrische Geräte bilden im Betrieb ein Magnetfeld, und das nimmt mit jedem Zentimeter Abstand stark ab. Am Haarföhn misst das Bundesamt für Strahlenschutz in 30 Zentimetern Abstand ein um ein Vielfaches schwächeres Magnetfeld als dicht am Gerät. Wer am Kopfkissen möglichst wenig Feld möchte, stellt Radiowecker und Netzteil eine Armlänge entfernt."
     }
   ]
 };
