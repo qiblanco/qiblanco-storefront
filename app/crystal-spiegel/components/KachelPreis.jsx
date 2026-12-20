@@ -4,6 +4,7 @@ import {cacaoPricing} from './CacaoProductForm';
 import {useMarktLand} from '~/lib/markt-land';
 import {PreisSchilder} from '~/components/reusables/PreisSchild';
 import {weihnachtsspecial} from '~/crystal-spiegel/lib/weihnachtsspecial';
+import {useWeihnachtsKasse} from '~/crystal-spiegel/lib/weihnachtsspecial-kasse';
 
 /**
  * DER PREISBLOCK EINER SORTENKACHEL — EINE Implementierung, ZWEI Leser.
@@ -67,7 +68,8 @@ export function KachelPreis({produkt, staffelKasse = produkt?.kachelKasse ?? nul
   // WEIHNACHTSSPECIAL Awake (Elina EL-20261219-76c5f2de, bis 31.12.2026):
   // jede Tuete zum Special-Preis, daneben der Einzelpreis gestrichen und die
   // Schilder. Ausserhalb der Laufzeit ist ws null: Stand wie vorher.
-  const ws = weihnachtsspecial(produkt?.handle, variante, marktLand);
+  const wsKasse = useWeihnachtsKasse();
+  const ws = weihnachtsspecial(produkt?.handle, variante, marktLand, wsKasse);
   if (ws) {
     return (
       <div className="cc-kachel-preis" data-weihnachtsspecial="">
@@ -77,7 +79,7 @@ export function KachelPreis({produkt, staffelKasse = produkt?.kachelKasse ?? nul
             den schmalen Sortenkacheln bei 390 px 88 px ueber den Rand
             (sicht-tor, Abnahme 20.12.2026). Das Wort steht deshalb als
             umbrechbare rote Zeile darunter. */}
-        <PreisSchilder preis={ws.preisNum} vergleich={ws.vorherNum} waehrung="EUR" />
+        <PreisSchilder preis={ws.preisNum} vergleich={ws.vorherNum} waehrung={ws.waehrung} />
         <span className="cc-kachel-preis-hinweis">
           <strong className="cc-weihnachtsspecial-wort">{ws.schild}</strong>
           {' · pro Tüte'}

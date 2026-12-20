@@ -7,6 +7,7 @@ import {faqPageJsonLdString} from '~/crystal-spiegel/lib/faq-schema';
 import {useMarktLand} from '~/lib/markt-land';
 import {cacaoPricing} from '~/crystal-spiegel/components/CacaoProductForm';
 import {weihnachtsspecial} from '~/crystal-spiegel/lib/weihnachtsspecial';
+import {useWeihnachtsKasse} from '~/crystal-spiegel/lib/weihnachtsspecial-kasse';
 import {
   KUNDENFRAGEN,
   SORTENVERGLEICH,
@@ -175,6 +176,7 @@ export function Geraetevergleich({
  */
 export function Sortenvergleich({handle, varianten = null, eigeneVariante = null}) {
   const land = useMarktLand();
+  const wsKasse = useWeihnachtsKasse();
   const spalten = sortenSpalten(handle, {varianten: varianten || {}, eigeneVariante});
   if (spalten.length < 2) return null;
   const z = SORTENVERGLEICH.zeilen;
@@ -201,7 +203,7 @@ export function Sortenvergleich({handle, varianten = null, eigeneVariante = null
           // auch im Sortenvergleich der Special-Preis mit durchgestrichenem
           // Normalpreis; ausserhalb der Laufzeit ist ws null, Zeile wie vorher.
           const ws = s.variante?.price?.amount
-            ? weihnachtsspecial(s.handle, s.variante, land)
+            ? weihnachtsspecial(s.handle, s.variante, land, wsKasse)
             : null;
           const bild = (
             <CdnBild

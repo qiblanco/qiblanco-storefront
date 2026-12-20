@@ -6,6 +6,7 @@ import {useDragSwipe} from '~/components/reusables/useDragSwipe';
 import {KachelPreis} from '~/crystal-spiegel/components/KachelPreis';
 import {useMarktLand} from '~/lib/markt-land';
 import {weihnachtsspecial} from '~/crystal-spiegel/lib/weihnachtsspecial';
+import {useWeihnachtsKasse} from '~/crystal-spiegel/lib/weihnachtsspecial-kasse';
 import {SORTEN} from '~/crystal-spiegel/lib/sorten-profil';
 import {KAKAO_KENNZAHLEN} from '~/crystal-spiegel/lib/kakao-zone';
 
@@ -288,14 +289,17 @@ function wortmarkeSizes(marke) {
 function Folie({sorte, index, aktiv, produkt, onVergleich}) {
   const profil = SORTEN[sorte];
   // WEIHNACHTSSPECIAL Awake (Elina EL-20261219-76c5f2de, bis 31.12.2026):
-  // roter Knopf "39 € Weihnachtsspecial" statt "Awake kaufen". Ausserhalb
+  // roter Knopf. Der Knopf BEHAELT seinen normalen Text "Awake kaufen", nur
+  // die Farbe ist rot (Korrektur Elina EL-20261220-d0a93513). Ausserhalb
   // der Laufzeit ist ws null: Knopf wie vorher.
   const marktLand = useMarktLand();
+  const wsKasse = useWeihnachtsKasse();
   const ws = produkt
     ? weihnachtsspecial(
         produkt.handle,
         {price: produkt.priceRange?.minVariantPrice},
         marktLand,
+        wsKasse,
       )
     : null;
   const marke = profil.wortmarke;
@@ -343,7 +347,7 @@ function Folie({sorte, index, aktiv, produkt, onVergleich}) {
                 className="btn--primary cc-folie__knopf cc-weihnachtsspecial-knopf"
                 href={profil.pfad}
               >
-                {ws.knopfText}
+                {profil.name} kaufen
               </a>
             ) : (
               <a className="btn--primary cc-folie__knopf" href={profil.pfad}>
