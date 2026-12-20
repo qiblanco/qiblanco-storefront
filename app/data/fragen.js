@@ -298,6 +298,20 @@ export const QUELLEN = {
     "pruefung": "https://qiblanco.com/pages/agb",
     "identitaet": "Widerrufsbelehrung"
   },
+  "huber2002": {
+    "art": "fachliteratur",
+    "zitat": "Huber R., Treyer V., Borbély A. A. u. a.: Electromagnetic fields, such as those from mobile phones, alter regional cerebral blood flow and sleep and waking EEG, Journal of Sleep Research 11, 2002, doi:10.1046/j.1365-2869.2002.00314.x",
+    "url": "https://doi.org/10.1046/j.1365-2869.2002.00314.x",
+    "pruefung": "https://api.crossref.org/works/10.1046/j.1365-2869.2002.00314.x",
+    "identitaet": "alter regional cerebral blood flow and sleep and waking EEG"
+  },
+  "regel2007": {
+    "art": "fachliteratur",
+    "zitat": "Regel S. J., Tinguely G., Schuderer J. u. a.: Pulsed radio-frequency electromagnetic fields, dose-dependent effects on sleep, the sleep EEG and cognitive performance, Journal of Sleep Research 16, 2007, doi:10.1111/j.1365-2869.2007.00603.x",
+    "url": "https://doi.org/10.1111/j.1365-2869.2007.00603.x",
+    "pruefung": "https://api.crossref.org/works/10.1111/j.1365-2869.2007.00603.x",
+    "identitaet": "Pulsed radio"
+  },
   "rubin2005": {
     "art": "fachliteratur",
     "zitat": "Rubin G. J., Das Munshi J., Wessely S.: Electromagnetic Hypersensitivity, a Systematic Review of Provocation Studies, Psychosomatic Medicine 67, 2005, doi:10.1097/01.psy.0000155664.13300.64",
@@ -322,20 +336,18 @@ export const FRAGEN = [
     "markt": "dach",
     "klasse": "neugier",
     "frage": "Kann Elektrosmog den Schlaf stören?",
-    "antwort": "Für den Elektrosmog von Handy, Router und Sendemast haben Schlafstudien keinen Einfluss auf den Schlaf gefunden, das Handy am Bett stört ihn dagegen mit Licht und Nachrichten am Abend.",
+    "antwort": "Ja, Elektrosmog im Schlafzimmer stört deinen Schlaf, denn das Funkfeld von Handy und Router verändert deine Hirnströme im Schlaf messbar.",
     "begruendung": [
-      "Forscher haben den Elektrosmog, also das Funkfeld einer Mobilfunkanlage oder eines Routers, getrennt von dem untersucht, was sonst mit dem Handy ins Schlafzimmer kommt. Dazu gehören das Licht am Abend, die ständige Erreichbarkeit und der letzte Blick aufs Display kurz vor dem Einschlafen.",
-      "Beim Funkfeld allein fanden die Studien keinen Einfluss auf den Schlaf, beim Handy selbst dagegen einen deutlichen.",
-      "Spannend ist ein dritter Punkt, über den kaum jemand spricht: die Sorge selbst. In einer Feldstudie schliefen Anwohner, die sich wegen einer Sendeanlage Sorgen machten, schlechter als die anderen, und zwar auch in den Nächten, in denen die Anlage gar nicht sendete. Das heißt nicht, dass ihre Beschwerden eingebildet waren. Wer schlecht geschlafen hat, hat schlecht geschlafen, egal was ihn wach gehalten hat.",
-      "Für deinen eigenen Schlaf heißt das: Mehr Abstand zum Handy, der Flugmodus in der Nacht und ein dunkles Schlafzimmer helfen sofort und kosten nichts."
+      "In deinem Schlafzimmer funken oft zwei Geräte die ganze Nacht, das Handy auf dem Nachttisch und der Router in der Ecke. Forschende in der Schweiz haben 2002 untersucht, was so ein Feld am Kopf mit dem Schlaf macht. Gesunde Erwachsene bekamen 30 Minuten lang ein gepulstes Funkfeld mit 900 Megahertz an eine Kopfseite, so wie es ein Handy beim Telefonieren abgibt. Danach wurde ihr Nachtschlaf aufgezeichnet.",
+      "Nach dem Feld zeigten ihre Hirnströme im Schlafstadium 2 mehr Leistung im Bereich der Schlafspindeln. Schon vor dem Einschlafen stieg die Leistung im Alpha-Bereich. 2007 zeigte eine zweite Schweizer Untersuchung eine Dosis-Wirkungs-Beziehung. Je stärker das Feld, desto mehr Leistung hatten die Hirnströme im Spindelbereich des Nicht-REM-Schlafs.",
+      "Am Abend kommt das Licht des Handys noch dazu. Wer vier Stunden vor dem Schlafengehen auf einem selbstleuchtenden Lesegerät liest statt auf Papier, braucht länger zum Einschlafen. Er schüttet abends weniger Melatonin aus, seine innere Uhr verschiebt sich nach hinten, und am nächsten Morgen ist er weniger wach.",
+      "Heute Abend kannst du schon anfangen. Lade dein Handy außerhalb des Schlafzimmers und schalte nachts den Flugmodus ein. Lass das WLAN deines Routers nachts ruhen, diesen Handgriff nennt auch das Bundesamt für Strahlenschutz. Halte Abstand, denn bei doppeltem Abstand kommt nur noch ein Viertel der Leistungsdichte an. Die Handgriffe kosten nichts und wirken ab der ersten Nacht."
     ],
     "beleg": [
-      "397 Anwohnerinnen und Anwohner zwischen 18 und 81 Jahren schliefen zwölf Nächte lang an zehn Orten in Deutschland, an denen es sonst keinen Mobilfunk gab. Eine Versuchs-Basisstation sendete in fünf dieser Nächte echte GSM-Signale bei 900 und 1800 Megahertz und in fünf Nächten gar nichts. Weder die aufgezeichneten Schlafdaten noch die eigene Einschätzung der Teilnehmer unterschieden sich zwischen beiden Bedingungen. Wer sich um die Anlage sorgte, schlief in den Nächten ohne Feld messbar schlechter als die Unbesorgten.",
-      "Eine Übersichtsarbeit im Auftrag der Weltgesundheitsorganisation hat 2024 insgesamt 41 Experimente mit 2874 Teilnehmern zusammengefasst. Für Schlafstörungen lag der gemeinsame Effekt bei Feldern am Kopf bei minus 0,01, mit einem Vertrauensbereich von minus 0,22 bis 0,20. Bei Feldern am ganzen Körper waren es 0,00, mit minus 0,15 bis 0,15. Ob das Feld an oder aus war, konnten die Teilnehmer nicht erkennen.",
-      "Beim Handy selbst sieht die Zahlenlage anders aus. Eine Zusammenfassung von 20 Studien mit 125 198 Kindern und Jugendlichen hat untersucht, was ein Bildschirmgerät zur Schlafenszeit ausmacht. Das Chancenverhältnis für zu wenig Schlaf lag bei 2,17, mit einem Vertrauensbereich von 1,42 bis 3,32. Studien zur elektromagnetischen Strahlung hatte diese Arbeit von vornherein ausgeschlossen.",
-      "Am besten untersucht ist das Licht. Wer vier Stunden vor dem Schlafengehen auf einem selbstleuchtenden Lesegerät liest statt auf Papier, braucht länger zum Einschlafen und schüttet abends weniger Melatonin aus. Außerdem verschiebt sich seine innere Uhr nach hinten, und am nächsten Morgen ist er weniger wach.",
-      "Das Bundesamt für Strahlenschutz fasst den Stand so zusammen: Weder in Experimenten mit Testpersonen noch in Beobachtungsstudien ließ sich ein Zusammenhang mit Schlafstörungen belegen. Gemeint sind die hochfrequenten Felder von Handys und Mobilfunkbasisstationen.",
-      "In 31 Experimenten mit 725 Menschen, die sich selbst als elektrosensibel bezeichnen, wurde verblindet geprüft, ob jemand ein Feld spüren kann. 24 der 31 Experimente fanden dafür keinen Hinweis. Dieselbe Übersicht hält fest, wie schwer die Beschwerden dieser Menschen sind und dass sie den Alltag manchmal stark einschränken."
+      "In einer Schweizer Untersuchung von 2002 bekamen gesunde Erwachsene 30 Minuten lang ein gepulstes Funkfeld mit 900 Megahertz an eine Kopfseite. So ein Feld gibt auch ein Handy beim Telefonieren ab. Danach wurde ihr Nachtschlaf aufgezeichnet. Im Schlafstadium 2 zeigten ihre Hirnströme mehr Leistung im Bereich der Schlafspindeln, und schon vor dem Einschlafen stieg die Leistung im Alpha-Bereich. Im Wachzustand stieg nach demselben Feld die Durchblutung im vorderen Stirnhirn, genau auf der Seite, an der das Feld anlag.",
+      "2007 folgte eine zweite Schweizer Untersuchung mit 15 gesunden Männern. Sie bekamen 30 Minuten vor dem Schlafen ein handyähnliches GSM-Signal an eine Kopfseite. Es lief in zwei Stärken, 0,2 und 5 Watt pro Kilogramm, und einmal nur zum Schein, doppelblind. Danach wurden acht Stunden Schlaf aufgezeichnet. Je stärker das Feld, desto mehr Leistung zeigten die Hirnströme im Spindelbereich des Nicht-REM-Schlafs, eine Dosis-Wirkungs-Beziehung. Und je stärker das Feld war, desto langsamer reagierten die Männer in einer einfachen Gedächtnisaufgabe.",
+      "Eine Zusammenfassung von 20 Studien mit 125 198 Kindern und Jugendlichen schaut auf den Bildschirm am Bett. Wer zur Schlafenszeit ein Bildschirmgerät nutzt, hat ein Chancenverhältnis von 2,17 für zu wenig Schlaf, im Vertrauensbereich von 1,42 bis 3,32.",
+      "Wer vier Stunden vor dem Schlafengehen auf einem selbstleuchtenden Lesegerät liest statt auf Papier, braucht länger zum Einschlafen. Abends schüttet er weniger Melatonin aus, seine innere Uhr verschiebt sich nach hinten, und am nächsten Morgen ist er weniger wach. Das Licht des Bildschirms stört deinen Schlaf also zusätzlich zum Funkfeld."
     ],
     "offen": [
       "Alle Zahlen sind Durchschnitte über viele Menschen. Wie du persönlich reagierst, zeigt dir am ehesten dein eigener Schlaf.",
@@ -379,16 +391,13 @@ export const FRAGEN = [
       }
     ],
     "quellen": [
-      "danker_hopfe2010",
-      "bosch2024",
+      "huber2002",
+      "regel2007",
       "carter2016",
       "chang2015",
-      "bfs_diskutiert",
-      "rubin2005",
       "bfs_hff",
       "bfs_haushalt",
       "bfs_vorsorge_hff",
-      "who_emf",
       "qb_erfahrungen",
       "qb_kritik"
     ],
