@@ -33,7 +33,9 @@ const PFAD = '/pages/best-wearables-for-longevity-2027';
 const VEROEFFENTLICHT = '2026-10-27';
 // SEO-Ausbau auf den Hauptbegriff „Wearable für Langlebigkeit“ (Job
 // seo-2026-w47-l22-best-wearables-for-lon-f89f, 16.11.2026).
-const GEAENDERT = '2026-11-16';
+// FAQ „Welcher Fitnesstracker unterstützt auch Longevity?“ (Job
+// seo-2026-w51-l22-best-wearables-for-lon-f89f, 20.12.2026).
+const GEAENDERT = '2026-12-20';
 
 export function links() {
   return [{rel: 'stylesheet', href: guideStyles}];
@@ -50,8 +52,11 @@ export const meta = () => {
   // Der Titel trägt den L22-Hauptbegriff „Langlebigkeit“ (Nachbau 2026-12-02,
   // Job chm-20261129-fe2b0371-nb1): die Kürzung vom 29.11. hatte ihn gestrichen.
   const titel = 'Die besten Wearables für Langlebigkeit 2027 | Qi Blanco';
+  // Meta führt seit 20.12.2026 die gemessene Suchfrage „Welcher Fitnesstracker
+  // unterstützt auch Longevity?“ (Job seo-2026-w51-l22-best-wearables-for-lon-f89f);
+  // „Langlebigkeit“ und 2027 bleiben drin (L22-Abnahme, GEO R4).
   const beschreibung =
-    'Welches Wearable ist 2027 das beste für Langlebigkeit? Smart Ring, Uhr, Glukosesensor oder Qi Blanco: worauf du achtest und was in deinen Zellen wirkt.';
+    'Welcher Fitnesstracker unterstützt auch Longevity? Im Vergleich für Langlebigkeit 2027 messen Smart Ring, Uhr und Glukosesensor, Qi Blanco wirkt an der Zelle.';
   return [
     {title: titel},
     {name: 'description', content: beschreibung},
@@ -88,7 +93,7 @@ function artikelSchema(url) {
 
 function faqEintrag() {
   const schema = buildFaqPageJsonLd(
-    INHALT.faq.fragen.map((f) => ({q: f.frage, a: f.antwort})),
+    INHALT.faq.fragen.map((f) => ({q: f.frage, a: f.antwort_schema || f.antwort})),
     {
       inLanguage: 'de-DE',
       author: MARKE,
