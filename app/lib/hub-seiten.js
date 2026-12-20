@@ -265,7 +265,7 @@ export const WV_GRUPPEN = [
         pfad: '/pages/kann-elektrosmog-den-schlaf-stoeren',
         anker: 'Kann Elektrosmog den Schlaf stören?',
         teaser:
-          'Was Schlafstudien zum Funkfeld zeigen und warum am Abend vor allem Licht und Nachrichten des Handys stören.',
+          'Zwei Schweizer Experimente zeigen, wie handyähnlicher Funk die Hirnströme im Schlaf verändert hat, dazu drei Handgriffe, die nichts kosten.',
         weiter: ['/pages/was-ist-elektrosmog', '/pages/faq'],
       },
       {
