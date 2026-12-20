@@ -6,6 +6,7 @@ import {produktLink, BLOCK_PUBLIC} from '~/components/reusables/blockLinks';
 import {faqPageJsonLdString} from '~/crystal-spiegel/lib/faq-schema';
 import {useMarktLand} from '~/lib/markt-land';
 import {cacaoPricing} from '~/crystal-spiegel/components/CacaoProductForm';
+import {weihnachtsspecial} from '~/crystal-spiegel/lib/weihnachtsspecial';
 import {
   KUNDENFRAGEN,
   SORTENVERGLEICH,
@@ -196,6 +197,12 @@ export function Sortenvergleich({handle, varianten = null, eigeneVariante = null
           const preis = s.variante?.price?.amount
             ? cacaoPricing('1', s.variante, s.handle, land).price
             : null;
+          // WEIHNACHTSSPECIAL Awake (Elina EL-20261220-ca90b07b, bis 31.12.2026):
+          // auch im Sortenvergleich der Special-Preis mit durchgestrichenem
+          // Normalpreis; ausserhalb der Laufzeit ist ws null, Zeile wie vorher.
+          const ws = s.variante?.price?.amount
+            ? weihnachtsspecial(s.handle, s.variante, land)
+            : null;
           const bild = (
             <CdnBild
               src={s.bild}
@@ -232,7 +239,16 @@ export function Sortenvergleich({handle, varianten = null, eigeneVariante = null
               <dl className="qb-gv__merkmale">
                 <div className="qb-gv__zeile qb-gv__zeile--preis">
                   <dt>{z.preis}</dt>
-                  <dd data-qb-vergleich-preis="">{preis || '–'}</dd>
+                  <dd data-qb-vergleich-preis="">
+                    {ws ? (
+                      <>
+                        {ws.preis} <s className="CacaoPriceCompare">{ws.vorher}</s>{' '}
+                        <span className="cc-weihnachtsspecial-wort">{ws.schild}</span>
+                      </>
+                    ) : (
+                      preis || '–'
+                    )}
+                  </dd>
                 </div>
                 <div className="qb-gv__zeile">
                   <dt>{z.wofuer}</dt>

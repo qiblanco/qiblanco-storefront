@@ -45,7 +45,7 @@
     "app/crystal-spiegel/components/product-pages/SortenAufmacher.jsx": "9e590a51ebdeb9a2071ade0b71f8e0a90a3bfbc2a19e4cf3ec96d1dfa65d0917",
     "app/crystal-spiegel/components/product-pages/SortenSeite.jsx": "995502ceab6f36625ea13aaed829e349c81d2bf0e07f8f970782de3f2c147c58",
     "app/crystal-spiegel/components/reusables/AbsichtHinweis.jsx": "c839e5234868032e61861c94d6586133eaa93222f8a1fa46baea0908043efd87",
-    "app/crystal-spiegel/components/reusables/AmazonStil.jsx": "eae8e9bbc41b42fe93e2680ff5207b9bb18a5e0e1e6762a0c8bd9215a060ff75",
+    "app/crystal-spiegel/components/reusables/AmazonStil.jsx": "2583c477580341acde6de55b1e60d4bd68d295cafcca7677c4678dd8aa7c5b20",
     "app/crystal-spiegel/components/reusables/Belege.jsx": "300825f0f878f89dee10eff7674488c32cf49cd2958a6bd24ee663fef27c5629",
     "app/crystal-spiegel/components/reusables/IgTestimonialSlideshow.jsx": "c71c4d33be9d6bf4d0cb68631e84e12c7ef85f66a54128542436463e78e64846",
     "app/crystal-spiegel/components/reusables/KakaoTiefe.jsx": "da5b83406ed0567a84f8e9527805379b6fcd32560f90f4c4bd99893d708f1b3f",
@@ -115,7 +115,7 @@
     "components",
     "utilities"
   ],
-  "quelle_commit": "d3b52f25e181ed41d167e693e554f49120f5e740",
+  "quelle_commit": "9a28068841f5fa591a956c35acee88726b90c5d2",
   "quelle_repo": "crystal-cacao-node/repo",
   "seiten": {
     "awake": {
