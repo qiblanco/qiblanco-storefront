@@ -234,15 +234,15 @@ export function fragen(preis) {
     {
       id: 'was-ist-healy',
       q: 'Was ist das Healy Frequenzgerät?',
-      a: 'Healy ist ein kleines Gerät von Healy World. Es gibt Mikrostrom-Frequenzprogramme ab und wird über die Healy App auf dem Smartphone gesteuert, ob Apple oder Android, verbunden per Bluetooth. Der Strom gelangt über Klebeelektroden oder ein Armband an deine Haut. Healy Discover ist 55 × 57 × 13 mm groß und wiegt 32 g. Im Akku stecken 145 mAh, dazu kommen mehr als 60 Programme in 7 Gruppen. Unser QiOne® 2 Pro kommt ganz ohne Strom, Akku und App aus.',
+      a: 'Healy ist ein kleines Gerät von Healy World, das du am Körper trägst. Es gibt Frequenzprogramme als Mikrostrom an die Haut ab, per Klebeelektroden oder Armband. Das passende Programm wählst du in der Healy App auf deinem Smartphone. Die Edition Healy Discover hat über 60 Programme in 7 Gruppen. Der Akku lädt per USB. Unser QiOne® 2 Pro braucht weder Strom noch Akku, auch keine App.',
     },
     {
       id: 'preis',
       q: 'Wie viel kostet ein Healy?',
       a:
-        'Ein Healy kostet je nach Edition zwischen 820 € und 4.545 €. Am günstigsten ist Healy Discover mit 820 €, es folgen Healy Evolve mit 1.610 € und Healy Pro mit 2.600 €, ganz oben liegt Healy Obsidian mit 4.545 €. ' +
-        `Der Healy Shop Europa zeigte uns am ${STAND} finnische Mehrwertsteuer, also haben wir auf 19 % deutsche umgerechnet. ` +
-        'Weitere Programmgruppen gibt es einzeln oder im Monatsabo ab 15,47 €. ' +
+        'Healy Discover ist mit 820 € die günstigste Edition. Danach kommen Healy Evolve für 1.610 € und Healy Pro für 2.600 €, ganz oben steht Healy Obsidian mit 4.545 €. ' +
+        `Ein Healy kostet dich also je nach Edition zwischen 820 € und 4.545 €. Alle Preise gelten mit 19 % deutscher Mehrwertsteuer, Stand ${STAND}. ` +
+        'Weitere Programmgruppen kaufst du einzeln dazu oder im Monatsabo ab 15,47 € im Monat. ' +
         (preis
           ? `Der QiOne® 2 Pro kostet ${preis}, einmal bezahlt und ohne Folgekosten.`
           : 'Den QiOne® 2 Pro bezahlst du einmal und ohne Folgekosten, den Preis nennt seine Produktseite.'),
@@ -250,7 +250,7 @@ export function fragen(preis) {
     {
       id: 'healy-kaufen',
       q: 'Wo kann ich Healy kaufen?',
-      a: "Healy kaufst du im eigenen Online-Shop des Herstellers, dem Healy Shop Europa unter eu.healy.shop. Dort gibt es Healy Discover, Healy Evolve, Healy Pro und Healy Obsidian, dazu die Programmgruppen. Widerrufsrecht: 14 Tage ab Erhalt. Unseren QiOne® 2 Pro gibt's direkt bei uns auf qiblanco.com, mit 20 Tagen Rückgabe ab Ankunft.",
+      a: "Healy kaufst du direkt im eigenen Online-Shop des Herstellers, im Healy Shop Europa unter eu.healy.shop. Dort gibt's die Editionen Healy Discover, Healy Evolve, Healy Pro und Healy Obsidian plus die Programmgruppen. Nach Erhalt hast du 14 Tage Widerrufsrecht. Unseren QiOne® 2 Pro bestellst du direkt auf qiblanco.com und kannst ihn bis 20 Tage nach Ankunft zurückschicken.",
     },
     {
       id: 'aufladen',
