@@ -5,6 +5,7 @@ import {AddToCartButton} from '~/crystal-spiegel/components/AddToCartButton';
 import {useAside} from '~/components/Aside';
 import {cacaoSizeOptions} from '~/crystal-spiegel/components/CacaoProductForm';
 import {useMarktLand} from '~/lib/markt-land';
+import {weihnachtsspecial} from '~/crystal-spiegel/lib/weihnachtsspecial';
 
 /**
  * KAUFLEISTE — mobil (bis 749 px, designstandard mobil_bis_px), klebend am
@@ -103,11 +104,19 @@ export function Kaufleiste({selectedVariant, handle, quantity, staffelKasse = nu
 
   if (!option) return null;
   const kaufbar = Boolean(selectedVariant?.availableForSale);
+  // WEIHNACHTSSPECIAL Awake (Elina EL-20261219-76c5f2de, bis 31.12.2026 nach
+  // EL-20261220-ca90b07b): derselbe rote Knopf wie im Kauf-Block. Ausserhalb
+  // der Laufzeit ist ws null und die Leiste ist wie vorher.
+  const ws = weihnachtsspecial(handle, selectedVariant, marktLand);
 
   return (
     <>
       <div className="cc-kaufleiste-mass" aria-hidden="true" ref={mass} />
-      <div className="cc-kaufleiste" data-cc-kaufleiste="" hidden={!zeigen}>
+      <div
+        className={`cc-kaufleiste${ws ? ' cc-weihnachtsspecial-knopf' : ''}`}
+        data-cc-kaufleiste=""
+        hidden={!zeigen}
+      >
         <p className="cc-kaufleiste__preis">{option.kurz}</p>
         <AddToCartButton
           disabled={!kaufbar}
