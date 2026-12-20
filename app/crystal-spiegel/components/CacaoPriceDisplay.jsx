@@ -4,6 +4,7 @@ import {cacaoPricing} from './CacaoProductForm';
 import {useMarktLand} from '~/lib/markt-land';
 import {PreisSchilder} from '~/components/reusables/PreisSchild';
 import {weihnachtsspecial} from '~/crystal-spiegel/lib/weihnachtsspecial';
+import {useWeihnachtsKasse} from '~/crystal-spiegel/lib/weihnachtsspecial-kasse';
 
 /**
  * Preis-Anzeige der Kakao-Mengenstaffel — DYNAMISCH aus dem API-Preis der
@@ -48,7 +49,8 @@ export function CacaoPriceDisplay({quantity, selectedVariant, handle, staffelKas
   // jede Tuete kostet den Special-Preis, gleich welche Menge; Schilder
   // "−49 %" und "Weihnachtsspecial" statt "−30 %"/"Bestseller". Ausserhalb
   // der Laufzeit ist ws null und unten laeuft unveraendert der Stand vorher.
-  const ws = weihnachtsspecial(handle, selectedVariant, marktLand);
+  const wsKasse = useWeihnachtsKasse();
+  const ws = weihnachtsspecial(handle, selectedVariant, marktLand, wsKasse);
   if (ws) {
     return (
       <div className="Bestseller-Price" data-weihnachtsspecial="">
@@ -59,7 +61,7 @@ export function CacaoPriceDisplay({quantity, selectedVariant, handle, staffelKas
         <PreisSchilder
           preis={ws.preisNum}
           vergleich={ws.vorherNum}
-          waehrung={pricing.waehrung}
+          waehrung={ws.waehrung}
           auszeichnung={ws.schild}
         />
         <div className="CacaoPricePer100g">
