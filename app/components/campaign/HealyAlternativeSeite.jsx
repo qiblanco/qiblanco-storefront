@@ -36,7 +36,13 @@ import {KOERPER_SPERRE, istSchemaSicher} from '~/lib/koerpersperre';
  *
  * QUELLEN DER AUSSAGEN:
  *  - Healy: NUR Healys eigener Shop eu.healy.shop/de, abgerufen 2026-10-07
- *    (Belege im Segmentordner segmente/s04/belege/healy-quellen-*.json).
+ *    (Belege im Segmentordner segmente/s04/belege/healy-quellen-*.json),
+ *    erneut abgerufen 2026-12-20 (Textauszüge in claude-jobs/seo-2026-w51-
+ *    l22-healy-alternative-75f9-seite-auf-platz-4-20-mit-nac/quellen/q1-q7.txt):
+ *    Preise, Gerätedaten, Lieferumfang, Abo, Rückgabe und Startseite
+ *    unverändert bestätigt. Nur die Kasse (Quelle 6, Empfehlungslink) bleibt
+ *    auf dem Stand vom 2026-10-07 (`STAND_KASSE`): mit leerem Warenkorb leitet
+ *    sie heute auf den Warenkorb um, die Angabe war nicht neu abrufbar.
  *    Gerätart, App, Lieferumfang, Preisrahmen, Abo, Rückgabe, Vertriebsweg.
  *    Keine Wertung, keine Aussage über Healys Wirkung, keine Indikationen.
  *  - Qi Blanco: _design/gorgias-fact-gate/fakten-basis.yaml (Fakten zu
@@ -50,14 +56,25 @@ import {KOERPER_SPERRE, istSchemaSicher} from '~/lib/koerpersperre';
  *    (Discover 864,79 -> 820, Obsidian 4.793,26 -> 4.545). Der Rechenweg steht
  *    sichtbar in der Quellenzeile unter der Tabelle.
  *
+ * FRAGEN AUS DER GOOGLE-SUCHE (2026-12-20, Job seo-2026-w51-l22-healy-
+ * alternative-75f9): Google zeigt zu „Healy Alternative" unter „Ähnliche
+ * Fragen" „Wie viel kostet ein Healy?", „Wo kann ich Healy kaufen?" und
+ * „Welche Wirkung hat der Healy?" (Erhebung 2026-12-17). Die ersten beiden
+ * und „Was ist das Healy Frequenzgerät?" stehen wörtlich in `fragen()`,
+ * belegt aus Healys Shop. Die Wirkungsfrage beantwortet die Seite nicht
+ * (siehe oben: keine Aussage über Healys Wirkung). Abnahmeprobe:
+ * claude-jobs/<Job>/vertrag/probe_healy_paa.py.
+ *
  * WER DEN TEXT ÄNDERT, ZIEHT `GEAENDERT` NACH. Wer eine Healy-Angabe ändert,
  * ruft sie neu bei Healy ab und zieht `STAND` und das Abrufdatum der Quelle mit.
  */
 
 export const PFAD = '/pages/healy-alternative';
 const VEROEFFENTLICHT = '2026-10-07';
-const GEAENDERT = '2026-11-10';
-const STAND = '7. Oktober 2026';
+const GEAENDERT = '2026-12-20';
+const STAND = '20. Dezember 2026';
+/** Die Kasse (Quelle 6) war am 20.12. nicht neu abrufbar, ihre Angabe bleibt auf dem ersten Abruf. */
+const STAND_KASSE = '7. Oktober 2026';
 
 export const SEITE = {
   pfad: PFAD,
@@ -215,19 +232,30 @@ export function fragen(preis) {
       a: 'Healy ist ein kleines Gerät mit Akku für Mikrostrom-Frequenz-Programme. Du wählst die Programme in einer App aus, zum Lieferumfang gehören Anschlusskabel, Klebeelektroden und Armbänder. Der QiOne® 2 Pro ist ein Anhänger aus Chirurgenstahl mit einem Chip aus 750er Gold, er hat keine Elektronik, und du trägst ihn einfach den ganzen Tag.',
     },
     {
-      id: 'aufladen',
-      q: 'Muss man den QiOne® 2 Pro aufladen?',
-      a: 'Nein. Der QiOne® 2 Pro hat keinen Akku und keine Elektronik und braucht deshalb nie eine Steckdose. Er hat auch keine Verschleißteile, und es kommen keine Folgekosten auf dich zu.',
+      id: 'healy-geraet',
+      q: 'Was ist das Healy Frequenzgerät?',
+      a: 'Healy ist ein kleines Gerät von Healy World. Es gibt Mikrostrom-Frequenzprogramme ab und wird über die Healy App auf dem Smartphone gesteuert, ob Apple oder Android, verbunden per Bluetooth. Der Strom gelangt über Klebeelektroden oder ein Armband an deine Haut. Healy Discover ist 55 × 57 × 13 mm groß und wiegt 32 g. Im Akku stecken 145 mAh, dazu kommen mehr als 60 Programme in 7 Gruppen. Unser QiOne® 2 Pro kommt ganz ohne Strom, Akku und App aus.',
     },
     {
       id: 'preis',
-      q: 'Was kostet Healy im Vergleich zum QiOne® 2 Pro?',
+      q: 'Wie viel kostet ein Healy?',
       a:
-        `Healy-Editionen kosten ab 820 € (Healy Discover), die größte ab 4.545 € (Healy Obsidian), gerechnet mit 19 % Mehrwertsteuer aus den Preisen im Healy Shop Europa, Stand ${STAND}. ` +
-        'Weitere Programmgruppen gibt es einzeln oder im Monatsabo. ' +
+        'Ein Healy kostet je nach Edition zwischen 820 € und 4.545 €. Am günstigsten ist Healy Discover mit 820 €, es folgen Healy Evolve mit 1.610 € und Healy Pro mit 2.600 €, ganz oben liegt Healy Obsidian mit 4.545 €. ' +
+        `Der Healy Shop Europa zeigte uns am ${STAND} finnische Mehrwertsteuer, also haben wir auf 19 % deutsche umgerechnet. ` +
+        'Weitere Programmgruppen gibt es einzeln oder im Monatsabo ab 15,47 €. ' +
         (preis
           ? `Der QiOne® 2 Pro kostet ${preis}, einmal bezahlt und ohne Folgekosten.`
           : 'Den QiOne® 2 Pro bezahlst du einmal und ohne Folgekosten, den Preis nennt seine Produktseite.'),
+    },
+    {
+      id: 'healy-kaufen',
+      q: 'Wo kann ich Healy kaufen?',
+      a: "Healy kaufst du im eigenen Online-Shop des Herstellers, dem Healy Shop Europa unter eu.healy.shop. Dort gibt es Healy Discover, Healy Evolve, Healy Pro und Healy Obsidian, dazu die Programmgruppen. Widerrufsrecht: 14 Tage ab Erhalt. Unseren QiOne® 2 Pro gibt's direkt bei uns auf qiblanco.com, mit 20 Tagen Rückgabe ab Ankunft.",
+    },
+    {
+      id: 'aufladen',
+      q: 'Muss man den QiOne® 2 Pro aufladen?',
+      a: 'Nein. Der QiOne® 2 Pro hat keinen Akku und keine Elektronik und braucht deshalb nie eine Steckdose. Er hat auch keine Verschleißteile, und es kommen keine Folgekosten auf dich zu.',
     },
     {
       id: 'duschen-sauna',
@@ -258,7 +286,7 @@ export const QUELLEN = [
   {titel: 'Healy für ganzheitliche Gesundheit: Gerät, App und Programmgruppen', von: 'Healy World', url: 'https://eu.healy.shop/de/healy-for-holistic-health/'},
   {titel: 'Healy Programmgruppen, Preise im Abo', von: 'Healy World', url: 'https://eu.healy.shop/de/produkt-kategorie/programmgruppen/'},
   {titel: 'Healy Rückgaberecht', von: 'Healy World', url: 'https://eu.healy.shop/de/rueckgaberecht/'},
-  {titel: 'Healy Kasse: Kauf mit Empfehlungslink', von: 'Healy World', url: 'https://eu.healy.shop/de/checkout/'},
+  {titel: 'Healy Kasse: Kauf mit Empfehlungslink', von: 'Healy World', url: 'https://eu.healy.shop/de/checkout/', abgerufen: STAND_KASSE},
   {titel: 'Healy World Startseite: Angabe zu den Studien, Gerät kompakt und tragbar', von: 'Healy World', url: 'https://eu.healy.shop/de/'},
   {titel: 'QiOne® 2 Pro: Material, Tragen und Preis', von: 'Qi Blanco', to: '/products/qione-2-pro'},
   {titel: 'Studie Immunzellen, Japan Journal of Medicine 2021, DOI 10.31488/JJM.165', von: 'Dartsch Scientific Institut', to: '/pages/studie-immunzellen'},
@@ -422,7 +450,8 @@ export function HealyAlternativeSeite({products = []}) {
         <div className="hea__inhalt hea__inhalt--breit">
           <h2>Healy und QiOne® 2 Pro im Vergleich</h2>
           <p className="hea__einleitung">
-            Die Angaben zu Healy stammen aus dem Shop von Healy World, abgerufen am {STAND}.
+            Die Angaben zu Healy stammen aus dem Shop von Healy World, abgerufen am {STAND}, die Angabe
+            zum Kauf am {STAND_KASSE}.
           </p>
           <table className="hea__tabelle">
             <thead>
@@ -458,7 +487,8 @@ export function HealyAlternativeSeite({products = []}) {
             </tbody>
           </table>
           <p className="hea__quelle">
-            Quellen zu Healy sind sieben Seiten von eu.healy.shop, abgerufen am {STAND}. Die Healy-Preise
+            Quellen zu Healy sind sieben Seiten von eu.healy.shop, abgerufen am {STAND}, die Kasse am{' '}
+            {STAND_KASSE}. Die Healy-Preise
             sind mit 19 % deutscher Mehrwertsteuer gerechnet. Der Shop zeigte bei unserem Abruf Preise mit
             25,5 % finnischer Steuer, bei Healy Discover 864,79 € mit 175,71 € Steuer. Den Preis des
             QiOne® 2 Pro nennt unser Shop tagesaktuell.
@@ -553,7 +583,7 @@ export function HealyAlternativeSeite({products = []}) {
                 ) : (
                   <Link to={q.to}>{q.titel}</Link>
                 )}
-                {q.url ? `, ${q.von}, abgerufen am ${STAND}` : `, ${q.von}`}
+                {q.url ? `, ${q.von}, abgerufen am ${q.abgerufen || STAND}` : `, ${q.von}`}
               </li>
             ))}
           </ol>
