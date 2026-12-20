@@ -131,7 +131,7 @@ export const THE_ALPHA_FAQ = [
     frage: 'Was ist, wenn er nicht zu mir passt?',
     antwort: [
       'Dann gibst du ihn zurück. Ab Erhalt hast du 20 Tage, um den Qi Alpha® in Ruhe zu erleben. Passt er nicht zu dir, bekommst du den vollen Kaufpreis zurück.',
-      'Wir versenden im Januar 2027 kostenlos und voll versichert, nach der finalen Politur von Hand.',
+      'Wir versenden bis März 2027 kostenlos und voll versichert, nach der finalen Politur von Hand.',
     ],
   },
   {
