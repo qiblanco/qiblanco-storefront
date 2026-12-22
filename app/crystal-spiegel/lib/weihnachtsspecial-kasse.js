@@ -1,6 +1,6 @@
 // ERZEUGT von crystal-cacao-node/bin/spiegel-nachzug aus crystal-cacao-node/repo/app/lib/weihnachtsspecial-kasse.js
 // NICHT VON HAND AENDERN: die Quelle ist crystal-cacao.com, Herkunft in SPIEGEL.json.
-import {useRouteLoaderData} from '~/crystal-spiegel-rahmen/router';
+import {useLoaderData, useRouteLoaderData} from '~/crystal-spiegel-rahmen/router';
 
 /**
  * Kassenbetrag EINER Awake-Tuete im Markt des Besuchers, aus den
@@ -9,12 +9,20 @@ import {useRouteLoaderData} from '~/crystal-spiegel-rahmen/router';
  * weil weihnachtsspecial.js frameworkfrei bleibt (wie markt-land.js neben
  * markt-pricing.js).
  *
- * FAIL-CLOSED: fehlt der Wert (EUR-Markt, Ende der Laufzeit, Fehler, Spiegel
- * ohne diesen Loader), ist er null, und im Ausland bleibt der Stand vorher.
+ * ZWEI QUELLEN: hier liefert den Wert der root-Loader. Im Spiegel auf
+ * qiblanco.com läuft diese Datei unter dessen root.jsx, die ihn nicht kennt;
+ * dort legen ihn die Hüllen der Spiegel-Seiten in ihre eigenen Loaderdaten
+ * (qiblanco app/crystal-spiegel-rahmen/wirt-daten.js), damit keine andere
+ * Seite des Ladens dafür rechnet. `spiegel-nachzug vergleiche` prüft, dass
+ * eine der beiden Quellen das Feld dort trägt.
+ *
+ * FAIL-CLOSED: fehlt der Wert (EUR-Markt, Ende der Laufzeit, Fehler), ist er
+ * null, und im Ausland bleibt der Stand vorher.
  *
  * @returns {{waehrung: string, land: string, zeileNetto: number}|null}
  */
 export function useWeihnachtsKasse() {
   const root = useRouteLoaderData('root');
-  return root?.weihnachtsKasse || null;
+  const route = useLoaderData();
+  return root?.weihnachtsKasse || route?.weihnachtsKasse || null;
 }

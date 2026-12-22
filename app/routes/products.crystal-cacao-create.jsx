@@ -6,6 +6,7 @@ import SpiegelProdukt, {
   meta as spiegelMeta,
 } from '~/crystal-spiegel/routes/products.crystal-cacao-create';
 import {SpiegelRahmen, spiegelStile} from '~/crystal-spiegel-rahmen/SpiegelRahmen';
+import {ladeWirtDaten} from '~/crystal-spiegel-rahmen/wirt-daten';
 
 /**
  * „CREATE“ — der dritte Reiter des Crystal-Bereichs, ein 1:1-Spiegel der
@@ -37,7 +38,8 @@ export async function loader(args) {
   if (kakaoZiel) {
     throw redirect(kakaoZiel, {status: 302, headers: {'Cache-Control': 'no-store'}});
   }
-  return spiegelLoader(args);
+  const [daten, wirtDaten] = await Promise.all([spiegelLoader(args), ladeWirtDaten(args)]);
+  return {...daten, ...wirtDaten};
 }
 
 export default function CrystalCacaoCreate() {
