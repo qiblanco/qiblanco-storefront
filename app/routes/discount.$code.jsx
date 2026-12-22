@@ -36,7 +36,9 @@ export async function loader({request, context, params}) {
     result: await cart.updateDiscountCodes([code]),
   });
   // Ein Code mit Einzelweg löst ein liegendes Kakao-Set auf (kakao-set-zeile.server.js).
-  const result = istKakaoEinzelwegCode(code)
+  // Während der Aktion kann ein Partnercode umgekehrt das Set günstiger machen.
+  const aktion = weihnachtsspecialZeitAktiv();
+  const result = istKakaoEinzelwegCode(code) || aktion
     ? await legeKakaoSetZeile({
         cart,
         storefront,
@@ -44,7 +46,7 @@ export async function loader({request, context, params}) {
         action: 'DiscountCodesUpdate',
         result: gesetzt,
         codeWirkt: true,
-        aktion: weihnachtsspecialZeitAktiv(),
+        aktion,
       })
     : gesetzt;
   // KASSEN-RÜCKFALL (Notfall 27.11.2026, lib/kassen-rueckfall.server.js):
