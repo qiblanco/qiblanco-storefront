@@ -160,7 +160,7 @@ export const QIBRACELET_DETAILS = Object.freeze([
   },
   // UNTERFRAGE (SERP-Test m09, Typ D2, Job 20261221-serp-test-m09-bracelet-details-d2):
   // Größe und Passform fehlten hier. Text über den Skill qiblanco-texte 2.1.2,
-  // Akte 91ac5e0021bc8bdd. Größen, Messweg und Grenzregel wie VARIANTE auf der Kaufseite
+  // Akte 12db8e382ff03ee6. Größen, Messweg und Grenzregel wie VARIANTE auf der Kaufseite
   // (product-pages/qibracelet-alpha-daten.js, der Test hält beide gleich).
   // Anteile: Bestellungen Global Deutsch-Shop 2022 bis 22.12.2026 ohne Stornos, je 100.
   // Stimme: wörtlich aus lib/googleReviewsCurated.js, Quelle benannt wie auf der Kaufseite.
@@ -169,24 +169,24 @@ export const QIBRACELET_DETAILS = Object.freeze([
     anker: 'qibracelet-aufbau-und-passform',
     titel: 'Wie ist das QiBracelet® gemacht, und passt es mir?',
     antwort:
-      'Das QiBracelet® ist ein offener Reif aus 316L, dem Implantatstahl der Orthopädie, und in seinem Ende sitzt der Gitterchip® aus 750er Gold. In S, M und L passt der Reif an 4,5 bis 7,5 cm breite Handgelenke, und mit beiden Händen drückst du ihn enger oder weiter.',
+      'Das QiBracelet® ist ein offener Reif. Du drückst ihn mit beiden Händen enger oder weiter, bis er gut an deinem Handgelenk sitzt. Er besteht aus 316L, dem Implantatstahl der Orthopädie, und im Ende liegt der Gitterchip® aus 750er Gold.',
     teile: [
       {
         titel: 'So misst du dein Handgelenk',
         absaetze: [
-          'Leg ein Lineal an die breiteste Stelle deines Handgelenks, dort, wo du an beiden Seiten die Knöchel spürst. Lies die Breite auf den halben Zentimeter genau ab.',
+          'Du brauchst nur ein Lineal. Leg es an der breitesten Stelle an, da, wo du auf beiden Seiten die Knöchel spürst, und lies die Breite auf den halben Zentimeter genau ab.',
         ],
       },
       {
         titel: 'Welche Größe dir passt',
         absaetze: [
-          'Misst du 4,5 bis 5 cm, nimmst du S. Bei 6 cm passt M, bei 7 bis 7,5 cm L. Liegst du mit 5,5 oder 6,5 cm dazwischen, nimm die kleinere Größe, dann sitzt der Reif eng am Handgelenk.',
+          'Es gibt den Reif in S, M und L, für Handgelenke von 4,5 bis 7,5 cm Breite. Bei 4,5 bis 5 cm passt dir S, bei 6 cm M und bei 7 bis 7,5 cm L. Du liegst mit 5,5 oder 6,5 cm dazwischen? Dann nimm die kleinere Größe, so sitzt er schön eng.',
         ],
       },
       {
         titel: 'Welche Größen andere tragen',
         absaetze: [
-          'Von 100 bestellten QiBracelet® sind 41 in S, 42 in M und 17 in L. Gezählt haben wir dafür unsere eigenen Bestellungen auf qiblanco.com, von 2022 bis Dezember 2026.',
+          'S wird fast so oft bestellt wie M: Von 100 QiBracelet®, die von 2022 bis Dezember 2026 auf qiblanco.com bestellt wurden, sind 41 in S, 42 in M und 17 in L.',
         ],
       },
       {
