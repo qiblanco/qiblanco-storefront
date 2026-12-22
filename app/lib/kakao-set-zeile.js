@@ -503,10 +503,16 @@ export function kakaoFestbetragGetroffen({land, waehrung, brutto, sets}) {
  *   UMRECHNUNG_EINHEIT_CENT je Set-Stück darüber und je Packung darunter.
  *   FESTBETRAG (festbetrag, siehe kakaoFestbetragGetroffen), ab 4 Packungen:
  *   der entschiedene Betrag ist der Anker, ohne Vergleich mit dem Einzelweg.
+ *   AKTION (aktion, z. B. Weihnachtsspecial Awake bis 31.12.2026): ein
+ *   Aktionsrabatt auf der Einzelpackung kann den Einzelweg billiger machen als
+ *   den Festbetrag (4 Awake 156 statt 213 €). Solange sie läuft, gilt der
+ *   Festbetrag nur, wenn er höchstens um seine Rundung (UMRECHNUNG_EINHEIT_CENT
+ *   je Set-Stück, 213 gegen 212,80 €) über dem Einzelweg liegt.
  *
  * @param {{packungen: number, gemischt: boolean, setCent: number,
  *   zeileCent: number, einzelZeilen: number, sortenSetCent?: number,
- *   umgerechnet?: boolean, setStueck?: number, festbetrag?: boolean}} p
+ *   umgerechnet?: boolean, setStueck?: number, festbetrag?: boolean,
+ *   aktion?: boolean}} p
  * @returns {{ok: boolean, grund: string}}
  */
 export function kakaoPreisschutz({
@@ -519,11 +525,15 @@ export function kakaoPreisschutz({
   umgerechnet,
   setStueck,
   festbetrag,
+  aktion,
 }) {
   if (!Number.isFinite(setCent) || !Number.isFinite(zeileCent)) {
     return {ok: false, grund: 'preis_unlesbar'};
   }
   if (festbetrag === true && packungen >= SET_GROESSE_MIN) {
+    if (aktion === true && setCent > zeileCent + UMRECHNUNG_EINHEIT_CENT * (setStueck || 1)) {
+      return {ok: false, grund: 'nie_teurer_als_aktion'};
+    }
     return {ok: true, grund: 'anker_festbetrag'};
   }
   if (umgerechnet && packungen >= SET_GROESSE_MIN) {
