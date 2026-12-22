@@ -476,13 +476,12 @@ export const FRAGEN = [
     "markt": "dach",
     "klasse": "neugier",
     "frage": "Wie schützt dich ein Armband gegen Elektrosmog?",
-    "antwort": "Das QiBracelet® arbeitet mit dem Wasser in deinem Körper, es blockiert kein Signal, und dein Handy funktioniert weiter.",
+    "antwort": "Das QiBracelet® schützt dich über das Wasser in deinem Körper. Es ordnet dein Zellwasser, und so wird jede Zelle widerstandsfähiger gegen Elektrosmog.",
     "begruendung": [
-      "Sein Gitterchip® erzeugt ein statisches Feld, in dem sich dein Zellwasser ordnet und als geladene Schicht um jede Zelle legt.",
-      "Dieses Feld bringt die Wassermoleküle an deinen Zellen in den kohärenten Zustand, auch Superzustand des Wassers genannt. So geordnet macht das Wasser die Zelle widerstandsfähiger gegen Einwirkungen von außen.",
-      "Viele Produkte gegen Elektrosmog wollen das Signal abschirmen. Klingt logisch, hat aber einen Haken: Ist die Abschirmung stark genug dafür, hat auch dein Handy kein Netz mehr. Deshalb machen wir es anders. Das QiBracelet® blockiert kein Signal, du telefonierst und schreibst ganz normal weiter.",
-      "Wenn das Signal bleibt, muss der Schutz bei dir selbst ansetzen. Dafür sitzt im Ende des Reifs der Gitterchip® aus 750er Gold.",
-      "Nun liegt das Handgelenk ein Stück von der Körpermitte weg. Darum ist der Chip im QiBracelet® rund 10 % stärker als im QiOne® 2 Pro, und dieselbe Wirkung kommt an.",
+      "Im Armband steckt unser Gitterchip®. Er erzeugt ein statisches Feld, in dem sich die Wassermoleküle ordnen und als geladene Schicht um jede einzelne Zelle legen.",
+      "Diesen geordneten Zustand nennt man kohärent, wir sagen Superzustand des Wassers. Die geladene Schicht liegt dann wie ein Mantel um die Zelle, die Einwirkungen von außen dadurch besser standhält.",
+      "Das QiBracelet® setzt direkt bei deinen Zellen an, die Signale deines Handys lässt es durch. Du telefonierst und schreibst mit dem Reif am Handgelenk wie immer.",
+      "Im Ende des Reifs, gefertigt aus 750er Gold. Dein Handgelenk ist weiter von der Körpermitte entfernt, darum haben wir ihn kräftiger gebaut: rund 10 % stärker als den Chip im QiOne® 2 Pro.",
       "Ständig, solange du es trägst. Der Reif hat weder Akku noch Elektronik, du musst also nichts laden und nichts einschalten. Sauna, Meer und Pool macht er mit. Nachts lässt du ihn einfach am Handgelenk, dann wirkt er auch, während du schläfst."
     ],
     "teilfragen": [
@@ -490,7 +489,6 @@ export const FRAGEN = [
       null,
       "Warum funktioniert dein Handy weiter?",
       "Wo sitzt der Gitterchip® im Armband?",
-      null,
       "Wann wirkt das Armband?"
     ],
     "beleg": [
