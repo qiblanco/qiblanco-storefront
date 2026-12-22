@@ -214,7 +214,7 @@ export function hubSchema(eintraege, datum) {
         '@type': 'CollectionPage',
         '@id': `${url}#sammlung`,
         url,
-        name: 'Physikalische Begriffe einfach erklärt: das Lexikon',
+        name: 'Hat der Mensch eine Frequenz? Das Lexikon',
         inLanguage: 'de',
         isPartOf: {'@type': 'WebSite', '@id': SITE_ID},
         publisher: {'@id': ORG_ID},

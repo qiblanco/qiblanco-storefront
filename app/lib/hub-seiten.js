@@ -249,7 +249,7 @@ export const WV_GRUPPEN = [
       },
       {
         pfad: '/pages/lexikon',
-        anker: 'Physikalische Begriffe einfach erklärt: das Lexikon',
+        anker: 'Hat der Mensch eine Frequenz? Das Lexikon',
         teaser:
           'Hohe Frequenz, High Vibe, kohärentes Wasser: was Menschen damit meinen und welche messbare Größe dahinter liegt.',
         fuss: 'Lexikon',
