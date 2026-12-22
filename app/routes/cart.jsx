@@ -237,6 +237,7 @@ export async function action({request, context}) {
         cart,
         storefront,
         codes: discountCodes,
+        aktion: weihnachtsspecialZeitAktiv(),
       });
       result = await cart.updateDiscountCodes(discountCodes);
       break;

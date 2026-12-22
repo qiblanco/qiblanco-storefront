@@ -342,7 +342,7 @@ async function aktion(shop, {laden, art, inputs, env = {}, special = false}) {
         await kakaoPackungenEingabe({storefront, inputs, cart, ...(neu ? {messung} : {})}),
       ));
   } else if (art === 'DiscountCodesUpdate') {
-    codeWirkt = await server.kakaoCodeAktionWirkt({cart, storefront, codes: inputs.codes});
+    codeWirkt = await server.kakaoCodeAktionWirkt({cart, storefront, codes: inputs.codes, aktion: special});
     result = await cart.updateDiscountCodes(inputs.codes);
   } else {
     result = await cart.removeLines(inputs.lineIds);
@@ -1002,6 +1002,26 @@ test('Aktion: Festbeträge ohne laufenden Rabatt im Markt bleiben (DE, CH, US, j
         const ohne = await beide({land, art: 'LinesAdd', eingabe: {lines}});
         assert.deepEqual(mit.kakao.stand, ohne.kakao.stand, `${land} ${awake}+${n - awake}`);
         assert.deepEqual(mit.qiblanco.stand, ohne.qiblanco.stand, `${land} ${awake}+${n - awake}`);
+      }
+    }
+  }
+});
+
+test('Aktion mit Partnercode: das Set bleibt, wo es mit Code billiger ist, egal ob der Code vorher oder nachher kommt', async () => {
+  const korb = (a, c) => [[A, a], [C, c]].filter(([, n]) => n);
+  for (const [a, c, mitSet] of [
+    [4, 2, true], // 303,05 mit Code gegen 308
+    [5, 3, true], // 404,70 gegen 423
+    [4, 0, false], // 202,35 gegen 156
+    [3, 1, false], // 202,35 gegen 193
+    [5, 2, false], // 353,40 gegen 347
+  ]) {
+    const vorher = await beide({...SPECIAL, vorher: korb(a - 1, c), code: true, art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
+    const nachher = await beide({...SPECIAL, vorher: korb(a, c), art: 'DiscountCodesUpdate', eingabe: {codes: ['PARTNER']}});
+    for (const laden of ['qiblanco', 'kakao']) {
+      for (const [wann, l] of [['vorher', vorher], ['nachher', nachher]]) {
+        const sets = l[laden].stand.some((z) => z.startsWith('bundle-'));
+        assert.equal(sets, mitSet, `${laden} ${a}+${c} Code ${wann}: ${l[laden].stand}`);
       }
     }
   }

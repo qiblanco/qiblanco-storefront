@@ -386,6 +386,9 @@ export const ANKER_TOLERANZ_CENT_JE_ZEILE = 1;
 export const UMRECHNUNGS_LAENDER = ['LI', 'GB', 'PL', 'SE'];
 export const UMRECHNUNG_EINHEIT_CENT = 100;
 
+/** Nachlass der Kakao-Partnercodes auf einem Set (5 %, Nachtlauf 22.12.2026). */
+export const PARTNERCODE_NACHLASS = 0.05;
+
 /*
  * FESTBETRÄGE AB 4 PACKUNGEN (Christian 09.10.2026 auf die Frage "Kakao-Staffel
  * ab 4 Packungen als Festbeträge 213, 319 und 372 €: ja oder nein?": "ja zu 5";
@@ -507,12 +510,14 @@ export function kakaoFestbetragGetroffen({land, waehrung, brutto, sets}) {
  *   Aktionsrabatt auf der Einzelpackung kann den Einzelweg billiger machen als
  *   den Festbetrag (4 Awake 156 statt 213 €). Solange sie läuft, gilt der
  *   Festbetrag nur, wenn er höchstens um seine Rundung (UMRECHNUNG_EINHEIT_CENT
- *   je Set-Stück, 213 gegen 212,80 €) über dem Einzelweg liegt.
+ *   je Set-Stück, 213 gegen 212,80 €) über dem Einzelweg liegt. Mit einem Code
+ *   im Warenkorb (mitCode) zählt das Set abzüglich PARTNERCODE_NACHLASS, sonst
+ *   zahlte 4 Awake + 2 Create 308 € statt 303,05 €.
  *
  * @param {{packungen: number, gemischt: boolean, setCent: number,
  *   zeileCent: number, einzelZeilen: number, sortenSetCent?: number,
  *   umgerechnet?: boolean, setStueck?: number, festbetrag?: boolean,
- *   aktion?: boolean}} p
+ *   aktion?: boolean, mitCode?: boolean}} p
  * @returns {{ok: boolean, grund: string}}
  */
 export function kakaoPreisschutz({
@@ -526,12 +531,14 @@ export function kakaoPreisschutz({
   setStueck,
   festbetrag,
   aktion,
+  mitCode,
 }) {
   if (!Number.isFinite(setCent) || !Number.isFinite(zeileCent)) {
     return {ok: false, grund: 'preis_unlesbar'};
   }
   if (festbetrag === true && packungen >= SET_GROESSE_MIN) {
-    if (aktion === true && setCent > zeileCent + UMRECHNUNG_EINHEIT_CENT * (setStueck || 1)) {
+    const setMitCode = mitCode === true ? setCent * (1 - PARTNERCODE_NACHLASS) : setCent;
+    if (aktion === true && setMitCode > zeileCent + UMRECHNUNG_EINHEIT_CENT * (setStueck || 1)) {
       return {ok: false, grund: 'nie_teurer_als_aktion'};
     }
     return {ok: true, grund: 'anker_festbetrag'};

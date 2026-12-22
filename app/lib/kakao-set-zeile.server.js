@@ -118,7 +118,10 @@ import {istBrutto} from '~/lib/preismodus';
  * AKTION AUF DER EINZELPACKUNG (22.12.2026, Weihnachtsspecial Awake): läuft ein
  * Aktionsrabatt, reicht der Aufrufer `aktion: true`. Dann entscheidet auch beim
  * Festbetrag der gemessene Einzelweg (kakaoPreisschutz), und Weg 3 entfällt,
- * weil er den Einzelweg nicht misst. Ohne `aktion` bleibt alles wie vorher.
+ * weil er den Einzelweg nicht misst. Liegt ein Code im Warenkorb, zählt das Set
+ * mit dem Partnernachlass: der Code greift auf dem Set, neben der Aktion nicht.
+ * Darum ordnet dann auch die Code-Eingabe die Zeilen neu. Ohne `aktion` bleibt
+ * alles wie vorher.
  */
 const ZEILEN_AKTIONEN = new Set([
   CartForm.ACTIONS.LinesAdd,
@@ -386,10 +389,11 @@ const einzelwegGilt = (codes) => einzelwegCodes(codes).some((c) => c.applicable)
  * Ja, wenn ein Code der Einzelweg-Liste dabei ist oder die Liste leer wird und
  * vorher einer lag. Nur der zweite Fall kostet eine Abfrage, und nur beim
  * Entfernen. Alles andere läuft wie ohne diesen Schritt.
- * @param {{cart: any, storefront: any, codes: string[], messung?: object}} args
+ * Während einer Aktion (Kopf der Datei) wirkt jede Code-Eingabe.
+ * @param {{cart: any, storefront: any, codes: string[], aktion?: boolean, messung?: object}} args
  */
-export async function kakaoCodeAktionWirkt({cart, storefront, codes, messung}) {
-  if (codes.some(istKakaoEinzelwegCode)) return true;
+export async function kakaoCodeAktionWirkt({cart, storefront, codes, aktion, messung}) {
+  if (codes.some(istKakaoEinzelwegCode) || (aktion === true && codes.length)) return true;
   const cartId = cart?.getCartId?.();
   if (codes.length || !cartId || !storefront) return false;
   try {
@@ -709,6 +713,7 @@ export async function legeKakaoSetZeile({
           setStueck: sets.reduce((summe, s) => summe + s.quantity, 0),
           festbetrag,
           aktion,
+          mitCode: korb.codes.some((c) => c?.code),
           sortenSetCent:
             kandidat.gemischt && kandidat.packungen < SET_GROESSE_MIN
               ? await sortenSetUntergrenzeCent(storefront, kandidat.packungen, waehrung, messung)
