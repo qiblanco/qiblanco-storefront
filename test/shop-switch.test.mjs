@@ -15,6 +15,7 @@ import {
   SHOP_ORIGIN,
   switchTarget,
 } from '../app/lib/shop-switch.js';
+import {hreflangLinks} from '../app/lib/hreflang.js';
 
 test('Origins und Labels beider Shops stehen im Generat', () => {
   assert.equal(SHOP_ORIGIN.de, 'https://qiblanco.com');
@@ -46,6 +47,24 @@ test('GLEICHWERTIG: eine Seite mit Entsprechung führt auf genau diese', () => {
   assert.equal(
     switchTarget('/pages/imprint', 'de'),
     'https://qiblanco.com/pages/impressum',
+  );
+});
+
+// Frageseiten-Paar GS-331 (Job zs-seo-ki-eigenanteil-20261222-umschalter): vorher
+// führte der Umschalter der DE-Seite auf die US-Startseite und keine Seite nannte
+// die andere als hreflang. Beide Wege und die Gegenseitigkeit gehören zusammen.
+test('FRAGESEITE Armband: Umschalter in beide Richtungen und hreflang-Paar', () => {
+  const de = '/pages/wie-schuetzt-ein-armband-vor-elektrosmog';
+  const us = '/pages/how-does-an-emf-protection-bracelet-protect-you';
+  assert.equal(switchTarget(de, 'us'), `https://qi-blanco.com${us}`);
+  assert.equal(switchTarget(us, 'de'), `https://qiblanco.com${de}`);
+  assert.deepEqual(
+    Object.fromEntries(hreflangLinks(de).map((l) => [l.hrefLang, l.href])),
+    {
+      en: `https://qi-blanco.com${us}`,
+      de: `https://qiblanco.com${de}`,
+      'x-default': `https://qi-blanco.com${us}`,
+    },
   );
 });
 
