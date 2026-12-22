@@ -475,11 +475,14 @@ export const FAQ_KAUF = [
     // LINKTEXT 2026-11-01 (s14 desselben Grossjobs): die Zielseite ist
     // positiv umgeschrieben, der Katalog „was ein Kauf von privat nicht
     // enthält" ist weg; der Linktext verspricht ihn nicht mehr.
+    // LINKTEXT 2026-12-22 (SEO-Maßnahme M-SP-20261212-neu-oder-gebraucht):
+    // „EMF-Armband neu oder gebraucht?" steht davor, wortgleich mit der
+    // Meta-Description der Zielseite. Der Rest bleibt wörtlich stehen.
     weiter: {
       pfad: '/pages/neu-oder-gebraucht',
       text:
-        '20 Tage zu Hause testen, Geld-zurück-Garantie und Gewährleistung ' +
-        'mit Quelle',
+        'EMF-Armband neu oder gebraucht? 20 Tage zu Hause testen, ' +
+        'Geld-zurück-Garantie und Gewährleistung mit Quelle',
     },
     // DER ZWEITE WEG AUS DIESER ANTWORT, und einer der zwei eingehenden
     // Links, die /pages/healy-alternative braucht (Job 20261007-healy-

@@ -141,7 +141,7 @@ export function TrustpilotTatsachenSeite() {
               im Abschnitt darueber. */}
           <p className="tpt__weiter">
             <a className="tpt__link" href="/pages/neu-oder-gebraucht">
-              Beide Fristen mit Quelle
+              EMF-Armband neu oder gebraucht? Beide Fristen mit Quelle
             </a>{' '}
             ·{' '}
             <a className="tpt__link" href="/pages/kritik">
