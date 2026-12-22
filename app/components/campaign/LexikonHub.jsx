@@ -15,7 +15,7 @@ import {adresse, zusammenlegungFuer} from '~/lib/zusammenlegungen';
  * und für Maschinen gleichermaßen: ein Antwortsystem ordnet Texte ein, und
  * ein Text ohne eigene Grenze wird als Werbung eingeordnet.
  *
- * DIE VIER GRUNDBEGRIFFE WERDEN IM VORSPANN NAMENTLICH GENANNT, und das ist
+ * DIE VIER GRUNDBEGRIFFE WERDEN ÜBER DEN KARTEN NAMENTLICH GENANNT, und das ist
  * kein Schmuck: `probe_lexikon_und_frageseiten_live.py` sucht „hohe frequenz",
  * „high vibe", „low vibe" und „spirituell angebunden" im sichtbaren Text des
  * Hubs. Der erste Begriff heißt als Eintrag „auf einer hohen Frequenz
@@ -59,12 +59,117 @@ export const KARTEN_FRAGE = {
   },
 };
 
+/**
+ * DIE FREQUENZEN DES MENSCHEN (seit 2026-12-22, M-SP-20261213-lexikon). Nur
+ * für den Hub, darum hier und nicht in app/data/lexikon.js, die vier Seiten
+ * tragen. Atmung, Gehirn und Stimme sind an den Quellen darunter gelesen;
+ * Herzschlag, Gehör und Hautwärme sind die Werte, die schon in den Karten
+ * „Frequenz" und „auf einer hohen Frequenz schwingen" stehen. Wer einen Wert
+ * ändert, ändert ihn an beiden Stellen.
+ */
+const KOERPER_FREQUENZEN = [
+  {
+    vorgang: 'Herzschlag',
+    text: 'In Ruhe schlägt dein Herz etwa einmal je Sekunde. Das ist rund 1 Hertz.',
+  },
+  {
+    vorgang: 'Atmung',
+    text: 'In Ruhe atmest du etwa 15 Mal je Minute, also einmal alle vier Sekunden. Das sind rund 0,25 Hertz.',
+  },
+  {
+    vorgang: 'Gehirn',
+    text: 'Im Tiefschlaf schwingen die Hirnströme mit 0,5 bis 4 Hertz, das sind die Delta-Wellen. Bist du wach und entspannt und hast die Augen geschlossen, sind es Alpha-Wellen mit 8 bis 12 Hertz.',
+  },
+  {
+    vorgang: 'Stimme',
+    text: 'Beim Sprechen schwingen die Stimmlippen bei Männern im Mittel mit 106 Hertz, bei Frauen im Mittel mit 193 Hertz.',
+  },
+  {
+    vorgang: 'Gehör',
+    text: 'Junge Ohren hören Töne von 20 bis 20.000 Hertz.',
+  },
+  {
+    vorgang: 'Wärme der Haut',
+    text: 'Deine Haut strahlt Wärme ab, mit rund 30 Billionen Hertz. Das ist Infrarot, für das Auge unsichtbar und mit einer Wärmebildkamera sichtbar.',
+  },
+];
+
+const KOERPER_QUELLEN = [
+  {
+    zitat: 'Spektrum Lexikon der Biologie: Atemfrequenz',
+    url: 'https://www.spektrum.de/lexikon/biologie/atemfrequenz/5732',
+  },
+  {
+    zitat:
+      'de Ataide et al.: Brain Signal for Secure EEG Biometric Authentication: A Comprehensive Survey, Sensors, 2026, doi:10.3390/s26134045',
+    url: 'https://doi.org/10.3390/s26134045',
+  },
+  {
+    zitat: 'HyperPhysics, Georgia State University: Variation of Vocal Formants with Pitch',
+    url: 'https://hyperphysics.gsu.edu/hbase/Music/vowel2.html',
+  },
+];
+
 export function LexikonHub() {
   return (
     <div className="lex">
       <section className="lex__kopf" data-section="lex-kopf">
         <div className="lex__inhalt">
           <p className="lex__vorspann">Lexikon</p>
+          {/* 2026-12-22 (SEO-Maßnahme M-SP-20261213-lexikon): die h1 ist die
+              Kundenfrage, der erste Absatz beantwortet sie (GEO K1). Die h1
+              vom 14.11. („Physikalische Begriffe einfach erklärt") steht samt
+              ihrem Absatz unverändert als h2 über den Karten. */}
+          <h1>Hat der Mensch eine Frequenz?</h1>
+          <p className="lex__lead">
+            Der Mensch hat keine einzelne Frequenz, in ihm
+            schwingt vieles gleichzeitig, und jeder Vorgang hat
+            seine eigene Frequenz in Hertz. Ein Hertz ist eine
+            Schwingung je Sekunde. Dein Herz schlägt in Ruhe etwa
+            einmal je Sekunde, also mit rund 1 Hertz. Im
+            Tiefschlaf schwingen deine Hirnströme langsam, mit 0,5
+            bis 4 Hertz. Bist du wach und entspannt und hast die
+            Augen geschlossen, sind es 8 bis 12 Hertz.
+          </p>
+          <p>
+            Wer sagt, er schwinge gerade auf einer hohen Frequenz,
+            erzählt von einem Gefühl von Wachheit und Leichtigkeit
+            und meint damit keine Hertz-Zahl. Hier findest du
+            zuerst die Werte deines Körpers. Danach kommen
+            Ausdrücke wie hohe Frequenz, High Vibe, Low Vibe und
+            spirituell angebunden, jeweils mit beiden Bedeutungen.
+          </p>
+        </div>
+      </section>
+
+      <section data-section="lex-mensch">
+        <div className="lex__inhalt">
+          <h2>Welche Frequenzen hat der Mensch?</h2>
+          <ul className="lex__liste">
+            {KOERPER_FREQUENZEN.map((k) => (
+              <li key={k.vorgang} className="lex__karte">
+                <h3>{k.vorgang}</h3>
+                <p>{k.text}</p>
+              </li>
+            ))}
+          </ul>
+          <ul
+            className="lex__quellen"
+            aria-label="Quellen zu den Frequenzen des Menschen"
+          >
+            {KOERPER_QUELLEN.map((q) => (
+              <li key={q.url}>
+                <a href={q.url} rel="noopener noreferrer" target="_blank">
+                  {q.zitat}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section data-section="lex-begriffe">
+        <div className="lex__inhalt">
           {/* 2026-11-14 (SEO-Maßnahme M-SP-20261102-lexikon): h1 und erster
               Absatz tragen „physikalische Begriffe" vorn, der erste Absatz
               beantwortet, was Frequenz, Feld und Kohärenz bedeuten. Frequenz
@@ -76,8 +181,8 @@ export function LexikonHub() {
               unabhängigen Prüfer (K3, P2), dessen drei Sachbefunde zur ersten
               Fassung sind eingearbeitet. Vorher hieß
               die h1 „Unsere Begriffe, in der Sprache der Physik". */}
-          <h1>Physikalische Begriffe einfach erklärt</h1>
-          <p className="lex__lead">
+          <h2>Physikalische Begriffe einfach erklärt</h2>
+          <p>
             Was bedeuten physikalische Begriffe wie Frequenz, Feld und
             Kohärenz? Jeder von ihnen wird über messbare Größen mit festen
             Einheiten beschrieben. Frequenz ist die
@@ -103,12 +208,6 @@ export function LexikonHub() {
             kommen die Wörter, die wir selbst verwenden und die deshalb erklärt
             gehören.
           </p>
-        </div>
-      </section>
-
-      <section data-section="lex-begriffe">
-        <div className="lex__inhalt">
-          <h2>Die Begriffe</h2>
           <p className="lex__einleitung">
             Zu jedem Begriff steht hier die ganze Herleitung, mit allen Quellen
             zum Nachlesen.
