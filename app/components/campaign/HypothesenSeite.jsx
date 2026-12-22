@@ -110,14 +110,27 @@ export function HypothesenSeite() {
           belegt.“, weil stil-pruefe seit dem Konzept die Formel „X, kein Y“
           (Arm F8) sperrt. Jede Aussage hat ihre Belegstelle in den sechs
           Hypothesen weiter unten. KEIN Kaufknopf, kein Produktlink.
-          Rückweg: diese Sektion entfernen (hb-deploy revert). */}
+          Rückweg: diese Sektion entfernen (hb-deploy revert).
+
+          SEIT 2026-12-22 (Maßnahme M-SP-20261209-hypothesen, Grossjob
+          seo-2026-w51-l26-hypothesen-aef6) führt die Sektion den eigenen
+          Begriff der Seite, „geordnetes Wasser“. Die Frage nach dem Schutz am
+          Körper beantwortet /pages/wie-funktioniert-schutz-vor-elektrosmog
+          (vom 12.11. bis 04.12. in 9 von 9 Google-Messungen auf Platz 1); hier
+          ist sie nur noch der Link dorthin.
+          Wie geordnetes Wasser entsteht, erklärt /pages/was-ist-kohaerentes-
+          wasser; hier steht, was unser Modell darüber annimmt. Deshalb fragt
+          die Überschrift nicht „Was ist …?“. Die Absätze 2 bis 4 sind
+          unverändert. */}
       <section data-section="hyp-frage">
         <div className="hyp__inhalt">
-          <h2>Wie funktioniert ein Schutz gegen Elektrosmog am Körper?</h2>
+          <h2>Geordnetes Wasser: was unser Wirkmodell annimmt</h2>
           <p>
-            Unser Modell nimmt an, dass ein Schutz gegen Elektrosmog am Körper
-            über das Wasser in den Zellen wirkt und die Strahlung selbst nicht
-            abschirmt. Diese Annahme ist noch nicht belegt.
+            Geordnetes Wasser heißt so, weil sich seine Moleküle an einer
+            Oberfläche ordnen, statt wild durcheinanderzuschwirren. Unser
+            Modell nimmt an, dass ein Schutz gegen Elektrosmog am Körper über
+            geordnetes Wasser in den Zellen wirkt und die Strahlung selbst
+            nicht abschirmt. Diese Annahme ist noch nicht belegt.
           </p>
           <p>
             Abstand senkt die Feldstärke, die bei dir ankommt. Unser Anhänger
@@ -142,6 +155,13 @@ export function HypothesenSeite() {
             und eine unabhängige Wiederholung steht aus. Sie zeigen einen
             Unterschied im Zellzustand, nicht den Weg dorthin. Am Menschen ist
             nichts davon gemessen.
+          </p>
+          <p>
+            Mehr dazu:{' '}
+            <a href="/pages/wie-funktioniert-schutz-vor-elektrosmog">
+              Wie funktioniert ein Schutz gegen Elektrosmog am Körper?
+            </a>{' '}
+            und <a href="/pages/was-ist-kohaerentes-wasser">Was ist kohärentes Wasser?</a>
           </p>
         </div>
       </section>
