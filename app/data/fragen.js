@@ -818,7 +818,7 @@ export const FRAGEN = [
       },
       {
         "pfad": "/pages/qibracelet-details",
-        "text": "QiBracelet: Aufbau, Maße und Material"
+        "text": "Wie ist das QiBracelet® gemacht, und passt es mir?"
       },
       {
         "pfad": "/pages/qione-2-pro-details",

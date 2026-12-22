@@ -158,6 +158,45 @@ export const QIBRACELET_DETAILS = Object.freeze([
     ],
     bild: BILD.pool,
   },
+  // UNTERFRAGE (SERP-Test m09, Typ D2, Job 20261221-serp-test-m09-bracelet-details-d2):
+  // Größe und Passform fehlten hier. Text über den Skill qiblanco-texte 2.1.2,
+  // Akte 12db8e382ff03ee6. Größen, Messweg und Grenzregel wie VARIANTE auf der Kaufseite
+  // (product-pages/qibracelet-alpha-daten.js, der Test hält beide gleich).
+  // Anteile: Bestellungen Global Deutsch-Shop 2022 bis 22.12.2026 ohne Stornos, je 100.
+  // Stimme: wörtlich aus lib/googleReviewsCurated.js, Quelle benannt wie auf der Kaufseite.
+  {
+    art: 'frage',
+    anker: 'qibracelet-aufbau-und-passform',
+    titel: 'Wie ist das QiBracelet® gemacht, und passt es mir?',
+    antwort:
+      'Das QiBracelet® ist ein offener Reif. Du drückst ihn mit beiden Händen enger oder weiter, bis er gut an deinem Handgelenk sitzt. Er besteht aus 316L, dem Implantatstahl der Orthopädie, und im Ende liegt der Gitterchip® aus 750er Gold.',
+    teile: [
+      {
+        titel: 'So misst du dein Handgelenk',
+        absaetze: [
+          'Du brauchst nur ein Lineal. Leg es an der breitesten Stelle an, da, wo du auf beiden Seiten die Knöchel spürst, und lies die Breite auf den halben Zentimeter genau ab.',
+        ],
+      },
+      {
+        titel: 'Welche Größe dir passt',
+        absaetze: [
+          'Es gibt den Reif in S, M und L, für Handgelenke von 4,5 bis 7,5 cm Breite. Bei 4,5 bis 5 cm passt dir S, bei 6 cm M und bei 7 bis 7,5 cm L. Du liegst mit 5,5 oder 6,5 cm dazwischen? Dann nimm die kleinere Größe, so sitzt er schön eng.',
+        ],
+      },
+      {
+        titel: 'Welche Größen andere tragen',
+        absaetze: [
+          'S wird fast so oft bestellt wie M: Von 100 QiBracelet®, die von 2022 bis Dezember 2026 auf qiblanco.com bestellt wurden, sind 41 in S, 42 in M und 17 in L.',
+        ],
+      },
+      {
+        titel: 'Google-Bewertung, Dezember 2025',
+        absaetze: [
+          '„Für mich persönlich war das Bracelet die bessere Wahl, da es für mich persönlich praktischer ist und perfekt zu meinem Alltag passt.“',
+        ],
+      },
+    ],
+  },
   {
     art: 'cta',
     titel: '20 Tage zu Hause testen.',
