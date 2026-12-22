@@ -123,12 +123,15 @@ export const meta = () => [
   // Quellen | Qi Blanco' und 'Wie funktioniert ein Schutz gegen Elektrosmog am
   // Körper? Unser Wirkmodell in sechs Annahmen mit Quellen. Gemessen an
   // Zellkulturen, keine klinische Studie.'
+  // Der zweite Satz sagt, was gemessen ist: hinter
+  // „geordnetes Wasser“ las sich „Gemessen an Zellkulturen“, als sei das
+  // Wasser gemessen.
   {title: 'Geordnetes Wasser: sechs Hypothesen mit Quellen | Qi Blanco'},
   {
     name: 'description',
     content:
       'Geordnetes Wasser ist der Kern unseres Wirkmodells: sechs Annahmen ' +
-      'mit Quellen. Gemessen an Zellkulturen, keine klinische Studie.',
+      'mit Quellen. Unsere Studien messen Zellkulturen, das Wasser selbst nicht.',
   },
   // Die Autorenangabe. Sie stand hier schon, als die Seite noch auf noindex
   // stand — damit sie am Tag der Freischaltung fertig ist. Ein Text mit Autor
