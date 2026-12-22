@@ -72,6 +72,12 @@ export function WissenVertrauenHub() {
             Was Elektrosmog ist, wie ein Schutz funktioniert und was andere mit
             Qi Blanco erlebt haben: jede dieser Fragen hat ihre eigene Seite.
             Fang mit der an, die dich gerade beschäftigt.
+            {/* Der Begriff der Hypothesen-Seite als Linktext (SEO-Maßnahme
+                M-SP-20261209-hypothesen, 2026-12-22). */}{' '}
+            <Link className="wv__link" prefetch="intent" to="/pages/hypothesen">
+              Geordnetes Wasser
+            </Link>{' '}
+            ist der Kern unseres Wirkmodells: sechs Annahmen mit Quellen.
           </p>
         </div>
       </section>
