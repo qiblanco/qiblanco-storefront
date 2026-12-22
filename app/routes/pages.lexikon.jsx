@@ -57,12 +57,22 @@ const PFAD = '/pages/lexikon';
  * Zeichen und ein Kundenwort. Der Titel führt deshalb den Suchbegriff vorn
  * und „Energie" als Kundenwort; „einfach erklärt" tragen h1 und description.
  * Die Zahl in der description (1 Hertz) steht sichtbar auf der Seite (R4).
+ *
+ * SEIT 2026-12-22 FÜHRT DIE SEITE „hat der Mensch eine Frequenz" VORN
+ * (SEO-Maßnahme M-SP-20261213-lexikon, Pool-Job seo-2026-w51-l26-lexikon-
+ * 1efa-…). Der Begriff „physikalische Begriffe" ist getauscht, nicht
+ * wiederholt: sechs Wochen nach dem Umbau vom 14.11. stand die Seite dafür
+ * auf Platz 26 mit 1 Impression in 28 Tagen, und die erste Google-Seite
+ * zeigt dort Schullexika (Google-Abruf 2026-12-22). Diese Absicht bedient die
+ * Seite nicht. Was sie beantwortet, ist die Frage nach der Frequenz eines
+ * Menschen. „Physikalische Begriffe einfach erklärt" steht als h2 über den
+ * Karten, der Absatz dazu unverändert darunter.
  */
-const TITEL = 'Physikalische Begriffe: Energie, Frequenz, Feld | Qi Blanco';
+const TITEL = 'Hat der Mensch eine Frequenz? Herz, Hirn, Schlaf | Qi Blanco';
 const BESCHREIBUNG =
-  'Physikalische Begriffe einfach erklärt: 1 Hertz ist eine Schwingung je ' +
-  'Sekunde. Dazu Feld, Kohärenz, Energie und Elektrosmog, je mit messbarer ' +
-  'Größe und Grenze.';
+  'Der Mensch hat keine einzelne Frequenz, in ihm schwingt vieles ' +
+  'gleichzeitig: das Herz mit rund 1 Hertz, das Gehirn im Tiefschlaf ' +
+  'mit 0,5 bis 4 Hertz.';
 
 /**
  * DATUM ALS KONSTANTE, NICHT ALS LAUFZEIT-UHR — siehe pages.kritik.jsx. Wer
@@ -70,7 +80,7 @@ const BESCHREIBUNG =
  * NUR_ROUTE_SEITEN im selben Commit nach.
  */
 const VEROEFFENTLICHT = '2026-09-15';
-const GEAENDERT = '2026-11-14';
+const GEAENDERT = '2026-12-22';
 
 export function links() {
   return [
