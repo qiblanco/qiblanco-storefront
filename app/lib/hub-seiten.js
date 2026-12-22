@@ -290,6 +290,16 @@ export const WV_GRUPPEN = [
         weiter: ['/pages/technologie', '/pages/faq'],
       },
       {
+        // Seit 2026-12-22 (Auftrag zs-seo-ki-eigenanteil-20261222, GS-331):
+        // eigene Frageseite, reine Route, Sitemap über NUR_ROUTE_SEITEN, kein
+        // noindex. OHNE `weiter`: die Seite führt selbst weiter (Details,
+        // Wirkmodell, Studien), eine zweite Leiste darunter wäre doppelt.
+        pfad: '/pages/wie-schuetzt-ein-armband-vor-elektrosmog',
+        anker: 'Wie schützt dich ein Armband gegen Elektrosmog?',
+        teaser:
+          'Das QiBracelet® arbeitet mit dem Wasser in deinem Körper, es blockiert kein Signal, und dein Handy funktioniert weiter.',
+      },
+      {
         pfad: '/pages/studien',
         anker: 'Qi Blanco Studien',
         teaser:

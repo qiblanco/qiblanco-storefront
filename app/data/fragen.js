@@ -930,6 +930,10 @@ export const FRAGEN = [
       {
         "pfad": "/pages/kritik",
         "text": "Was an unseren Produkten untersucht ist"
+      },
+      {
+        "pfad": "/pages/wie-schuetzt-ein-armband-vor-elektrosmog",
+        "text": "Wie schützt dich ein Armband gegen Elektrosmog?"
       }
     ],
     "quellen": [
