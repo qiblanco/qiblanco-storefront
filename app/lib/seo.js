@@ -154,6 +154,11 @@ export function canonicalLink(pathname) {
  * „Gesendet und indexiert" auf die Liste und trägt deshalb wieder die
  * Übergangsstufe (`ausSitemap: false`). Kippen erst nach erneuter Messung.
  *
+ * NACHMESSUNG 2026-12-22: Google hat sie am 2026-12-22 um 14:52Z neu gecrawlt
+ * und führt sie als „Durch noindex-Tag ausgeschlossen". Stufe 1 ist erfüllt,
+ * der Eintrag kippt auf `ausSitemap: true`. Damit trägt keine Seite dieser
+ * Liste mehr die Übergangsstufe.
+ *
  * DIE GEGENRICHTUNG, damit daraus keine Räumungslizenz wird: „nicht im Index"
  * ist KEIN Grund, eine Seite noindex zu setzen. Diese Lesart entscheidet
  * ausschließlich über den SITEMAP-Eintrag eines bereits entschiedenen
@@ -298,11 +303,9 @@ export const NICHT_INDEXIERBARE_SEITEN_DEF = [
   // mit `homepage-bauer/bin/gsc-seitenstand --url` (2026-11-20):
   // `kakao-kurs-anmeldung-erfolgreich` ist „URL ist Google nicht bekannt",
   // also nach der Lesart oben direkt `ausSitemap: true`.
-  // `newsletter-anmeldung-erfolgreich` ist „Gesendet und indexiert", also
-  // Übergangsstufe `ausSitemap: false`, bis gsc-seitenstand „Durch
-  // noindex-Tag ausgeschlossen" (oder nicht im Index) meldet. Kippen ist
-  // als Nachmess-Folgejob des Jobs 20261120-hb-de-bestaetigungsseiten-
-  // noindex-seo-js eingereiht; wer kippt, MISST vorher erneut.
+  // `newsletter-anmeldung-erfolgreich` war „Gesendet und indexiert" und
+  // trug bis zum 2026-12-22 die Übergangsstufe `ausSitemap: false`; seit der
+  // Messung an diesem Tag („Durch noindex-Tag ausgeschlossen") `true`.
   {
     handle: 'kakao-kurs-anmeldung-erfolgreich',
     ausSitemap: true,
@@ -312,7 +315,7 @@ export const NICHT_INDEXIERBARE_SEITEN_DEF = [
   },
   {
     handle: 'newsletter-anmeldung-erfolgreich',
-    ausSitemap: false,
+    ausSitemap: true,
     klasse: 'hygiene',
     grund: 'Funnel-Bestätigung: Klickziel, kein Suchziel',
     seit: '2026-11-20',
