@@ -114,6 +114,14 @@ import {istBrutto} from '~/lib/preismodus';
  * Gilt der Code auf den Einzelzeilen nicht (abgelaufen, deaktiviert), zählt der
  * Warenkorb wie ohne Code. Die Liste steht nur in dieser .server-Datei und
  * erreicht den Browser nie.
+ *
+ * AKTION AUF DER EINZELPACKUNG (22.12.2026, Weihnachtsspecial Awake): läuft ein
+ * Aktionsrabatt, reicht der Aufrufer `aktion: true`. Dann entscheidet auch beim
+ * Festbetrag der gemessene Einzelweg (kakaoPreisschutz), und Weg 3 entfällt,
+ * weil er den Einzelweg nicht misst. Liegt ein Code im Warenkorb, zählt das Set
+ * mit dem Partnernachlass: der Code greift auf dem Set, neben der Aktion nicht.
+ * Darum ordnet dann auch die Code-Eingabe die Zeilen neu. Ohne `aktion` bleibt
+ * alles wie vorher.
  */
 const ZEILEN_AKTIONEN = new Set([
   CartForm.ACTIONS.LinesAdd,
@@ -381,10 +389,11 @@ const einzelwegGilt = (codes) => einzelwegCodes(codes).some((c) => c.applicable)
  * Ja, wenn ein Code der Einzelweg-Liste dabei ist oder die Liste leer wird und
  * vorher einer lag. Nur der zweite Fall kostet eine Abfrage, und nur beim
  * Entfernen. Alles andere läuft wie ohne diesen Schritt.
- * @param {{cart: any, storefront: any, codes: string[], messung?: object}} args
+ * Während einer Aktion (Kopf der Datei) wirkt jede Code-Eingabe.
+ * @param {{cart: any, storefront: any, codes: string[], aktion?: boolean, messung?: object}} args
  */
-export async function kakaoCodeAktionWirkt({cart, storefront, codes, messung}) {
-  if (codes.some(istKakaoEinzelwegCode)) return true;
+export async function kakaoCodeAktionWirkt({cart, storefront, codes, aktion, messung}) {
+  if (codes.some(istKakaoEinzelwegCode) || (aktion === true && codes.length)) return true;
   const cartId = cart?.getCartId?.();
   if (codes.length || !cartId || !storefront) return false;
   try {
@@ -540,10 +549,11 @@ async function normalformDirekt({cart, storefront, cartId, zeilen, kandidat, mes
 /**
  * @param {{cart: any, storefront: any, env?: Record<string, string>,
  *   action: string, result: any, codeWirkt?: boolean, direkt?: boolean,
- *   messung?: object}} args
+ *   aktion?: boolean, messung?: object}} args
  *   action: Zeilen-Aktion oder DiscountCodesUpdate.
  *   codeWirkt: Eine Code-Aktion wirkt nur damit, siehe kakaoCodeAktionWirkt.
  *   direkt: Weg 3 (Festbetrag-Anker in einer Mutation), nur auf Wunsch.
+ *   aktion: ein Aktionsrabatt auf der Einzelpackung läuft (Kopf der Datei).
  *   messung: zählt Mutationen und Abfragen dieses Schritts mit.
  */
 export async function legeKakaoSetZeile({
@@ -554,6 +564,7 @@ export async function legeKakaoSetZeile({
   result,
   codeWirkt = false,
   direkt = false,
+  aktion = false,
   messung,
 }) {
   const cartId = result?.cart?.id;
@@ -575,7 +586,7 @@ export async function legeKakaoSetZeile({
 
     // Weg 3: steht der Festbetrag-Anker fest, die Soll-Zeilen gleich an Ort.
     const umweg = plan.einzelform.length || plan.entfernen.length || plan.hinzu.length;
-    if (direkt === true && !direktAus(env) && plan.kandidat && umweg) {
+    if (direkt === true && !aktion && !direktAus(env) && plan.kandidat && umweg) {
       const d = await normalformDirekt({
         cart,
         storefront,
@@ -701,6 +712,8 @@ export async function legeKakaoSetZeile({
           ),
           setStueck: sets.reduce((summe, s) => summe + s.quantity, 0),
           festbetrag,
+          aktion,
+          mitCode: korb.codes.some((c) => c?.code),
           sortenSetCent:
             kandidat.gemischt && kandidat.packungen < SET_GROESSE_MIN
               ? await sortenSetUntergrenzeCent(storefront, kandidat.packungen, waehrung, messung)
@@ -891,10 +904,10 @@ export async function kakaoPackungenEingabe({storefront, inputs, cart, messung})
  * Normalform entscheidet wie bisher.
  *
  * @param {{storefront: any, inputs: any, cart: any,
- *   env?: Record<string, string>, messung?: object}} args
+ *   env?: Record<string, string>, aktion?: boolean, messung?: object}} args
  */
-export async function kakaoStepperDirekt({storefront, inputs, cart, env, messung}) {
-  if (!cart || !storefront || aus(env) || direktAus(env)) return null;
+export async function kakaoStepperDirekt({storefront, inputs, cart, env, aktion, messung}) {
+  if (aktion || !cart || !storefront || aus(env) || direktAus(env)) return null;
   const wunsch = inputs?.kakaoPackungen;
   if (!wunsch || typeof wunsch !== 'object' || !wunsch.lineId) return null;
   // So schickt es der Stepper: genau seine Zeile, mit ihrer aktuellen Menge.

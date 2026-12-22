@@ -1,6 +1,7 @@
 import {redirect} from 'react-router';
 import {rabattlinkZiel} from '~/lib/discount-ziel';
 import {istKakaoEinzelwegCode, legeKakaoSetZeile} from '~/lib/kakao-set-zeile.server';
+import {weihnachtsspecialZeitAktiv} from '~/crystal-spiegel/lib/weihnachtsspecial';
 import {bindeReservierungsCode} from '~/lib/qi-master-addons.server';
 import {rabattCookie, rueckfallAn, RUECKFALL_KOPF} from '~/lib/kassen-rueckfall.server';
 
@@ -43,6 +44,7 @@ export async function loader({request, context, params}) {
         action: 'DiscountCodesUpdate',
         result: gesetzt,
         codeWirkt: true,
+        aktion: weihnachtsspecialZeitAktiv(),
       })
     : gesetzt;
   // KASSEN-RÜCKFALL (Notfall 27.11.2026, lib/kassen-rueckfall.server.js):
