@@ -61,7 +61,7 @@ const BESCHREIBUNG =
  * selben Commit nach.
  */
 const VEROEFFENTLICHT = '2026-10-06';
-const GEAENDERT = '2026-11-11';
+const GEAENDERT = '2026-12-22';
 
 export function links() {
   return [{rel: 'stylesheet', href: wvStyles}];
