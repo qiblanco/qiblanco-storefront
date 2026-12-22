@@ -743,7 +743,7 @@ export const FRAGEN = [
       },
       {
         "pfad": "/pages/lexikon",
-        "text": "Physikalische Begriffe einfach erklärt: das Lexikon"
+        "text": "Hat der Mensch eine Frequenz? Das Lexikon"
       },
       {
         "pfad": "/pages/lexikon-frequenz",
