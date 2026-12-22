@@ -767,7 +767,7 @@ export const FRAGEN = [
       },
       {
         "pfad": "/pages/hypothesen",
-        "text": "Wie Elektrosmog-Schutz wirken soll: unser Wirkmodell als Annahme"
+        "text": "Geordnetes Wasser: unser Wirkmodell als Annahme"
       },
       {
         "pfad": "/pages/wissen-und-vertrauen",
