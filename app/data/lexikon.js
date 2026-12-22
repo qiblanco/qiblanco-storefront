@@ -742,7 +742,7 @@ const FREMDE_ZIELE = {
   // Google-Index steht (Auftrag zs-marke-energie-schmuck-20260927).
   '/pages/armband-duschen-sauna':
     'Kann man ein Armband gegen Elektrosmog beim Duschen und in der Sauna tragen?',
-  '/pages/hypothesen': 'Woran wir arbeiten und was offen ist',
+  '/pages/hypothesen': 'Geordnetes Wasser: woran wir arbeiten und was offen ist',
   '/pages/kritik': 'Belege und offene Fragen',
   '/pages/e-smog': 'Elektrosmog im Alltag',
   '/pages/kohaerentes-wasser': 'Wasser und seine Ordnung',
