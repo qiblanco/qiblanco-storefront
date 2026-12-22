@@ -186,7 +186,7 @@ export const QIBRACELET_DETAILS = Object.freeze([
       {
         titel: 'Welche Größen andere tragen',
         absaetze: [
-          'S wird fast so oft bestellt wie M: Von 100 QiBracelet®, die von 2022 bis Dezember 2026 auf qiblanco.com bestellt wurden, sind 41 in S, 42 in M und 17 in L.',
+          'Ein schmales Handgelenk ist ganz üblich: Größe S wird bei uns fast so oft bestellt wie M. Von 100 QiBracelet®, die von 2022 bis Dezember 2026 auf qiblanco.com bestellt wurden, sind 40 in S, 44 in M und 16 in L.',
         ],
       },
       {
