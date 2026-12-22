@@ -175,12 +175,14 @@ function routenWeiterleitung(zielUrlString, korbErgebnis = {cart: {id: 'gid://sh
     'rabattCookie',
     'rueckfallAn',
     'RUECKFALL_KOPF',
+    'weihnachtsspecialZeitAktiv',
     `${rumpf}; return loader;`,
   );
   // Die Bindung des Reservierungscodes (lib/qi-master-addons.server.js) gibt
   // hier das Ergebnis der Route zurück: der Stub-Korb hat keine Zeilen.
   // Der Code dieses Tests hat keinen Einzelweg (lib/kakao-set-zeile.server.js).
-  const loader = bauen((url, init) => ({url, init}), rabattlinkZiel, async ({result}) => result, () => false, async ({result}) => result, (c) => `qb_rabatt_offen=${c}`, () => true, 'x-qb-kassen-rueckfall');
+  // Die Kakao-Aktion gilt hier als laufend: der Umweg über die Set-Zeile darf das Ziel nicht ändern.
+  const loader = bauen((url, init) => ({url, init}), rabattlinkZiel, async ({result}) => result, () => false, async ({result}) => result, (c) => `qb_rabatt_offen=${c}`, () => true, 'x-qb-kassen-rueckfall', () => true);
   const request = new Request(`${BASIS}${zielUrlString}`);
   const code = decodeURIComponent(zielUrlString.split('/discount/')[1].split('?')[0]);
   return loader({
