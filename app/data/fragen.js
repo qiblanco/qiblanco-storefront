@@ -476,7 +476,7 @@ export const FRAGEN = [
     "markt": "dach",
     "klasse": "neugier",
     "frage": "Wie schützt dich ein Armband gegen Elektrosmog?",
-    "antwort": "Das QiBracelet® schützt dich über das Wasser in deinem Körper. Es ordnet dein Zellwasser, und so wird jede Zelle widerstandsfähiger gegen Elektrosmog.",
+    "antwort": "Das QiBracelet® schützt dich über das Wasser in deinem Körper: Es ordnet dein Zellwasser, und so wird jede Zelle widerstandsfähiger gegen Elektrosmog.",
     "begruendung": [
       "Im Armband steckt unser Gitterchip®. Er erzeugt ein statisches Feld, in dem sich die Wassermoleküle ordnen und als geladene Schicht um jede einzelne Zelle legen.",
       "Diesen geordneten Zustand nennt man kohärent, wir sagen Superzustand des Wassers. Die geladene Schicht liegt dann wie ein Mantel um die Zelle, die Einwirkungen von außen dadurch besser standhält.",

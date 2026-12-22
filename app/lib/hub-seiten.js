@@ -297,7 +297,7 @@ export const WV_GRUPPEN = [
         pfad: '/pages/wie-schuetzt-ein-armband-vor-elektrosmog',
         anker: 'Wie schützt dich ein Armband gegen Elektrosmog?',
         teaser:
-          'Das QiBracelet® schützt dich über das Wasser in deinem Körper. Es ordnet dein Zellwasser, und so wird jede Zelle widerstandsfähiger gegen Elektrosmog.',
+          'Das QiBracelet® schützt dich über das Wasser in deinem Körper: Es ordnet dein Zellwasser, und so wird jede Zelle widerstandsfähiger gegen Elektrosmog.',
       },
       {
         pfad: '/pages/studien',
