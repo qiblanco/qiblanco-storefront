@@ -471,6 +471,56 @@ export const FRAGEN = [
     "pfad": "/pages/wie-funktioniert-schutz-vor-elektrosmog"
   },
   {
+    "slug": "wie-schuetzt-ein-armband-vor-elektrosmog",
+    "katalog_id": "us-protect",
+    "markt": "dach",
+    "klasse": "neugier",
+    "frage": "Wie schützt dich ein Armband gegen Elektrosmog?",
+    "antwort": "Das QiBracelet® arbeitet mit dem Wasser in deinem Körper, es blockiert kein Signal, und dein Handy funktioniert weiter.",
+    "begruendung": [
+      "Sein Gitterchip® erzeugt ein statisches Feld, in dem sich dein Zellwasser ordnet und als geladene Schicht um jede Zelle legt.",
+      "Viele Produkte gegen Elektrosmog wollen das Signal abschirmen. Klingt logisch, hat aber einen Haken: Ist die Abschirmung stark genug dafür, hat auch dein Handy kein Netz mehr. Deshalb machen wir es anders. Das QiBracelet® blockiert kein Signal, du telefonierst und schreibst ganz normal weiter.",
+      "Wenn das Signal bleibt, muss der Schutz bei dir selbst ansetzen. Dafür sitzt im Ende des Reifs der Gitterchip® aus 750er Gold.",
+      "Sein Feld bringt die Wassermoleküle an deinen Zellen in den kohärenten Zustand, auch Superzustand des Wassers genannt. So geordnet macht das Wasser die Zelle widerstandsfähiger gegen Einwirkungen von außen.",
+      "Nun liegt das Handgelenk ein Stück von der Körpermitte weg. Darum ist der Chip im QiBracelet® rund 10 % stärker als im QiOne® 2 Pro, und dieselbe Wirkung kommt an.",
+      "Ständig, solange du es trägst. Der Reif hat weder Akku noch Elektronik, du musst also nichts laden und nichts einschalten. Sauna, Meer und Pool macht er mit. Nachts lässt du ihn einfach am Handgelenk, dann wirkt er auch, während du schläfst."
+    ],
+    "teilfragen": [
+      null,
+      "Warum funktioniert dein Handy weiter?",
+      "Was macht der Gitterchip® im Armband?",
+      null,
+      null,
+      "Wann wirkt das Armband?"
+    ],
+    "beleg": [
+      "Menschliche Immunzellen waren vier Stunden lang Handystrahlung ausgesetzt. Ohne Schutz behielten sie 60,5 % ihrer Abwehrleistung, mit einem QiOne® 2 Pro daneben 84,7 %.",
+      "Auch an der Darmbarriere wurde der QiOne® 2 Pro geprüft. Eine Schicht aus Darmzellen behielt unter Elektrosmog nur 6,0 % ihrer Dichtigkeit, mit ihm waren es 72,6 %.",
+      "Das QiBracelet® selbst wurde bei oxidativem Stress getestet, ausgelöst durch Wasserstoffperoxid. Es schützte alle fünf untersuchten Zelltypen: Mit dem Armband überlebten mehr Zellen."
+    ],
+    "offen": [],
+    "weiter": [
+      {
+        "pfad": "/pages/qibracelet-details",
+        "text": "Das QiBracelet® im Einzelnen"
+      },
+      {
+        "pfad": "/pages/hypothesen",
+        "text": "Unser Wirkmodell im Einzelnen"
+      },
+      {
+        "pfad": "/pages/studien",
+        "text": "Die fünf Arbeiten im Original"
+      }
+    ],
+    "quellen": [
+      "qb_studie_immun",
+      "qb_studie_darm",
+      "qb_studie_oxstress"
+    ],
+    "pfad": "/pages/wie-schuetzt-ein-armband-vor-elektrosmog"
+  },
+  {
     "slug": "gibt-es-studien-zu-elektrosmog-schutz",
     "katalog_id": "dach-studien",
     "markt": "dach",
