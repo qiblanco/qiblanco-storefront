@@ -104,7 +104,12 @@ export const ACHTEN = [
     id: 'testen',
     frage: 'Kannst du ihn in Ruhe testen?',
     text: 'Achte auf eine Rückgabe, die dir Zeit lässt. Bei Qi Blanco hast du 20 Tage ab Ankunft, und passt er nicht zu dir, bekommst du den vollen Kaufpreis zurück.',
-    link: {to: '/pages/faq', text: 'Rückgabe in 20 Tagen'},
+    // Linktext = die Frage im Wortlaut der FAQ (M-SP-20261212-faq, 2026-12-22):
+    // die Rückgabe-Frage gehört der FAQ, das Sprungziel öffnet den Eintrag.
+    link: {
+      to: '/pages/faq#elektrosmog-armband-zurueckgeben',
+      text: 'Kann man ein Elektrosmog-Armband zurückgeben, wenn es keine Wirkung zeigt?',
+    },
   },
   {
     id: 'messungen',

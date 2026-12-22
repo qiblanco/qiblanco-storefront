@@ -159,6 +159,13 @@ export const FAQ_ALLTAG = [
       'wortgleich live auf /products/qione-2-pro nachgemessen 2026-09-02. Sprache am 2026-09-28 ' +
       'nach dem Stilblatt geglättet (Grossjob 20260928-GROSSJOB-frageseiten-menschlich-…, s04), ' +
       'Inhalt unverändert; seitdem inhalts-, nicht mehr wortgleich zur Produktseite.',
+    // Seit 2026-12-22 (SEO-Maßnahme M-SP-20261212-faq): die Duschfrage gehört
+    // der eigenen Seite (bei Google vor der FAQ). Hier bleibt die kurze
+    // Antwort, der Linktext ist die Frage im Wortlaut jener Seite.
+    weiter: {
+      pfad: '/pages/armband-duschen-sauna',
+      text: 'Kann man ein Armband gegen Elektrosmog beim Duschen und in der Sauna tragen?',
+    },
   },
   {
     q: 'Wo und wie trage ich den QiOne® 2 Pro?',
@@ -586,6 +593,12 @@ export const FAQ_KAUF = [
       '„Eine Genehmigung für Ratenzahlungen ist nicht garantiert […] Ratenzahlung aktuell nur für ' +
       'Kunden mit deutschem Wohnsitz möglich." Der zweite Punkt beantwortet eine real gestellte ' +
       'Kundenfrage („kann man den qi one auch in der schweiz über klarna in raten zahlen?").',
+    // Seit 2026-12-22 (M-SP-20261212-faq): die Suchfrage nach Raten gehört dem
+    // Schmuck-Ratgeber, die FAQ verlinkt ihn mit dieser Frage als Linktext.
+    weiter: {
+      pfad: '/pages/elektrosmog-schutz-schmuck#raten',
+      text: 'Kann man Elektrosmog-Schutz in Raten bezahlen?',
+    },
   },
   {
     q: 'Warum kosten Elektrosmog-Schutzprodukte so viel?',
