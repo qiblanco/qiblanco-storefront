@@ -1021,6 +1021,18 @@ export const NUR_ROUTE_SEITEN = [
       'Obergrenze des Merge-Fensters dieses Rückwegs.',
   },
   {
+    pfad: '/pages/wie-schuetzt-ein-armband-vor-elektrosmog',
+    lastmod: '2026-12-23T00:00:00Z',
+    grund:
+      'Frageseite „Wie schützt dich ein Armband gegen Elektrosmog?“ (Auftrag ' +
+      'zs-seo-ki-eigenanteil-20261222, Hypothese GS-331). Die Seite ' +
+      'besteht allein aus ihrer Route und hat KEIN Shopify-Seitenobjekt; ' +
+      'ohne diesen Eintrag steht sie in keiner Sitemap. Kein noindex, ' +
+      'canonicalLink() in der Route. WACHE: seo-manager/pruefungen/' +
+      'probe_lexikon_und_frageseiten_live.py folgt den Links des ' +
+      'Fragen-Hubs. lastmod ist die Obergrenze des Merge-Fensters.',
+  },
+  {
     pfad: '/pages/wie-funktioniert-schutz-vor-elektrosmog',
     lastmod: '2026-10-25T00:00:00Z',
     grund:
