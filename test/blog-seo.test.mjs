@@ -85,6 +85,14 @@ test('KEINE Blog-Route trägt noch den Scaffold-Titel', () => {
       !/title:\s*`Hydrogen/.test(quelle),
       `${f}: trägt noch den Hydrogen-Scaffold-Titel`,
     );
+    // ENTWEDER noindex ODER Sichtbarkeits-Signale: eine Blog-Route ohne
+    // Indexwert (/blogs, AI-CEO d7e2f41b61bf88ab) trägt noindexMeta() samt
+    // Kopfzeile und dann weder blogMeta noch JSON-LD.
+    if (quelle.includes('noindexMeta()')) {
+      assert.ok(quelle.includes('noindexHeader()'), `${f}: noindex ohne Kopfzeile`);
+      assert.ok(!/blogMeta|canonicalLink|ld\+json|Signale\(/.test(quelle), `${f}: noindex neben Sichtbarkeits-Signalen`);
+      continue;
+    }
     assert.ok(quelle.includes('blogMeta'), `${f}: nicht an blogMeta verdrahtet`);
   }
 });
