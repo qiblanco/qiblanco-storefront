@@ -201,6 +201,17 @@ export const GALERIE_SEITEN = [
         ton: 'stumm',
       },
       {
+        code: 'DRK-x7OjATx',
+        name: 'gesunde.psyche',
+        handle: 'gesunde.psyche',
+        beitragUrl: 'https://www.instagram.com/reel/DRK-x7OjATx/',
+        titel: '„Alles andere als alltäglich.“',
+        poster:
+          'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--drk-x7ojatx--1c8bdf2926ec.jpg?v=1798005367',
+        clip: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--drk-x7ojatx--3ffef01680e1.mp4?v=1798005524',
+        ton: 'stumm',
+      },
+      {
         code: 'CoNHl_WAoDz',
         name: 'Dr. Manuel Burzler',
         handle: null,
@@ -335,14 +346,15 @@ export const GALERIE_SEITEN = [
         ton: 'stumm',
       },
       {
-        code: 'DRK-x7OjATx',
-        name: 'gesunde.psyche',
-        handle: 'gesunde.psyche',
-        beitragUrl: 'https://www.instagram.com/reel/DRK-x7OjATx/',
-        titel: '„Alles andere als alltäglich.“',
+        code: 'DWn8u4OFHEh',
+        name: 'friquencita',
+        handle: 'friquencita',
+        beitragUrl: 'https://www.instagram.com/reel/DWn8u4OFHEh/',
+        titel:
+          '„Manchmal braucht es gar nicht viel, um wieder bei sich selbst anzukommen.“',
         poster:
-          'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--drk-x7ojatx--1c8bdf2926ec.jpg?v=1798005367',
-        clip: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--drk-x7ojatx--3ffef01680e1.mp4?v=1798005524',
+          'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--dwn8u4ofheh--28e8dd7a15e9.jpg?v=1798009168',
+        clip: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--dwn8u4ofheh--94699793405a.mp4?v=1798009173',
         ton: 'stumm',
       },
       {
@@ -365,17 +377,6 @@ export const GALERIE_SEITEN = [
     kopf: 'Echte Stimmen auf Instagram',
     kacheln: [
       {
-        code: 'DRK-x7OjATx',
-        name: 'gesunde.psyche',
-        handle: 'gesunde.psyche',
-        beitragUrl: 'https://www.instagram.com/reel/DRK-x7OjATx/',
-        titel: '„Alles andere als alltäglich.“',
-        poster:
-          'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--drk-x7ojatx--1c8bdf2926ec.jpg?v=1798005367',
-        clip: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--drk-x7ojatx--3ffef01680e1.mp4?v=1798005524',
-        ton: 'stumm',
-      },
-      {
         code: 'geldhelden-story-20261102',
         name: 'geldhelden_org',
         handle: 'geldhelden_org',
@@ -384,6 +385,18 @@ export const GALERIE_SEITEN = [
         poster:
           'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--geldhelden-story-20261102--ddb89f55ab03.jpg?v=1798005401',
         clip: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--geldhelden-story-20261102--14e62cfb3b27.mp4?v=1798005566',
+        ton: 'stumm',
+      },
+      {
+        code: 'DWn8u4OFHEh',
+        name: 'friquencita',
+        handle: 'friquencita',
+        beitragUrl: 'https://www.instagram.com/reel/DWn8u4OFHEh/',
+        titel:
+          '„Manchmal braucht es gar nicht viel, um wieder bei sich selbst anzukommen.“',
+        poster:
+          'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--dwn8u4ofheh--28e8dd7a15e9.jpg?v=1798009168',
+        clip: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--dwn8u4ofheh--94699793405a.mp4?v=1798009173',
         ton: 'stumm',
       },
       {
@@ -538,25 +551,6 @@ export const GALERIE_SEITEN = [
         poster:
           'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--depsd2oset5--addbc16ca928.jpg?v=1798005342',
         clip: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--depsd2oset5--0a2f59b83d19.mp4?v=1798005494',
-        ton: 'stumm',
-      },
-    ],
-  },
-  {
-    id: 'us-kakao',
-    seite: 'Crystal Cacao® US (qi-blanco.com, Awake und Create)',
-    sprache: 'en',
-    kopf: 'A real voice on Instagram',
-    kacheln: [
-      {
-        code: 'DXyz7dNq0vI',
-        name: 'claudiamayrhofer',
-        handle: 'claudiamayrhofer',
-        beitragUrl: 'https://www.instagram.com/reel/DXyz7dNq0vI/',
-        titel: '“Cacao is more than just a drink.”',
-        poster:
-          'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--dxyz7dnq0vi--6e40715b023d.jpg?v=1798005385',
-        clip: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-video-galerie-720--dxyz7dnq0vi--c081ed864ec6.mp4?v=1798005541',
         ton: 'stumm',
       },
     ],
