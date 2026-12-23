@@ -15,7 +15,11 @@ import {ProductForm} from '~/components/ProductForm';
 import {ANGEBOT_HINWEIS, istBegrenztesAngebot} from '~/lib/angebot-limit';
 import {ProductImageList} from '~/components/ProductImageList';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
-import {leiteUm, zusammenlegungFuer} from '~/lib/zusammenlegungen';
+import {
+  leiteUm,
+  leiteUmImMarkt,
+  zusammenlegungFuer,
+} from '~/lib/zusammenlegungen';
 import {TenYearsDealPage} from '~/components/campaign/TenYearsDealPage';
 import {GoogleRezensionenBereich} from '~/components/reusables/GoogleRezensionenBereich';
 import {
@@ -208,7 +212,8 @@ export async function loader(args) {
   // Produkt-Abfrage, weil ein Vorgänger im US-Markt oft nicht veröffentlicht
   // ist und die Route sonst 404 liefert. /products/qione-1 stand hier bis
   // 05.11.2026 (Rückweg H-b61a593538) und antwortet wieder selbst; die Liste
-  // trägt heute kein Produkt.
+  // trägt heute kein Produkt. Nur im US-Markt, wo es das Produkt nicht gibt,
+  // zieht es seit 23.12.2026 um (NUR_IM_MARKT, 404-Zweig in loadCriticalData).
   // Pfad in der Form des Routenmusters (`/products/${params.handle}`): so liest
   // der Schalterzeilen-Leser von hb-deploy (format_reichweite._pfad_schluessel)
   // die Apple-Zeile unten als Anfragepfad dieser Route, und eine umgelegte
@@ -327,6 +332,9 @@ async function loadCriticalData({context, params, request}) {
   ]);
 
   if (!product?.id) {
+    // Im US-Markt nicht veröffentlichtes Vorgängermodell: 301 auf den
+    // Nachfolger statt 404 (NUR_IM_MARKT in app/lib/zusammenlegungen.js).
+    leiteUmImMarkt(request, `/products/${handle}`, storefront.i18n?.country);
     throw new Response(null, {status: 404});
   }
 

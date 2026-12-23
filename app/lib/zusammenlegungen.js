@@ -63,6 +63,7 @@ import {redirect} from 'react-router';
  *    H-b61a593538. Die Produktseite hat keine eigene Route: sie antwortet
  *    wieder über products.$handle.jsx mit dem Shopify-Produkt. Auf der
  *    Zielseite war nichts übernommen, dort bleibt alles, wie es ist.
+ *    Seit 23.12.2026 leitet sie nur im US-Markt weiter, siehe NUR_IM_MARKT.
  *
  * @type {Readonly<Record<string, {ziel: string, anker: boolean}>>}
  */
@@ -98,6 +99,26 @@ export const ZUSAMMENGELEGT = Object.freeze({
     anker: true,
   },
   '/pages/support-1': {ziel: '/pages/support', anker: false},
+});
+
+/**
+ * WEITERLEITUNG NUR IN EINEM MARKT, und nur, wenn das Produkt dort fehlt.
+ *
+ * /products/qione-1 (Hypothese GS-483, Job zs-seo-gewinner-halten-20261223):
+ * Das Vorgängermodell ist im US-Markt nicht veröffentlicht. Googlebot crawlt
+ * aus den USA und bekam deshalb 404, während die Seite in DE und der EU mit
+ * 200 antwortet (ausverkauft, mit Hinweis auf den Nachfolger). Im US-Markt
+ * geht die Adresse jetzt per 301 auf den Nachfolger; DE und EU bleiben gleich.
+ *
+ * NICHT IN `ZUSAMMENGELEGT`: jene Liste gilt in jedem Markt und schreibt über
+ * `adresse()` auch die internen Links um. Beides nähme deutschen Kunden die
+ * Seite. Hier entscheidet erst der 404-Zweig von products.$handle.jsx. Wird
+ * das Produkt später im US-Markt veröffentlicht, antwortet es wieder selbst.
+ *
+ * @type {Readonly<Record<string, {ziel: string, markt: string}>>}
+ */
+export const NUR_IM_MARKT = Object.freeze({
+  '/products/qione-1': {ziel: '/products/qione-2-pro', markt: 'US'},
 });
 
 /**
@@ -168,4 +189,26 @@ export function leiteUm(request, pfad) {
   const url = new URL(request.url);
   const anker = ankerFuer(pfad);
   throw redirect(`${z.ziel}${url.search}${anker ? `#${anker}` : ''}`, 301);
+}
+
+/**
+ * Wirft den 301 für eine Adresse aus NUR_IM_MARKT, wenn `land` ihr Markt ist;
+ * sonst passiert nichts, und die Route antwortet wie bisher. Der Query-String
+ * bleibt erhalten.
+ *
+ * `no-store`, weil dieselbe Adresse in einem anderen Markt 200 liefert: ohne
+ * den Kopf darf ein Browser den 301 dauerhaft behalten und zeigte ihn auch
+ * noch, nachdem der Besucher den Markt gewechselt hat.
+ * @param {Request} request
+ * @param {string} pfad
+ * @param {string|undefined} land Markt, in dem die Produkt-Abfrage lief
+ */
+export function leiteUmImMarkt(request, pfad, land) {
+  if (!Object.hasOwn(NUR_IM_MARKT, pfad)) return;
+  const {ziel, markt} = NUR_IM_MARKT[pfad];
+  if (land !== markt) return;
+  throw redirect(`${ziel}${new URL(request.url).search}`, {
+    status: 301,
+    headers: {'Cache-Control': 'no-store'},
+  });
 }
