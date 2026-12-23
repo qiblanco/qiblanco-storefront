@@ -1,5 +1,4 @@
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
-import {IG_TESTIMONIALS} from '~/data/ig-testimonials';
 import {useElinaBewegung} from '~/components/reusables/useElinaBewegung';
 
 /*
@@ -12,13 +11,18 @@ import {useElinaBewegung} from '~/components/reusables/useElinaBewegung';
  * EINSTELLUNGEN je Seite (alles über Props, nichts fest verdrahtet):
  *   kopf      Überschrift der Sektion
  *   ebene     'h2' (Vorgabe) oder 'h1', wenn die Galerie der Hauptinhalt der Seite ist
- *   kacheln   [{clip, poster, titel, name, profilUrl, beitragUrl, ton}]
+ *   sprache   'de' (Vorgabe) oder 'en': Sprache der Beschriftungen für Vorleseprogramme
+ *   kacheln   [{clip, poster, titel, name, handle, beitragUrl, ton}]
+ *             handle  Instagram-Konto ohne @. Fehlt es (Person ohne belegtes
+ *                     Konto), steht der Name ohne @ auf dem Etikett.
  *             clip    kurze mp4 auf unserem CDN (stumm, wenige Sekunden)
  *             poster  Standbild auf unserem CDN, erstes Bild des Clips
+ *             Bild-Beitrag: nur poster, kein clip; die Kachel zeigt dann das Bild.
  *             ton     'stumm' NUR, wenn der Clip nachweislich keine Tonspur hat
- * Kacheln aus dem bestehenden Stimmen-Bestand baut `stimmenKachel()` unten: Name,
- * Profil und Beitrag kommen dann aus derselben Datenschicht wie bei der Reihe der
- * Produktseiten (IgTestimonialSlideshow), nicht aus einer zweiten Liste.
+ * Kachel UND Etikett führen zum Beitrag (Elina, EL-20261223-63630c25: der @Name
+ * zeigt aufs Reel, nicht nur aufs Profil). Die Kacheln je Seite erzeugt
+ * homepage-bauer/bin/testimonial-galerien aus der zentralen Liste im Mail Manager
+ * (Video-Testimonials); hier wird nichts von Hand gepflegt.
  *
  * WARUM EINE EIGENE DARSTELLUNG NEBEN IgTestimonialSlideshow: die Reihe der
  * Produktseiten zeigt das ganze Video mit Ton hinter einer Vorschau und läuft live
@@ -86,30 +90,34 @@ function bildBreite(url, breite) {
   return `${url}${url.includes('?') ? '&' : '?'}width=${breite}`;
 }
 
-/**
- * Eine Kachel aus dem bestehenden Stimmen-Bestand. Fail-closed: steht der Code
- * dort nicht, nicht in der Reihe oder ohne Profil, gibt es keine Kachel.
- */
-export function stimmenKachel(code, {clip, poster, titel, ton}) {
-  const s = IG_TESTIMONIALS.find(
-    (e) => e.code === code && e.inDerReihe === true && e.profil,
-  );
-  if (!s || !clip) return null;
-  return {
-    code: s.code,
-    clip,
-    poster,
-    titel,
-    ton,
-    name: s.profil,
-    profilUrl: s.profilUrl,
-    beitragUrl: `https://www.instagram.com/${s.typ === 'p' ? 'p' : 'reel'}/${s.code}/`,
-  };
-}
+/* Beschriftungen, die nur Vorleseprogramme hören. */
+const TEXTE = {
+  de: {
+    bild: (wer) => `Standbild aus dem Beitrag von ${wer}`,
+    beitrag: (wer) => `Beitrag von ${wer} auf Instagram ansehen`,
+    davor: 'Vorherige Kachel',
+    weiter: 'Nächste Kachel',
+  },
+  en: {
+    bild: (wer) => `Still from the post by ${wer}`,
+    beitrag: (wer) => `Watch the post by ${wer} on Instagram`,
+    davor: 'Previous tile',
+    weiter: 'Next tile',
+  },
+};
 
-export function VideoGalerie({kopf, kacheln, kennung, ebene = 'h2'}) {
+export function VideoGalerie({
+  kopf,
+  kacheln,
+  kennung,
+  ebene = 'h2',
+  sprache = 'de',
+}) {
+  const texte = TEXTE[sprache] || TEXTE.de;
   const Kopf = ebene === 'h1' ? 'h1' : 'h2';
-  const liste = (kacheln || []).filter((k) => k && k.clip && k.beitragUrl);
+  const liste = (kacheln || []).filter(
+    (k) => k && (k.clip || k.poster) && k.beitragUrl,
+  );
   const kopfId = useId();
   const wurzelRef = useRef(null);
   const bahnRef = useRef(null);
@@ -128,7 +136,9 @@ export function VideoGalerie({kopf, kacheln, kennung, ebene = 'h2'}) {
     /* Am Handy rastet die Kachel mittig ein, sonst links (siehe CSS). */
     const mittig =
       els.length > 0 &&
-      String(window.getComputedStyle(els[0]).scrollSnapAlign).includes('center');
+      String(window.getComputedStyle(els[0]).scrollSnapAlign).includes(
+        'center',
+      );
     masse.current = {
       breite,
       kacheln: els.map((el) => ({
@@ -148,7 +158,9 @@ export function VideoGalerie({kopf, kacheln, kennung, ebene = 'h2'}) {
     if (!bahn) return;
     const x = bahn.scrollLeft;
     const max = bahn.scrollWidth - bahn.clientWidth;
-    const neu = {links: x <= 2, rechts: x >= max - 2};
+    /* Passen alle Kacheln ins Bild (Rest nur der Seitenrand), braucht es keine Pfeile. */
+    const passt = max < 60;
+    const neu = {links: passt || x <= 2, rechts: passt || x >= max - 2};
     setRand((alt) =>
       alt.links === neu.links && alt.rechts === neu.rechts ? alt : neu,
     );
@@ -505,12 +517,19 @@ export function VideoGalerie({kopf, kacheln, kennung, ebene = 'h2'}) {
         <button
           type="button"
           className="vg__pfeil vg__pfeil--links"
-          aria-label="Vorherige Kachel"
+          aria-label={texte.davor}
           onClick={() => schieben(-1)}
           disabled={rand.links}
         >
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         <ul
@@ -525,84 +544,99 @@ export function VideoGalerie({kopf, kacheln, kennung, ebene = 'h2'}) {
           onClickCapture={onClickCapture}
           onDragStart={(e) => e.preventDefault()}
         >
-          {liste.map((k, i) => (
-            <li
-              className="vg__kachel"
-              key={k.code || k.clip}
-              data-vg-kachel=""
-              data-qb-video-zustand="vorschau"
-            >
-              <div className="vg__medien" data-vg-medien="">
-                {k.poster ? (
-                  <img
-                    className="vg__bild"
-                    src={bildBreite(k.poster, 540)}
-                    srcSet={[360, 540, 720]
-                      .map((b) => `${bildBreite(k.poster, b)} ${b}w`)
-                      .join(', ')}
-                    sizes="(min-width: 1280px) 210px, (min-width: 1024px) 22vw, (min-width: 750px) 29vw, (min-width: 600px) 42vw, 80vw"
-                    alt={`Standbild aus dem Video von @${k.name}`}
-                    width="720"
-                    height="1280"
-                    loading={i < 2 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    draggable={false}
-                  />
-                ) : null}
-                <video
-                  className="vg__video"
-                  data-clip={k.clip}
-                  poster={k.poster ? bildBreite(k.poster, 540) : undefined}
-                  data-video-ton={k.ton === 'stumm' ? 'stumm' : undefined}
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  aria-hidden="true"
-                  tabIndex={-1}
-                  onPlaying={(e) => {
-                    e.currentTarget.parentElement.parentElement.dataset.qbVideoZustand = 'spielt';
-                  }}
-                  onWaiting={(e) => {
-                    e.currentTarget.parentElement.parentElement.dataset.qbVideoZustand = 'wartet';
-                  }}
-                />
-              </div>
-              <div className="vg__verlauf" aria-hidden="true" />
-              <a
-                className="vg__link"
-                href={k.beitragUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                draggable={false}
-                aria-label={`${k.titel ? `${k.titel}: ` : ''}Beitrag von @${k.name} auf Instagram ansehen`}
-              />
-              <a
-                className="vg__name"
-                href={k.profilUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                draggable={false}
+          {liste.map((k, i) => {
+            const wer = k.handle ? `@${k.handle}` : k.name;
+            return (
+              <li
+                className="vg__kachel"
+                key={k.code}
+                data-vg-kachel=""
+                data-qb-video-zustand={k.clip ? 'vorschau' : 'bild'}
+                lang={sprache === 'en' ? 'en' : undefined}
               >
-                @{k.name}
-              </a>
-              {k.titel ? (
-                <p className="vg__titel" aria-hidden="true">
-                  {k.titel}
-                </p>
-              ) : null}
-            </li>
-          ))}
+                <div className="vg__medien" data-vg-medien="">
+                  {k.poster ? (
+                    <img
+                      className="vg__bild"
+                      src={bildBreite(k.poster, 540)}
+                      srcSet={[360, 540, 720]
+                        .map((b) => `${bildBreite(k.poster, b)} ${b}w`)
+                        .join(', ')}
+                      sizes="(min-width: 1280px) 210px, (min-width: 1024px) 22vw, (min-width: 750px) 29vw, (min-width: 600px) 42vw, 80vw"
+                      alt={texte.bild(wer)}
+                      width="720"
+                      height="1280"
+                      loading={ebene === 'h1' && i < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      draggable={false}
+                    />
+                  ) : null}
+                  {k.clip ? (
+                    <video
+                      className="vg__video"
+                      data-clip={k.clip}
+                      poster={k.poster ? bildBreite(k.poster, 540) : undefined}
+                      data-video-ton={k.ton === 'stumm' ? 'stumm' : undefined}
+                      muted
+                      loop
+                      playsInline
+                      preload="none"
+                      aria-hidden="true"
+                      tabIndex={-1}
+                      onPlaying={(e) => {
+                        e.currentTarget.parentElement.parentElement.dataset.qbVideoZustand =
+                          'spielt';
+                      }}
+                      onWaiting={(e) => {
+                        e.currentTarget.parentElement.parentElement.dataset.qbVideoZustand =
+                          'wartet';
+                      }}
+                    />
+                  ) : null}
+                </div>
+                <div className="vg__verlauf" aria-hidden="true" />
+                <a
+                  className="vg__link"
+                  href={k.beitragUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  draggable={false}
+                  aria-label={`${k.titel ? `${k.titel}: ` : ''}${texte.beitrag(wer)}`}
+                />
+                <a
+                  className="vg__name"
+                  href={k.beitragUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  draggable={false}
+                >
+                  {wer}
+                </a>
+                {k.titel ? (
+                  <p className="vg__titel" aria-hidden="true">
+                    {k.titel}
+                  </p>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
         <button
           type="button"
           className="vg__pfeil vg__pfeil--rechts"
-          aria-label="Nächste Kachel"
+          aria-label={texte.weiter}
           onClick={() => schieben(1)}
           disabled={rand.rechts}
         >
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
       </div>
