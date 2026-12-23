@@ -47,7 +47,7 @@
     "app/crystal-spiegel/components/reusables/AbsichtHinweis.jsx": "c839e5234868032e61861c94d6586133eaa93222f8a1fa46baea0908043efd87",
     "app/crystal-spiegel/components/reusables/AmazonStil.jsx": "821d2d107f78f32a3c8ec5effb4987e5c839302589fca10742fe30189c3e1988",
     "app/crystal-spiegel/components/reusables/Belege.jsx": "300825f0f878f89dee10eff7674488c32cf49cd2958a6bd24ee663fef27c5629",
-    "app/crystal-spiegel/components/reusables/IgTestimonialSlideshow.jsx": "c71c4d33be9d6bf4d0cb68631e84e12c7ef85f66a54128542436463e78e64846",
+    "app/crystal-spiegel/components/reusables/IgTestimonialSlideshow.jsx": "05b6ee26e8780ffdf75a802a0f532569a72c58d2d813baa8ed582a5ac6d7ceae",
     "app/crystal-spiegel/components/reusables/KakaoTiefe.jsx": "da5b83406ed0567a84f8e9527805379b6fcd32560f90f4c4bd99893d708f1b3f",
     "app/crystal-spiegel/components/reusables/KursEintragung.jsx": "1a6dbb8b26d1e4aac6fd4698299075280db3bd33d5ef857bc77e6823af3a7530",
     "app/crystal-spiegel/components/reusables/PodcastEinstieg.jsx": "6fe428f455c3dfc3a24817afa833b4449346992fba387f5ac10c8d799c97c80a",
@@ -116,7 +116,7 @@
     "components",
     "utilities"
   ],
-  "quelle_commit": "aa20588a8079b6c6166ad5d2ff395417b4f4a6fa",
+  "quelle_commit": "0ddaed6d7331508e98011484cfb6f162e1b6f8ba",
   "quelle_repo": "crystal-cacao-node/repo",
   "seiten": {
     "awake": {
