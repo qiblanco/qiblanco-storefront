@@ -14,9 +14,11 @@ import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 import {
+  NUR_IM_MARKT,
   ZUSAMMENGELEGT,
   adresse,
   leiteUm,
+  leiteUmImMarkt,
   zusammenlegungFuer,
 } from '../app/lib/zusammenlegungen.js';
 import {NUR_ROUTE_SEITEN} from '../app/lib/seo.js';
@@ -195,6 +197,89 @@ test('Rückweg Produktseite: /products/qione-1 antwortet selbst und bleibt aus d
   assert.equal(zusammenlegungFuer('/products/qione-1'), undefined, 'qione-1 leitet noch um');
   assert.equal(adresse('/products/qione-1'), '/products/qione-1');
   // Stand vor der Zusammenlegung (seit 06.10.): im US-Markt nicht
-  // veröffentlicht, Googlebot bekäme 404, also nicht in die Sitemap.
+  // veröffentlicht. Googlebot bekam dort 404 und bekommt seit 23.12. einen
+  // 301 (Tests unten); beides gehört nicht in die Sitemap.
   assert.match(lies('app/lib/sitemap-bestand.js'), /handle: 'qione-1',/);
+});
+
+// ---------------------------------------------------------------------------
+// 301 NUR IM US-MARKT (GS-483, Job zs-seo-gewinner-halten-20261223)
+// ---------------------------------------------------------------------------
+
+/**
+ * Führt das ECHTE loadCriticalData der Produktroute aus, mit einer Storefront,
+ * die `product` liefert. Die Route selbst zieht JSX nach und lässt sich in
+ * node nicht laden; die Funktion ist reines JavaScript und wird deshalb aus
+ * dem Quelltext geschnitten. So prüft der Test die Reihenfolge Produkt-Abfrage
+ * -> Weiche -> 404 am Verhalten und nicht am Wortlaut.
+ */
+async function produktRoute({land, product = null, handle = 'qione-1', query = ''}) {
+  const src = lies('app/routes/products.$handle.jsx');
+  const start = src.indexOf('async function loadCriticalData(');
+  const ende = src.indexOf('\n}\n', start);
+  assert.ok(start > 0 && ende > start, 'loadCriticalData nicht gefunden');
+  const loadCriticalData = new Function(
+    'PRODUCT_QUERY',
+    'getSelectedProductOptions',
+    'redirectIfHandleIsLocalized',
+    'leiteUmImMarkt',
+    `${src.slice(start, ende + 2)}\nreturn loadCriticalData;`,
+  )('', () => [], () => {}, leiteUmImMarkt);
+  try {
+    return await loadCriticalData({
+      context: {
+        storefront: {
+          i18n: {language: 'DE', country: land},
+          CacheShort: () => ({}),
+          query: async () => ({product}),
+        },
+      },
+      params: {handle},
+      request: new Request(`https://qiblanco.com/products/${handle}${query}`),
+    });
+  } catch (e) {
+    if (e instanceof Response) return e;
+    throw e;
+  }
+}
+
+test('qione-1 im US-Markt: 301 auf den Nachfolger, Klick-IDs bleiben, nicht zwischenspeicherbar', async () => {
+  const r = await produktRoute({
+    land: 'US',
+    query: '?gclid=abc&fbclid=d%20e&utm_source=x',
+  });
+  assert.equal(r.status, 301);
+  assert.equal(
+    r.headers.get('Location'),
+    '/products/qione-2-pro?gclid=abc&fbclid=d%20e&utm_source=x',
+  );
+  assert.equal(r.headers.get('Cache-Control'), 'no-store');
+});
+
+test('qione-1 mit Produkt: die Seite antwortet selbst, in DE wie in US', async () => {
+  const product = {id: 'gid://shopify/Product/1', handle: 'qione-1'};
+  for (const land of ['DE', 'AT', 'US']) {
+    const r = await produktRoute({land, product});
+    assert.equal(r.product, product, land);
+  }
+});
+
+test('ohne Produkt bleibt es außerhalb des US-Markts und bei anderen Handles bei 404', async () => {
+  for (const land of ['DE', 'AT', 'CH', 'GB', undefined]) {
+    assert.equal((await produktRoute({land})).status, 404, String(land));
+  }
+  for (const handle of ['broschure', 'gibt-es-nicht', 'constructor']) {
+    assert.equal((await produktRoute({land: 'US', handle})).status, 404, handle);
+  }
+});
+
+test('NUR_IM_MARKT: keine Kette, kein Doppel mit ZUSAMMENGELEGT, Ziel in der Sitemap', () => {
+  const bestand = lies('app/lib/sitemap-bestand.js');
+  for (const [von, {ziel, markt}] of Object.entries(NUR_IM_MARKT)) {
+    assert.match(markt, /^[A-Z]{2}$/);
+    assert.equal(zusammenlegungFuer(von), undefined, `${von} steht in beiden Listen`);
+    assert.equal(zusammenlegungFuer(ziel), undefined, `${ziel} leitet weiter`);
+    assert.equal(NUR_IM_MARKT[ziel], undefined, `${ziel} leitet weiter`);
+    assert.ok(!bestand.includes(`handle: '${ziel.split('/').pop()}',`), `${ziel} fehlt in der Sitemap`);
+  }
 });
