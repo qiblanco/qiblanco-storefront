@@ -307,6 +307,7 @@ export async function action({request, context}) {
     result,
     codeWirkt: kakaoCodeWirkt,
     aktion: weihnachtsspecialZeitAktiv(),
+    geaendert: inputs.lines,
   });
 
   result = await persistAttributionOnCartResult({cart, request, env, result});

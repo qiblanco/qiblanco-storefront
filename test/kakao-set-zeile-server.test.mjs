@@ -137,7 +137,13 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
       }
       if (q.includes('KakaoSetZeilen(')) {
         log.push('Q:zeilen');
-        return {cart: korb ? {discountCodes: codes(), lines: {nodes: knoten()}} : null};
+        if (stoerung.zeilenWirftAb && nur(log, 'Q:zeilen').length >= stoerung.zeilenWirftAb) {
+          throw new Error('Netz weg');
+        }
+        if (!korb) return {cart: null};
+        const summe = zeilenKosten().reduce((x, z) => x + z.total, 0);
+        const cost = {totalAmount: {amount: (summe / 100).toFixed(2)}};
+        return {cart: {cost, discountCodes: codes(), lines: {nodes: knoten()}}};
       }
       throw new Error(`unbekannte Abfrage ${q.slice(0, 60)}`);
     },
@@ -258,7 +264,8 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
     async addLines(lines) {
       if (!korb) return this.create({lines});
       log.push('M:add');
-      if (stoerung.addScheitert && stoerung.addScheitert-- > 0) {
+      const ab = stoerung.addScheitertAb;
+      if ((stoerung.addScheitert && stoerung.addScheitert-- > 0) || (ab && nur(log, 'M:add').length >= ab)) {
         return antwort({message: 'Fehler', code: 'INVALID'});
       }
       return antwort(anlegen(lines));
@@ -355,6 +362,7 @@ async function aktion(shop, {laden, art, inputs, env = {}, special = false}) {
     result,
     codeWirkt,
     aktion: special,
+    geaendert: inputs.lines,
     ...(neu ? {direkt: true, messung} : {}),
   });
   return {result, messung};
@@ -1017,11 +1025,70 @@ test('Aktion mit Partnercode: das Set bleibt, wo es mit Code billiger ist, egal 
     [5, 2, false], // 353,40 gegen 347
   ]) {
     const vorher = await beide({...SPECIAL, vorher: korb(a - 1, c), code: true, art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
-    const nachher = await beide({...SPECIAL, vorher: korb(a, c), art: 'DiscountCodesUpdate', eingabe: {codes: ['PARTNER']}});
+    const nachher = await beide({...SPECIAL, vorher: korb(a, c), art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
     for (const laden of ['qiblanco', 'kakao']) {
       for (const [wann, l] of [['vorher', vorher], ['nachher', nachher]]) {
         const sets = l[laden].stand.some((z) => z.startsWith('bundle-'));
         assert.equal(sets, mitSet, `${laden} ${a}+${c} Code ${wann}: ${l[laden].stand}`);
+      }
+    }
+  }
+});
+
+// Der Challenger-Befund vom 23.12.2026: jeder Code-Text galt als 5 % Nachlass.
+const TOT = 'ZZUNGUELTIG77';
+const einzeln = (a, c) => [`${A} x${a} = ${a * 3900} EUR`, `${C} x${c} = ${c * 7600} EUR`];
+const korbAus = (a, c) => [[A, a], [C, c]];
+const beideStehen = (l, soll, was) => {
+  for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(l[laden].stand, soll, `${laden} ${was}`);
+};
+
+test('Aktion mit unwirksamem Code: Einzelpackungen wie ohne Code, egal ob der Code vorher oder nachher kommt', async () => {
+  for (const [a, c, cent] of [[4, 2, 30800], [5, 3, 42300], [6, 3, 46200], [7, 4, 57700], [8, 4, 61600]]) {
+    assert.equal(a * 3900 + c * 7600, cent);
+    const vorher = await beide({...SPECIAL, vorher: korbAus(a - 1, c), codes: [TOT], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
+    const nachher = await beide({...SPECIAL, vorher: korbAus(a, c), art: 'DiscountCodesUpdate', eingabe: {codes: [TOT]}});
+    beideStehen(vorher, einzeln(a, c), `${a}+${c} Code vorher`);
+    beideStehen(nachher, einzeln(a, c), `${a}+${c} Code nachher`);
+  }
+});
+
+test('Aktion: Code entfernt oder gegen einen unwirksamen getauscht -> das Set geht zurück auf Einzelpackungen', async () => {
+  const set = [['bundle-4x-awake-2x-create', 1]];
+  for (const codes of [[], [TOT]]) {
+    const l = await beide({...SPECIAL, vorher: set, code: true, art: 'DiscountCodesUpdate', eingabe: {codes}});
+    beideStehen(l, einzeln(4, 2), JSON.stringify(codes));
+  }
+  const bleibt = await beide({...SPECIAL, vorher: set, art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+  beideStehen(bleibt, ['bundle-4x-awake-2x-create x1 = 28710 EUR'], 'wirksamer Code');
+});
+
+test('Aktion: „+“ auf ein liegendes 4er-Set gibt 8 Einzelpackungen, eine andere Zeile lässt das Set liegen', async () => {
+  const plus = await beide({...SPECIAL, vorher: [['bundle-4x-awake', 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile('bundle-4x-awake').id, quantity: 2}]})});
+  beideStehen(plus, [`${A} x8 = 31200 EUR`], 'plus');
+  const andere = await beide({...SPECIAL, vorher: [['bundle-4x-awake', 1], [ANDERES, 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(ANDERES).id, quantity: 2}]})});
+  beideStehen(andere, ['bundle-4x-awake x1 = 21300 EUR', `${ANDERES} x2 = 6000 EUR`], 'andere Zeile');
+  for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(nur(andere[laden].log, 'M:'), ['M:update'], laden);
+  const create = await beide({...SPECIAL, vorher: [['bundle-4x-create', 1]], art: 'DiscountCodesUpdate', eingabe: {codes: [TOT]}});
+  for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(nur(create[laden].log, 'M:'), ['M:code'], laden);
+});
+
+test('Aktion mit unwirksamem Code: Störung mittendrin verliert keine Packung', async () => {
+  const packungen = (shop) =>
+    Object.keys(KAKAO_ZEILEN).reduce((s, h) => {
+      const z = shop.zeile(h);
+      return z ? [s[0] + KAKAO_ZEILEN[h].awake * z.quantity, s[1] + KAKAO_ZEILEN[h].create * z.quantity] : s;
+    }, [0, 0]);
+  const stoerungen = [
+    ...[1, 2, 3].map((ab) => ({addScheitertAb: ab})),
+    ...[1, 2, 3, 4].map((ab) => ({zeilenWirftAb: ab})),
+    ...[1, 2, 3].map((n) => ({updateScheitert: n})),
+  ];
+  for (const stoerung of stoerungen) {
+    for (const [vorher, code] of [[korbAus(4, 2), false], [[['bundle-4x-awake-2x-create', 1]], true]]) {
+      const l = await beide({special: true, stoerung: {aktionCent: 3700, ...stoerung}, vorher, code, art: 'DiscountCodesUpdate', eingabe: {codes: [TOT]}});
+      for (const laden of ['qiblanco', 'kakao']) {
+        assert.deepEqual(packungen(l[laden].shop), [4, 2], `${laden} ${JSON.stringify(stoerung)}: ${l[laden].stand}`);
       }
     }
   }
