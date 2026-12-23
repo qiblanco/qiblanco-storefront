@@ -454,11 +454,11 @@ async function einzelformAufheben({cart, storefront, cartId, zeilen, plan, messu
 /**
  * Schritt 1: je Sorte EINE Einzelpackungs-Zeile mit der Gesamtmenge, in EINER
  * Mutation (Menge 0 entfernt die übrigen Zeilen derselben Sorte), eine zweite
- * Sorte kommt als neue Zeile dazu. Scheitert nur diese, liefert `aufheben` den
- * Stand davor, sonst bleibt es beim letzten geglückten Schritt.
+ * Sorte kommt als neue Zeile dazu. Scheitert nur diese, liegt wieder der Stand
+ * davor im Warenkorb.
  * @returns {Promise<{ok: boolean, r: any}>} r: letzte Antwort oder null
  */
-async function einzelformLegen({cart, storefront, cartId, zeilen, plan, aufheben, messung}) {
+async function einzelformLegen({cart, storefront, cartId, zeilen, plan, messung}) {
   const aendern = [];
   for (const z of plan.einzelform) {
     const v = await variante(storefront, z.handle, messung);
@@ -493,10 +493,8 @@ async function einzelformLegen({cart, storefront, cartId, zeilen, plan, aufheben
     const r = await cart.addLines(anlegen, {cartId});
     if (gescheitert(r)) {
       warnen(`Einzelform (neue Zeile) gescheitert: ${JSON.stringify(r?.errors || r?.userErrors || [])}`);
-      const zurueck = aufheben
-        ? await einzelformAufheben({cart, storefront, cartId, zeilen, plan, messung})
-        : null;
-      return {ok: false, r: zurueck ?? letzte};
+      const davor = await einzelformAufheben({cart, storefront, cartId, zeilen, plan, messung});
+      return {ok: false, r: davor ?? letzte};
     }
     letzte = r;
   }
@@ -697,15 +695,7 @@ export async function legeKakaoSetZeile({
 
     // Schritt 1: die Einzelpackungen (einzelformLegen).
     if (plan.einzelform.length || plan.entfernen.length || plan.hinzu.length) {
-      const s1 = await einzelformLegen({
-        cart,
-        storefront,
-        cartId,
-        zeilen,
-        plan,
-        aufheben: einzelweg || liegendCent !== undefined,
-        messung,
-      });
+      const s1 = await einzelformLegen({cart, storefront, cartId, zeilen, plan, messung});
       neu = s1.r ?? neu;
       if (!s1.ok) return neu;
       if (einzelweg) {
@@ -859,16 +849,15 @@ export async function legeKakaoSetZeile({
       const mehr = danach.summeCent - davorCent;
       if (!kakaoPreisschutz({...angaben, mehrCent: mehr}).ok) {
         warnen(`${benannt}: Code zieht nicht ab, ${mehr / 100} ${waehrung} teurer - Einzelpackung`);
-        const zurueck = await einzelformLegen({
+        const einzeln = await einzelformLegen({
           cart,
           storefront,
           cartId,
           zeilen: danach.zeilen,
           plan: nurEinzelform(danach.zeilen),
-          aufheben: true,
           messung,
         });
-        neu = zurueck.r ?? neu;
+        neu = einzeln.r ?? neu;
       }
     }
     return neu;

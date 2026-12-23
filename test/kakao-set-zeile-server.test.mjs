@@ -1073,7 +1073,7 @@ test('Aktion: „+“ auf ein liegendes 4er-Set gibt 8 Einzelpackungen, eine and
   for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(nur(create[laden].log, 'M:'), ['M:code'], laden);
 });
 
-test('Aktion mit unwirksamem Code: Störung mittendrin verliert keine Packung', async () => {
+test('Störung mittendrin verliert keine Packung (Aktion mit unwirksamem Code, „+“ ohne Aktion)', async () => {
   const packungen = (shop) =>
     Object.keys(KAKAO_ZEILEN).reduce((s, h) => {
       const z = shop.zeile(h);
@@ -1085,6 +1085,11 @@ test('Aktion mit unwirksamem Code: Störung mittendrin verliert keine Packung', 
     ...[1, 2, 3].map((n) => ({updateScheitert: n})),
   ];
   for (const stoerung of stoerungen) {
+    // Ohne Aktion verliert „+“ auf ein gemischtes 3er-Set auch keine Packung.
+    const ohne = await beide({stoerung, vorher: [['bundle-2x-awake-1x-create', 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile('bundle-2x-awake-1x-create').id, quantity: 2}]})});
+    for (const laden of ['qiblanco', 'kakao']) {
+      if (!stoerung.updateScheitert) assert.deepEqual(packungen(ohne[laden].shop), [4, 2], `${laden} ohne Aktion ${JSON.stringify(stoerung)}`);
+    }
     for (const [vorher, code] of [[korbAus(4, 2), false], [[['bundle-4x-awake-2x-create', 1]], true]]) {
       const l = await beide({special: true, stoerung: {aktionCent: 3700, ...stoerung}, vorher, code, art: 'DiscountCodesUpdate', eingabe: {codes: [TOT]}});
       for (const laden of ['qiblanco', 'kakao']) {
