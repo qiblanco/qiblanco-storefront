@@ -1,13 +1,13 @@
 import {VideoGalerie} from '~/components/reusables/VideoGalerie';
-import {VORSCHAU_KACHELN, VORSCHAU_KOPF} from '~/components/reusables/video-galerie-daten';
+import {GALERIE_SEITEN} from '~/components/reusables/video-galerie-daten';
 import videoGalerieStyles from '~/styles/video-galerie.css?url';
 import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
 
 /*
- * /pages/video-galerie-vorschau — Vorschau der neuen Sektion „Video-Galerie /
- * Stimmen-Karussell“ (Elina, EL-20261108-a7401ffd), damit sie am Handy und am
- * Desktop angesehen werden kann. Eingebaut auf weiteren Seiten wird erst nach
- * Elinas GO je Seite.
+ * /pages/video-galerie-vorschau — Vorschau der Sektion „Video-Galerie /
+ * Stimmen-Karussell“ (Elina, EL-20261108-a7401ffd). Seit EL-20261223-26558a51
+ * zeigt sie je geplanter Shop-Seite die passende Galerie untereinander, DE und
+ * US. Eingebaut wird erst nach Elinas GO je Seite.
  *
  * DUNKEL wie die anderen B-Seiten: nirgends verlinkt, nicht im Menü, nicht in der
  * Sitemap. noindex, nofollow als Doppelgate (Meta-robots + X-Robots-Tag), kein
@@ -34,7 +34,18 @@ export const headers = () => ({'X-Robots-Tag': 'noindex, nofollow'});
 export default function VideoGalerieVorschau() {
   return (
     <div className="vg-vorschau">
-      <VideoGalerie kopf={VORSCHAU_KOPF} kacheln={VORSCHAU_KACHELN} ebene="h1" />
+      <h1 className="vg-vorschau__kopf">Vorschau: Video-Galerien je Seite</h1>
+      {GALERIE_SEITEN.map((s) => (
+        <div key={s.id} className="vg-vorschau__seite" id={s.id}>
+          <p className="vg-vorschau__ort">{s.seite}</p>
+          <VideoGalerie
+            kopf={s.kopf}
+            kacheln={s.kacheln}
+            sprache={s.sprache}
+            kennung={`galerie-${s.id}`}
+          />
+        </div>
+      ))}
     </div>
   );
 }
