@@ -39,17 +39,20 @@ import {isoMitZone} from '~/lib/datum';
 
 export const PFAD = '/pages/elektrosmog-schutz-schmuck';
 const VEROEFFENTLICHT = '2026-11-14';
-const GEAENDERT = '2026-11-27';
+const GEAENDERT = '2026-12-23';
 
 export const SEITE = {
   pfad: PFAD,
   // GEO R3 (2026-11-27, Job 20261127-geo-folge-a-hb-seiten-de): auf 60 Zeichen
   // gekürzt. Vorher „Elektrosmog-Schutz als Schmuck: Armband, Anhänger, Kette | Qi Blanco“ (68).
-  titel: 'Elektrosmog-Schutz-Schmuck: Armband und Anhänger | Qi Blanco',
+  // SEO 2026-12-22 (Job schleife-seo-2026-w51): „Kette" statt „Anhänger" im Titel und „Schmuck gegen
+  // Elektrosmog" in der Beschreibung. Search Console 22.11.–19.12.: Kette/Schmuck Platz 6–8 mit Klicks,
+  // „Anhänger" 1 Impression. Vorher „Elektrosmog-Schutz-Schmuck: Armband und Anhänger | Qi Blanco".
+  titel: 'Elektrosmog-Schutz-Schmuck: Kette und Armband | Qi Blanco',
   vorspann: 'Ratgeber und Überblick',
   h1: 'Elektrosmog-Schutz zum Tragen: Armband, Anhänger oder Kette?',
   beschreibung:
-    'Elektrosmog-Schutz als Armband oder Anhänger: QiBracelet® und QiOne® 2 Pro im Überblick. Ohne Akku, für Dusche und Sauna, 20 Tage Rückgabe, Raten über Klarna.',
+    'Unseren Schmuck gegen Elektrosmog trägst du als Anhänger an der Kette oder als Armband. Kein Akku, darf mit in Dusche und Sauna. 20 Tage Rückgabe.',
   antwort: [
     'Einen Elektrosmog-Schutz zum Tragen gibt es bei Qi Blanco als Anhänger und als Armband: den QiOne® 2 Pro und das QiBracelet®. Beide haben dieselbe Leistung, brauchen keinen Akku und begleiten dich Tag und Nacht, auch unter der Dusche.',
     'Welcher passt, hängt nur davon ab, wo du ihn tragen möchtest. Den QiOne® 2 Pro trägst du an einer Kette um den Hals, das QiBracelet® am Handgelenk.',
