@@ -31,11 +31,13 @@ import {useEffect, useState} from 'react';
  *  - Gerechnet im rAF-Takt beim Scrollen und bei Größenänderung, nie mitten
  *    in einem Bild.
  *
- * WER IHN BENUTZT: reusables/Kaufleiste.jsx (Kaufseiten), rookie/start/
- * StickyKaufknopf.jsx (/pages/start-b), campaign/SchlafZellenSchutz.jsx
- * (StickyKaufknopf). Die Apple-Fassung (apple-seite/schlaf-zellen-schutz,
- * FesterKnopf, Schalter aus) zieht nach, wenn sie live geht. Jede Leiste behält ihre eigene Regel (wann sie steht),
- * der Haken liefert nur die ruhige Lage ihrer Bezugspunkte.
+ * WER IHN BENUTZT: reusables/Kaufleiste.jsx (Kaufseiten), reusables/
+ * Schlussleiste.jsx, rookie/start/StickyKaufknopf.jsx (/pages/start-b),
+ * campaign/SchlafZellenSchutz.jsx (StickyKaufknopf), apple-seite/schlaf-
+ * zellen-schutz/SchlafZellenSchutzApple.jsx (FesterKnopf), apple-seite/
+ * produkt-details/DetailKaufleiste.jsx, black-friday-2026/BfKakaoDeal.jsx.
+ * Jede Leiste behält ihre eigene Regel (wann sie steht), der Haken liefert
+ * nur die ruhige Lage ihrer Bezugspunkte.
  *
  * Reine Teile (imBildRuhig, lageRuhig, lageZusammen) ohne Browser prüfbar:
  * kaufleiste-sicht.test.mjs.
