@@ -95,7 +95,7 @@
     "app/crystal-spiegel/styles/eu-gewaehrleistung.css": "b18e895bc6fda4c1aba234a148147d33d0b121633e488e773c2e713155fc0914",
     "app/crystal-spiegel/styles/ig-testimonials.css": "cb43987c48daa209a261228417fb43ebdbecef60b9dbb6cd1082597ba71244f1",
     "app/crystal-spiegel/styles/isolation.css": "a972cd73e077f6ef0da95b145b4b164bcb574487dffd0770b14d3bbacd819102",
-    "app/crystal-spiegel/styles/kakao-seiten.css": "23af75c2db340404684d19e4d790cd93d07b8f87c282bf09fef0132db4902749",
+    "app/crystal-spiegel/styles/kakao-seiten.css": "638e945b7c8017ff403ac66d6c602102b6df8aae5cc4ad1320eb538ee2270363",
     "app/crystal-spiegel/styles/kakao-tiefe.css": "40a4c62fd6d906135c06223b00a60f613731c12a668265574bc6044fdadaf9ea",
     "app/crystal-spiegel/styles/preis-schild.css": "f086535a81acb0d066ce0998f7379a83f59c37b812237933c4c65a9ce133c3a2",
     "app/crystal-spiegel/styles/qb-swipetab.css": "14bdb99db18c8c0f75af7e3302956975a01b416e985bcb5b256d61aece0a1d8e",
@@ -116,7 +116,7 @@
     "components",
     "utilities"
   ],
-  "quelle_commit": "0ddaed6d7331508e98011484cfb6f162e1b6f8ba",
+  "quelle_commit": "acfefdd3e89b147c2ca33d986d995b5bcd72a605",
   "quelle_repo": "crystal-cacao-node/repo",
   "seiten": {
     "awake": {
