@@ -1687,7 +1687,19 @@ button[aria-label="Close" i],
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   padding: 1rem;
   z-index: 5;
-  padding-top: 150px !important;
+  /* Abstand Kopf -> erste Eintragsreihe folgt der GEMESSENEN Kopfhoehe
+     (--qb-kopf-hoehe, useKopfHoeheVariable) statt fest 150 px (Job
+     20261219-prio1-shop-megamenue-regression-repair-dach-usa). Das Panel
+     liegt UNTER dem Kopf (z-index Kopf - 1); seit der zweiten Kopfleiste auf
+     der Startseite (7bd10553, 14.11.2026) ist der Kopf dort 176 px hoch
+     (gescrollt 186), die erste Reihe (Qi Alpha, QiOne 2 Pro) lag mit 150 px
+     zur Haelfte hinter dem Kopf: abgeschnitten, und auf dem Weg vom
+     Ausloeser zu ihr lief die Maus 250 ms ueber den Kopf statt ins Panel,
+     das Panel schloss und klappte beim Wiedereintritt erneut auf.
+     19 px = der bisherige Abstand bei einer Kopfleiste (131 + 19 = 150),
+     dort bleibt das Bild 1:1. Die Aktionsleiste ist in der Messung
+     enthalten (keine Sonderregel mehr in Header.jsx). */
+  padding-top: calc(var(--qb-kopf-hoehe, 131px) + 19px) !important;
   min-width: 200px;
   border-radius: 20px;
   width: 100%;
