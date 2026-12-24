@@ -46,7 +46,6 @@ function einstiegNachreichen({shop}) {
   if (!weiter || !(einstieg.erlaubt ?? statistikErlaubt())) return;
   const marketing = privat.marketingAllowed();
   const verkauf = privat.saleOfDataAllowed();
-  const jetzt = Date.now();
   sendShopifyAnalytics({
     eventName: AnalyticsEventName.PAGE_VIEW_2,
     payload: {
@@ -62,9 +61,11 @@ function einstiegNachreichen({shop}) {
       gdprEnforced: !marketing,
     },
   })?.catch(() => {});
-  // Hydrogen sendet die zweite Seite unmittelbar danach und stempelt mit Date.now(): höchstens
-  // 1 ms warten, damit der Einstieg auch in derselben Millisekunde zuerst steht.
-  while (Date.now() === jetzt);
+  // Hydrogen sendet die zweite Seite unmittelbar danach und stempelt mit Date.now(). Höchstens 1 ms
+  // warten, sonst tragen beide dieselbe Zeit. Als Feld, weil der Bau eine lokale Variable samt
+  // Schleife als wirkungslos entfernt.
+  einstieg.gesendet = Date.now();
+  while (Date.now() === einstieg.gesendet);
 }
 
 export function EinstiegSeitenaufruf() {
