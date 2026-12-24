@@ -26,7 +26,9 @@ function kopfScrollRand() {
   const kopf = document.querySelector('.header-wrapper > .header');
   if (!kopf) return 0;
   const rand = parseFloat(window.getComputedStyle(kopf).marginTop);
-  return Number.isFinite(rand) && rand > 0 ? rand : 0;
+  // Im Übergang rechnet das Layout den Rand auf 1/64 px ab. Derselbe Schnitt hier,
+  // sonst fehlen der Differenz bis zu 1/64 px und 157,5 rundet auf 157 statt 158.
+  return Number.isFinite(rand) && rand > 0 ? Math.floor(rand * 64) / 64 : 0;
 }
 
 export function useKopfHoeheOben() {
