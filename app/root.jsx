@@ -1,5 +1,6 @@
 import {
   Children,
+  createContext,
   isValidElement,
   startTransition,
   useEffect,
@@ -1034,48 +1035,35 @@ export function Layout({children}) {
 }
 
 /**
- * React #421: das Analytik-Update bekommt einen eigenen Lane, nicht den der Hydration.
+ * React #421: Shopifys Analytik startet erst, wenn jede Suspense-Grenze der Hülle hydriert ist.
  *
- * WARUM ES DIESES BAUTEIL GIBT. React 18.3.1 wirft #421, sobald eine noch nicht
- * hydrierte Suspense-Grenze in demselben Lane ein Update sieht
- * (react-dom.development.js: `didReceiveUpdate || includesSomeLane(renderLanes,
- * current.childLanes)`). Vier solche Grenzen gibt es hier — Warenkorb-Schublade,
- * Anmeldestand und Warenkorb-Zähler in der Kopfzeile, Fußzeile —, und genau vier
- * Vorkommen zeigt die Messung in jedem einzelnen Lauf.
+ * REGEL VON REACT 18.3.1 (updateDehydratedSuspenseComponent): eine noch nicht hydrierte Grenze,
+ * die ein Update aus einem Vorfahren sieht, wird verworfen und im Client neu gebaut; außerhalb
+ * einer Transition meldet React dabei #421. Ein geänderter Kontextwert markiert JEDE solche
+ * Grenze unter seinem Provider, auch ohne Leser darin. Vier hängen hier an gestreamten Daten:
+ * Warenkorb-Schublade, Anmeldestand, Warenkorb-Zähler, Fuß.
  *
- * DIE QUELLE DES UPDATES LIEGT IN FREMDEM CODE. `Analytics.Provider` aus
- * @shopify/hydrogen führt eigene Zustände: den aufgelösten Shop, den Ladezustand
- * der Shopify-Analytik, die Einwilligungsfrage, den Warenkorb und (seit 2026.4)
- * `consentCollected`. Jeder davon schreibt den Kontextwert neu, und
- * `useAnalytics()` in `CartBadge` (Header.jsx) sitzt im Teilbaum einer der vier
- * Grenzen — damit markiert React den Pfad dorthin, während die Grenze noch am
- * Server hängt. Ein `startTransition` um das auslösende `setState` wäre der von
- * React selbst genannte Weg; diese Zeilen stehen aber in node_modules.
+ * DAS AUSLÖSENDE UPDATE steht in fremdem Code. `Analytics.Provider` (@shopify/hydrogen) führt
+ * `Promise.resolve(shop).then(setShop)` aus, danach Warenkorb, Ladezustand und Einwilligung:
+ * alles Zustandswechsel außerhalb jeder Transition, jeder mit neuem Kontextwert. Kommt `shop`,
+ * bevor alle vier Grenzen fertig sind, fallen sie um. Das trifft Wiederkehrer, weil bei ihnen die
+ * gespeicherte Wahl `montieren` sofort wahr macht. Ein `startTransition` nur um unser eigenes
+ * `setHydriert` (Stand F-2372) reichte nicht: es umschließt das Prop, nicht Hydrogens `setShop`.
  *
- * WAS WIR STATTDESSEN IN DER HAND HABEN: die Montage. Alle Zustände des Providers
- * hängen an einer einzigen Bedingung — er rendert seine Analytik-Kinder erst, wenn
- * der Shop aufgelöst ist (`!!shop`). Solange `shop` null ist, läuft
- * `Promise.resolve(null).then(setShop)` in Reacts Bail-out und kein Zustand bewegt
- * sich. Wir reichen den Shop deshalb erst nach dem ersten Commit nach, und zwar in
- * einem `startTransition`: das Update landet in einem Transition-Lane, während die
- * Hydration im Default-Lane läuft, und `includesSomeLane` trennt die beiden.
+ * DIE LÖSUNG: `HuelleHydriert` wechselt in derselben Transition wie `hydriert` und markiert damit
+ * selbst alle Grenzen. In einer Transition wartet React dann, statt zu verwerfen: es committet
+ * `hydriert` erst, wenn die Grenzen hydriert sind. Erst dieser Commit reicht `shop` weiter. Der
+ * Kontext braucht darum keinen Leser; ohne ihn ist der Fehler zurück.
  *
- * `seitengeruest` hält die Element-Identität des Seitenaufbaus über diesen einen
- * Zustandswechsel fest. Ohne das Festhalten baute der Wechsel `PageLayout` neu,
- * die vier Grenzen bekämen frische Props, und `didReceiveUpdate` — die ANDERE
- * Hälfte derselben Bedingung — löste genau den Fehler aus, den dieses Bauteil
- * verhindern soll.
+ * `seitengeruest` hält die Element-Identität des Seitenaufbaus fest: sonst bekämen die Grenzen
+ * frische Props, die andere Hälfte derselben React-Bedingung.
  *
- * WAS SICH FÜR DAS TRACKING ÄNDERT: nichts außer der Reihenfolge um einen Tick.
- * Die Analytik-Kinder melden sich nach dem ersten Commit an, `page_viewed` und die
- * Warenkorb-Ereignisse laufen unverändert; kein Ereignis fällt weg.
- *
- * HERKUNFT: Zweig feat/r421st-armB-20260913 (Commit 88addda, gemessen am lokalen
- * Doppelbau 38/270 gegen 0/270), am 2026-10-09 auf den heutigen Stand übertragen
- * (Job 20261009-react421-huellenklasse-ausliefern-qiblanco-und-crystal-prio20,
- * FEHLER-DB F-2372). Dieselbe Bauform trägt crystal-cacao.com in seiner
- * laden-eigenen root.jsx. Rückweg: git revert dieses Commits.
+ * TRACKING: kein Ereignis fällt weg, Shopifys Analytik beginnt nach der Warenkorb-Antwort.
+ * Probe: homepage-bauer/pruefungen/probe_r421_datenstrom.py (shared-state); FEHLER-DB F-2372.
+ * Dieselbe Bauform trägt crystal-cacao.com in seiner laden-eigenen root.jsx.
  */
+const HuelleHydriert = createContext(false);
+
 /**
  * Trägt die aktuelle Route das Merkmal `handle.filmSeite`? Dann rendert das
  * Layout nur den Film: kein Shop-Kopf, kein Ankündigungsband, kein Fuß, kein
@@ -1149,7 +1137,9 @@ function AnalytikNachHydration({data, filmSeite = false, children}) {
         und steht deshalb ohne Bedingung hier: identisch in beiden Armen
         von start-e1-gs081. Begründung in der Komponente.
       */}
-      {seitengeruest}
+      <HuelleHydriert.Provider value={hydriert}>
+        {seitengeruest}
+      </HuelleHydriert.Provider>
       {(data.isProductionHost || data.enableTrackingInPreview) && (
         <>
           <MetaPixel />
