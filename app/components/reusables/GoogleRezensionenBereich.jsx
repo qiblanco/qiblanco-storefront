@@ -142,7 +142,11 @@ export function messeKopfHoehe() {
       unten = Math.max(unten, ruheUnten);
     }
   }
-  return unten;
+  /* Aufs Layout-Raster (1/64 px): `stil.transform` nennt nur sechs Ziffern. Fährt
+     der Kopf noch, blieb nach dem Abzug 157,49998 statt 157,5 übrig, und das
+     Runden der Aufrufer kippte von 158 auf 157 px (gemessen 24.12.2026,
+     /pages/wirkt-das, Breite 600). */
+  return Math.round(unten * 64) / 64;
 }
 
 const SCROLL_LUFT_PX = 12; // kleine Luft, damit die Überschrift nicht klebt
