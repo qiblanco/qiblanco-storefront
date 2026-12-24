@@ -154,6 +154,11 @@ export function canonicalLink(pathname) {
  * „Gesendet und indexiert" auf die Liste und trägt deshalb wieder die
  * Übergangsstufe (`ausSitemap: false`). Kippen erst nach erneuter Messung.
  *
+ * NACHMESSUNG 2026-12-22: Google hat sie am 2026-12-22 um 14:52Z neu gecrawlt
+ * und führt sie als „Durch noindex-Tag ausgeschlossen". Stufe 1 ist erfüllt,
+ * der Eintrag kippt auf `ausSitemap: true`. Damit trägt keine Seite dieser
+ * Liste mehr die Übergangsstufe.
+ *
  * DIE GEGENRICHTUNG, damit daraus keine Räumungslizenz wird: „nicht im Index"
  * ist KEIN Grund, eine Seite noindex zu setzen. Diese Lesart entscheidet
  * ausschließlich über den SITEMAP-Eintrag eines bereits entschiedenen
@@ -298,11 +303,9 @@ export const NICHT_INDEXIERBARE_SEITEN_DEF = [
   // mit `homepage-bauer/bin/gsc-seitenstand --url` (2026-11-20):
   // `kakao-kurs-anmeldung-erfolgreich` ist „URL ist Google nicht bekannt",
   // also nach der Lesart oben direkt `ausSitemap: true`.
-  // `newsletter-anmeldung-erfolgreich` ist „Gesendet und indexiert", also
-  // Übergangsstufe `ausSitemap: false`, bis gsc-seitenstand „Durch
-  // noindex-Tag ausgeschlossen" (oder nicht im Index) meldet. Kippen ist
-  // als Nachmess-Folgejob des Jobs 20261120-hb-de-bestaetigungsseiten-
-  // noindex-seo-js eingereiht; wer kippt, MISST vorher erneut.
+  // `newsletter-anmeldung-erfolgreich` war „Gesendet und indexiert" und
+  // trug bis zum 2026-12-22 die Übergangsstufe `ausSitemap: false`; seit der
+  // Messung an diesem Tag („Durch noindex-Tag ausgeschlossen") `true`.
   {
     handle: 'kakao-kurs-anmeldung-erfolgreich',
     ausSitemap: true,
@@ -312,7 +315,7 @@ export const NICHT_INDEXIERBARE_SEITEN_DEF = [
   },
   {
     handle: 'newsletter-anmeldung-erfolgreich',
-    ausSitemap: false,
+    ausSitemap: true,
     klasse: 'hygiene',
     grund: 'Funnel-Bestätigung: Klickziel, kein Suchziel',
     seit: '2026-11-20',
@@ -939,7 +942,8 @@ export const NUR_ROUTE_SEITEN = [
     pfad: '/pages/lexikon',
     // 2026-11-10: Karte „hexagonales Wasser" (Job 20261019-ki-lernschleife-bau-dach-589a3d).
     // 2026-11-14: Titel, h1 und Einleitung führen „physikalische Begriffe" (M-SP-20261102-lexikon).
-    lastmod: '2026-11-14T07:00:00Z',
+    // 2026-12-22: Titel, h1 und Einleitung führen „Hat der Mensch eine Frequenz?" (M-SP-20261213-lexikon).
+    lastmod: '2026-12-22T09:00:00Z',
     grund:
       'Der Hub des Lexikons (Grossjob ' +
       '20260915-GEO-lexikon-frageseiten-und-ob-die-ki-uns-zitiert, ' +
@@ -1018,6 +1022,18 @@ export const NUR_ROUTE_SEITEN = [
       'Zielseite am Kontrollpunkt Tag 14 abfiel (Folgeauftrag des ' +
       'Wirkungskreislaufs, Hypothese H-395796ad98). lastmod ist die ' +
       'Obergrenze des Merge-Fensters dieses Rückwegs.',
+  },
+  {
+    pfad: '/pages/wie-schuetzt-ein-armband-vor-elektrosmog',
+    lastmod: '2026-12-23T00:00:00Z',
+    grund:
+      'Frageseite „Wie schützt dich ein Armband gegen Elektrosmog?“ (Auftrag ' +
+      'zs-seo-ki-eigenanteil-20261222, Hypothese GS-331). Die Seite ' +
+      'besteht allein aus ihrer Route und hat KEIN Shopify-Seitenobjekt; ' +
+      'ohne diesen Eintrag steht sie in keiner Sitemap. Kein noindex, ' +
+      'canonicalLink() in der Route. WACHE: seo-manager/pruefungen/' +
+      'probe_lexikon_und_frageseiten_live.py folgt den Links des ' +
+      'Fragen-Hubs. lastmod ist die Obergrenze des Merge-Fensters.',
   },
   {
     pfad: '/pages/wie-funktioniert-schutz-vor-elektrosmog',

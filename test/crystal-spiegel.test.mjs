@@ -93,3 +93,17 @@ test('Menü: Crystal Cacao im Shop-Menü führt in den Spiegel innerhalb von qib
   assert.equal(menueZiel('/pages/crystal-cacao'), null);
   assert.equal(menueZiel(''), null);
 });
+
+test('Wirt-Daten: jede Reiter-Hülle legt sie parallel zum Spiegel-Loader in ihre Loaderdaten', () => {
+  // Gemessen 22.12.2026: crystals Bauteil las weihnachtsKasse aus dem root-Loader, den qiblanco
+  // anders führt; das Weihnachtsspecial fehlte in jedem Markt ohne Euro. app/root.jsx bleibt frei
+  // davon, damit keine andere Seite des Ladens die Abfrage zahlt.
+  for (const pfad of GESPIEGELTE_PFADE) {
+    const datei = `../app/routes/${pfad.slice(1).replaceAll('/', '.')}.jsx`;
+    const text = readFileSync(new URL(datei, import.meta.url), 'utf8');
+    assert.match(text, /Promise\.all\(\[spiegelLoader\(args\), ladeWirtDaten\(args\)\]\)/, datei);
+    assert.match(text, /return \{\.\.\.daten, \.\.\.wirtDaten\};/, datei);
+  }
+  const root = readFileSync(new URL('../app/root.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(root, /ladeWeihnachtsKasse|ladeWirtDaten/);
+});

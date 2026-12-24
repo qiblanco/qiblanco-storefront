@@ -161,9 +161,10 @@ const ARTIKEL_PFAD_QUERY = `#graphql
  * WAS DIESE LISTE NICHT ENTSCHEIDET: ob `qione-1` per 301 auf
  * `qione-2-pro` zieht. Vom 07.10. bis 05.11.2026 tat es das (Entscheidung
  * Coworker A im Auftrag Christians, Rückweg H-b61a593538). Seitdem antwortet
- * die Seite in Deutschland wieder selbst. Der Eintrag hier bleibt, weil er
- * schon vor der Zusammenlegung stand: Googlebot bekommt im US-Markt 404, und
- * ein 404 gehört nicht in die Sitemap.
+ * die Seite in Deutschland wieder selbst. Im US-Markt, aus dem Googlebot
+ * crawlt, leitet sie seit 23.12.2026 per 301 auf `qione-2-pro` (NUR_IM_MARKT
+ * in ~/lib/zusammenlegungen). Der Eintrag hier bleibt: auch eine
+ * Weiterleitung gehört nicht in die Sitemap.
  *
  * DER SCHUTZ GEGEN EINE VERALTETE LISTE liegt nicht hier, sondern am Rand:
  * homepage-bauer/shop-switch/pruefungen/probe_s02_zufahrt_produktname_sitemap.py
@@ -178,7 +179,7 @@ export const IM_CRAWLER_MARKT_NICHT_ABRUFBAR_DEF = [
   {
     handle: 'qione-1',
     grund:
-      'Vorgängermodell, im US-Markt nicht veröffentlicht: Googlebot bekommt 404',
+      'Vorgängermodell, im US-Markt nicht veröffentlicht: Googlebot bekommt 301 auf qione-2-pro',
     seit: '2026-10-06',
   },
   {

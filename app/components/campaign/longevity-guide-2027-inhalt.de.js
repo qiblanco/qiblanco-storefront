@@ -145,7 +145,7 @@ export const INHALT = {
   messende_geraete: {
     h2: 'Die messenden Wearables im Überblick',
     einleitung:
-      'Diese Geräte machen deinen Körper lesbar. Sie sind gut, und sie ergänzen sich mit Qi Blanco.',
+      'Diese Geräte machen deinen Körper lesbar. Sie sind gut, und sie ergänzen sich mit Qi Blanco. Inzwischen spucken viele Fitnesstracker ihren eigenen Longevity-Wert aus. WHOOP nennt ihn WHOOP Age, der Oura Ring kardiovaskuläres Alter und Garmin Fitnessalter.',
     liste: [
       {
         name: 'Oura Ring',
@@ -274,6 +274,16 @@ export const INHALT = {
         frage: 'Welches Wearable ist das beste für Longevity?',
         antwort:
           'Das beste Longevity-Setup verbindet Messen und Wirken. Ein Smart Ring wie der Oura Ring oder eine Uhr zeigt dir Schlaf, Herzfrequenzvariabilität und Fitness. Ein Qi-Blanco-Wearable wie der QiOne® 2 Pro wirkt an der Zelle, wo die Verbesserung entsteht.',
+      },
+      {
+        frage: 'Welcher Fitnesstracker unterstützt auch Longevity?',
+        antwort:
+          'Viele Fitnesstracker zeigen dir heute einen eigenen Longevity-Wert. WHOOP errechnet dein WHOOP Age aus etwa sechs Monaten Daten und dein Alterungstempo aus den letzten 30 Tagen. Oura gibt dir ein kardiovaskuläres Alter, Garmin ein Fitnessalter, die Apple Watch schätzt deine VO2max. Damit siehst du, wie schnell dein Körper altert. Etwas daran ändern musst du selbst, und genau da setzen wir an: bei der Zelle. Unser Gitterchip® erzeugt ein ruhiges, statisches Feld, das das Wasser in deinen Zellen ordnet, bis sich um jede Zelle eine geladene, schützende Schicht bildet. Das QiBracelet® trägst du am anderen Handgelenk, den QiOne® 2 Pro an der Kette.',
+        // FAQPage-Schema ohne den Mechanismus-Satz: das Deny-Netz in
+        // ~/lib/faq-schema.js nimmt Antworten mit statischem Feld aus dem
+        // Schema; sichtbar bleibt die volle Antwort (Job seo-2026-w51-l22, 20.12.2026).
+        antwort_schema:
+          'Viele Fitnesstracker zeigen dir heute einen eigenen Longevity-Wert. WHOOP errechnet dein WHOOP Age aus etwa sechs Monaten Daten und dein Alterungstempo aus den letzten 30 Tagen. Oura gibt dir ein kardiovaskuläres Alter, Garmin ein Fitnessalter, die Apple Watch schätzt deine VO2max. Damit siehst du, wie schnell dein Körper altert. Etwas daran ändern musst du selbst, und genau da setzen wir an: bei der Zelle. Das QiBracelet® trägst du am anderen Handgelenk, den QiOne® 2 Pro an der Kette.',
       },
       {
         frage:

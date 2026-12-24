@@ -10,6 +10,8 @@ import {QIONE_2_PRO_DETAILS, TECHNIK} from './qione-2-pro-details-daten.js';
 import {KONJUNKTIV, texteVon} from '../apple-seite-logik.js';
 import {QIHOME_DETAILS} from './qihome-details-daten.js';
 import {QIBRACELET_DETAILS} from './qibracelet-details-daten.js';
+import {VARIANTE} from '../../product-pages/qibracelet-alpha-daten.js';
+import {FRAGEN} from '../../../data/fragen.js';
 
 const DETAILS = {
   'qione-2-pro-details': [QIONE_2_PRO_DETAILS, '/products/qione-2-pro'],
@@ -116,7 +118,7 @@ test('QiOne-Detailseite: So wirkt er in Christians Reihenfolge, jeder Schritt mi
 // darunter, jede Quelle ist eine eigene Seite, kein Konjunktiv.
 test('QiBracelet-Detailseite: Kundenfrage als Abschnitt mit Antwort und Quellen', () => {
   const f = QIBRACELET_DETAILS.filter((s) => s.art === 'frage');
-  assert.equal(f.length, 2, 'zwei Frage-Abschnitte (Armband, Schutz)');
+  assert.equal(f.length, 3, 'drei Frage-Abschnitte (Armband, Schutz, Passform)');
   const s = f.find((x) => x.anker === 'armband-schutz-elektrosmog');
   assert.equal(s.titel, 'Wie schützt dich ein Armband gegen Elektrosmog?');
   assert.match(s.anker, /^[a-z0-9-]+$/, 'Anker ohne Umlaut-Ersatz');
@@ -147,5 +149,33 @@ test('QiBracelet-Detailseite: Abschnitt „Qi Blanco Armband“', () => {
     assert.ok(!KONJUNKTIV.test(t), `Konjunktiv: ${t}`);
     assert.ok(!/™/.test(t), `Gitterchip mit ®: ${t}`);
     assert.ok(!/Gitterchip(?!®)/.test(t), `Gitterchip ohne ®: ${t}`);
+  }
+});
+
+// SERP-Test m09 (Job 20261221-serp-test-m09-bracelet-details-d2): die Unterfrage
+// steht wörtlich als H2 vor dem Abschluss, die Größen stimmen mit der Kaufseite
+// überein, die Anteile ergeben 100, die Stimme steht wörtlich in den Bewertungen,
+// und /pages/armband-duschen-sauna verlinkt mit genau dieser Frage.
+test('QiBracelet-Detailseite: Unterfrage zu Aufbau und Passform', () => {
+  const i = QIBRACELET_DETAILS.findIndex((s) => s.anker === 'qibracelet-aufbau-und-passform');
+  const s = QIBRACELET_DETAILS[i];
+  assert.equal(s?.titel, 'Wie ist das QiBracelet® gemacht, und passt es mir?');
+  assert.equal(QIBRACELET_DETAILS[i + 1].art, 'cta', 'steht direkt vor dem Abschluss');
+  const text = texteVon(s).join(' ');
+  const kauf = JSON.stringify(VARIANTE);
+  for (const cm of ['4,5 bis 5 cm', '6 cm', '7 bis 7,5 cm', '5,5 oder 6,5 cm', 'die kleinere Größe']) {
+    assert.ok(text.includes(cm), `Abschnitt: ${cm}`);
+    assert.ok(kauf.includes(cm), `Kaufseite: ${cm}`);
+  }
+  const [, S, M, L] = /sind (\d+) in S, (\d+) in M und (\d+) in L/.exec(text).map(Number);
+  assert.equal(S + M + L, 100, 'Anteile je 100');
+  const stimme = s.teile.at(-1).absaetze[0].replace(/^„|“$/g, '');
+  const google = readFileSync(new URL('../../../lib/googleReviewsCurated.js', import.meta.url), 'utf8');
+  assert.ok(google.includes(stimme), 'Stimme wörtlich in den Google-Bewertungen');
+  const weiter = FRAGEN.flatMap((f) => f.weiter || []).filter((w) => w.pfad === '/pages/qibracelet-details');
+  assert.ok(weiter.some((w) => w.text === s.titel), 'interner Link trägt die Unterfrage');
+  for (const t of texteVon(s)) {
+    assert.ok(!KONJUNKTIV.test(t), `Konjunktiv: ${t}`);
+    assert.ok(!/™|Gitterchip(?!®)|QiBracelet(?!®)/.test(t), `Markenzeichen: ${t}`);
   }
 });

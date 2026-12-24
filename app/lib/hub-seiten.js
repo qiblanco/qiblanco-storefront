@@ -249,7 +249,7 @@ export const WV_GRUPPEN = [
       },
       {
         pfad: '/pages/lexikon',
-        anker: 'Physikalische Begriffe einfach erklärt: das Lexikon',
+        anker: 'Hat der Mensch eine Frequenz? Das Lexikon',
         teaser:
           'Hohe Frequenz, High Vibe, kohärentes Wasser: was Menschen damit meinen und welche messbare Größe dahinter liegt.',
         fuss: 'Lexikon',
@@ -265,7 +265,7 @@ export const WV_GRUPPEN = [
         pfad: '/pages/kann-elektrosmog-den-schlaf-stoeren',
         anker: 'Kann Elektrosmog den Schlaf stören?',
         teaser:
-          'Was Schlafstudien zum Funkfeld zeigen und warum am Abend vor allem Licht und Nachrichten des Handys stören.',
+          'Zwei Schweizer Experimente zeigen, wie handyähnlicher Funk die Hirnströme im Schlaf verändert hat, dazu drei Handgriffe, die nichts kosten.',
         weiter: ['/pages/was-ist-elektrosmog', '/pages/faq'],
       },
       {
@@ -288,6 +288,16 @@ export const WV_GRUPPEN = [
         // OHNE `fuss`: die Fußspalte trägt höchstens fünf Seiten plus Übersicht
         // (test/hub-seiten.test.mjs).
         weiter: ['/pages/technologie', '/pages/faq'],
+      },
+      {
+        // Seit 2026-12-22 (Auftrag zs-seo-ki-eigenanteil-20261222, GS-331):
+        // eigene Frageseite, reine Route, Sitemap über NUR_ROUTE_SEITEN, kein
+        // noindex. OHNE `weiter`: die Seite führt selbst weiter (Details,
+        // Wirkmodell, Studien), eine zweite Leiste darunter wäre doppelt.
+        pfad: '/pages/wie-schuetzt-ein-armband-vor-elektrosmog',
+        anker: 'Wie schützt dich ein Armband gegen Elektrosmog?',
+        teaser:
+          'Das QiBracelet® schützt dich über das Wasser in deinem Körper: Es ordnet dein Zellwasser, und so wird jede Zelle widerstandsfähiger gegen Elektrosmog.',
       },
       {
         pfad: '/pages/studien',

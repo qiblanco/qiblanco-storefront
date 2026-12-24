@@ -54,10 +54,30 @@ export function WissenVertrauenHub() {
             zu dir passt, prüfst du an dir selbst. 20 Tage tragen, und wenn es
             nichts für dich ist, ohne Angabe von Gründen zurückgeben.
           </p>
+          {/* Die Rückgabe-Frage im Wortlaut der FAQ, direkt unter dem Satz zur
+              Rückgabe (SEO-Maßnahme M-SP-20261212-faq, 2026-12-22). Google
+              zeigte für sie abwechselnd diese Übersicht und die FAQ; der Link
+              sagt, welche der beiden sie beantwortet. */}
+          <p className="wv__lead">
+            <Link
+              className="wv__link"
+              prefetch="intent"
+              to="/pages/faq#elektrosmog-armband-zurueckgeben"
+            >
+              Kann man ein Elektrosmog-Armband zurückgeben, wenn es keine
+              Wirkung zeigt?
+            </Link>
+          </p>
           <p className="wv__lead">
             Was Elektrosmog ist, wie ein Schutz funktioniert und was andere mit
             Qi Blanco erlebt haben: jede dieser Fragen hat ihre eigene Seite.
             Fang mit der an, die dich gerade beschäftigt.
+            {/* Der Begriff der Hypothesen-Seite als Linktext (SEO-Maßnahme
+                M-SP-20261209-hypothesen, 2026-12-22). */}{' '}
+            <Link className="wv__link" prefetch="intent" to="/pages/hypothesen">
+              Geordnetes Wasser
+            </Link>{' '}
+            ist der Kern unseres Wirkmodells: sechs Annahmen mit Quellen.
           </p>
         </div>
       </section>

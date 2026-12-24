@@ -1,11 +1,7 @@
 import {Link, useLoaderData} from 'react-router';
 import {getPaginationVariables} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
-import {
-  MARKEN_TEILBILD_URL,
-  blogMeta,
-  blogUebersichtSignale,
-} from '~/lib/blog-seo';
+import {noindexHeader, noindexMeta} from '~/lib/seo';
 import {BLOG_BESTAND_FRAGMENT, hatArtikel} from '~/lib/blog-bestand';
 import blogStyles from '~/styles/blog.css?url';
 
@@ -16,44 +12,24 @@ import blogStyles from '~/styles/blog.css?url';
 export const links = () => [{rel: 'stylesheet', href: blogStyles}];
 
 /**
+ * NICHT IM INDEX (AI-CEO-Entscheid schaltstelle:task:d7e2f41b61bf88ab,
+ * 2026-12-22): die Übersicht trägt 120 Zeichen Inhalt, kein Kunde erreicht
+ * sie (0 eingehende Links, nicht in der Sitemap), Google kennt sie nicht
+ * (GSC 2026-12-23: „URL ist Google nicht bekannt", 0 Impressionen). Die
+ * Blogs selbst (/blogs/wissen …) bleiben indexierbar. Deshalb hier weder
+ * canonical noch og/JSON-LD: ENTWEDER noindex ODER Sichtbarkeits-Signale
+ * (Hausregel ~/lib/seo). Kein robots.txt-Disallow dazu, sonst liest der
+ * Crawler das noindex nie. Sichtbar ändert sich nichts.
+ * Rückweg: diesen Commit zurückdrehen (`hb-deploy revert`).
  * @type {MetaFunction<typeof loader>}
  */
-export const meta = ({data, location}) => {
-  const pfad = location?.pathname ?? '/blogs';
-  const titel = 'Wissen — Übersicht';
-  const beschreibung =
-    'Beiträge von Qi Blanco zu Schutz, Schlaf, Energie und Strahlung im ' +
-    'Alltag: was gemessen ist — und wo die Messung aufhört.';
-  return blogMeta({
-    pfad: location?.pathname ?? '/blogs',
-    // „Magazin" war der Vorgabetitel des Hydrogen-Skeletons und stand nie in
-    // einer redaktionellen Entscheidung — der Blog heißt Wissen. Der
-    // Seitentitel bleibt vom Blog selbst unterscheidbar (/blogs listet die
-    // Blogs, /blogs/wissen die Beiträge), sonst tragen beide dieselbe Zeile.
-    titel: 'Wissen — Übersicht',
-    beschreibung,
-    // DAS MARKENBILD, weil diese Übersicht kein eigenes hat: sie zeigt nur
-    // Titel-Kacheln. Der Rückfall ist derselbe wie auf jeder /pages-Seite
-    // ohne eigenes Bild — Begründung an MARKEN_TEILBILD_URL. blogMeta setzt
-    // die twitter:card in derselben Bedingung, die Zusage ist also gedeckt.
-    bildUrl: MARKEN_TEILBILD_URL,
-  }).concat(
-    // STRUKTURIERTE DATEN (s04 des Grossjobs 20260911-…-auffindbarkeit): diese
-    // Seite trug bis hierher weder og:image noch JSON-LD. Sie ist KEIN `Blog`,
-    // sondern eine CollectionPage mit einer ItemList der Blogs — die
-    // Begründung dieser Typwahl steht an blogUebersichtSignale().
-    blogUebersichtSignale({
-      pfad,
-      name: titel,
-      beschreibung,
-      // Dieselbe, bereits gefilterte Menge, die die Seite auch rendert
-      // (Blogs ohne Artikel fliegen im Loader raus) — eine ItemList darf nur
-      // nennen, was sichtbar ist.
-      blogs: data?.blogs?.nodes ?? [],
-      ersteSeite: !data?.blogs?.pageInfo?.hasPreviousPage,
-    }),
-  );
-};
+export const meta = () => [
+  {title: 'Wissen — Übersicht | Qi Blanco'},
+  noindexMeta(),
+];
+
+/** Zweite, vom HTML unabhängige Sperre desselben Signals. */
+export const headers = () => noindexHeader();
 
 /**
  * @param {LoaderFunctionArgs} args

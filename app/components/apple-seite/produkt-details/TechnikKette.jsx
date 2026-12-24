@@ -62,6 +62,17 @@ function LoopFilm({medium}) {
       loop
       playsInline
       preload="none"
+      /* Dasselbe Vorschaubild noch einmal als Grund des Films: beim Wechsel vom
+         poster zum ersten Filmbild hat Chromium für ein Bild nichts zu zeichnen,
+         dann stand hier die helle Rahmenfläche (gemessen 23.12.2026: 13 von 40
+         Anfahrten weiß, mit Grund 0 von 40). Gleiche Adresse, kein zweiter Abruf. */
+      style={
+        medium.poster
+          ? {
+              background: `url("${medium.poster}") center / contain no-repeat`,
+            }
+          : undefined
+      }
     />
   );
 }

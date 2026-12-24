@@ -325,12 +325,12 @@ test('Bestätigungsseiten Kakao-Kurs und Newsletter tragen noindex (D-454, 2026-
   // Beide stehen in seo-manager/conf/gewollt-noindex.yaml. pages.$handle.jsx
   // setzt noindex NUR über istNichtIndexierbar(); fällt ein Eintrag weg,
   // liefert die Seite still wieder ein eigenes canonical ohne noindex.
-  // Den Sitemap-Wert der Newsletter-Seite prüft hier bewusst kein Arm: er ist
-  // eine Übergangsstufe und wird nach Messung gekippt (siehe Kopf von seo.js).
+  // Beide sind auch aus der Sitemap: die Übergangsstufe der Newsletter-Seite
+  // ist seit der Messung vom 2026-12-22 zu (siehe Kopf von seo.js).
   for (const h of ['kakao-kurs-anmeldung-erfolgreich', 'newsletter-anmeldung-erfolgreich']) {
     assert.equal(istNichtIndexierbar(h), true, `${h}: noindex fehlt`);
+    assert.ok(AUS_SITEMAP_ENTFERNTE_SEITEN.includes(h), `${h}: steht noch in der Sitemap`);
   }
-  assert.ok(AUS_SITEMAP_ENTFERNTE_SEITEN.includes('kakao-kurs-anmeldung-erfolgreich'));
 });
 
 test('noindexHeader ist der X-Robots-Tag mit demselben Wortlaut wie die Einzelrouten', () => {

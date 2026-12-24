@@ -6,6 +6,8 @@ import {produktLink, BLOCK_PUBLIC} from '~/components/reusables/blockLinks';
 import {faqPageJsonLdString} from '~/crystal-spiegel/lib/faq-schema';
 import {useMarktLand} from '~/lib/markt-land';
 import {cacaoPricing} from '~/crystal-spiegel/components/CacaoProductForm';
+import {weihnachtsspecial} from '~/crystal-spiegel/lib/weihnachtsspecial';
+import {useWeihnachtsKasse} from '~/crystal-spiegel/lib/weihnachtsspecial-kasse';
 import {
   KUNDENFRAGEN,
   SORTENVERGLEICH,
@@ -174,6 +176,7 @@ export function Geraetevergleich({
  */
 export function Sortenvergleich({handle, varianten = null, eigeneVariante = null}) {
   const land = useMarktLand();
+  const wsKasse = useWeihnachtsKasse();
   const spalten = sortenSpalten(handle, {varianten: varianten || {}, eigeneVariante});
   if (spalten.length < 2) return null;
   const z = SORTENVERGLEICH.zeilen;
@@ -195,6 +198,12 @@ export function Sortenvergleich({handle, varianten = null, eigeneVariante = null
           const nameId = `qb-gv-name-${handle}-${s.handle}`;
           const preis = s.variante?.price?.amount
             ? cacaoPricing('1', s.variante, s.handle, land).price
+            : null;
+          // WEIHNACHTSSPECIAL Awake (Elina EL-20261220-ca90b07b, bis 31.12.2026):
+          // auch im Sortenvergleich der Special-Preis mit durchgestrichenem
+          // Normalpreis; ausserhalb der Laufzeit ist ws null, Zeile wie vorher.
+          const ws = s.variante?.price?.amount
+            ? weihnachtsspecial(s.handle, s.variante, land, wsKasse)
             : null;
           const bild = (
             <CdnBild
@@ -232,7 +241,16 @@ export function Sortenvergleich({handle, varianten = null, eigeneVariante = null
               <dl className="qb-gv__merkmale">
                 <div className="qb-gv__zeile qb-gv__zeile--preis">
                   <dt>{z.preis}</dt>
-                  <dd data-qb-vergleich-preis="">{preis || '–'}</dd>
+                  <dd data-qb-vergleich-preis="">
+                    {ws ? (
+                      <>
+                        {ws.preis} <s className="CacaoPriceCompare">{ws.vorher}</s>{' '}
+                        <span className="cc-weihnachtsspecial-wort">{ws.schild}</span>
+                      </>
+                    ) : (
+                      preis || '–'
+                    )}
+                  </dd>
                 </div>
                 <div className="qb-gv__zeile">
                   <dt>{z.wofuer}</dt>

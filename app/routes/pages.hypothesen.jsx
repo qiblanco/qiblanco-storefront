@@ -116,13 +116,22 @@ export const meta = () => [
   // bleiben (Auflage). Meta vorher: 'Sechs Annahmen, nach denen wir bauen: was
   // für jede spricht, was offen ist. Quellen im Volltext, eigene Messungen an
   // Zellkulturen, keine klinische Studie.'
-  {title: 'Sechs Hypothesen zur Wirkung, mit allen Quellen | Qi Blanco'},
+  // 2026-12-22 (Maßnahme M-SP-20261209-hypothesen): Titel und Beschreibung
+  // führen den eigenen Begriff der Seite, „geordnetes Wasser“. Die Frage nach
+  // dem Schutz am Körper gehört /pages/wie-funktioniert-schutz-vor-elektrosmog.
+  // Die h1 bleibt (Auflage). Vorher: 'Sechs Hypothesen zur Wirkung, mit allen
+  // Quellen | Qi Blanco' und 'Wie funktioniert ein Schutz gegen Elektrosmog am
+  // Körper? Unser Wirkmodell in sechs Annahmen mit Quellen. Gemessen an
+  // Zellkulturen, keine klinische Studie.'
+  // Der zweite Satz sagt, was gemessen ist: hinter
+  // „geordnetes Wasser“ las sich „Gemessen an Zellkulturen“, als sei das
+  // Wasser gemessen.
+  {title: 'Geordnetes Wasser: sechs Hypothesen mit Quellen | Qi Blanco'},
   {
     name: 'description',
     content:
-      'Wie funktioniert ein Schutz gegen Elektrosmog am Körper? Unser ' +
-      'Wirkmodell in sechs Annahmen mit Quellen. Gemessen an Zellkulturen, ' +
-      'keine klinische Studie.',
+      'Geordnetes Wasser ist der Kern unseres Wirkmodells: sechs Annahmen ' +
+      'mit Quellen. Unsere Studien messen Zellkulturen, das Wasser selbst nicht.',
   },
   // Die Autorenangabe. Sie stand hier schon, als die Seite noch auf noindex
   // stand — damit sie am Tag der Freischaltung fertig ist. Ein Text mit Autor

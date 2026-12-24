@@ -42,11 +42,13 @@ export const STANDARD_VERSANDHINWEIS = 'In 2 bis 3 Tagen bei dir!';
 // einer eigenen, kleineren zweiten Zeile. Derselbe Wortlaut steht in Shopify
 // als Variante des Qi Alpha, damit Kasse, Bestellbestätigung und Rechnung die
 // zweite Zeile genauso zeigen.
+// Seit 20.12.2026 (Christian: „Da steht noch Chips Januar 2027. Bis März, ne?“):
+// Versand bis März 2027 statt Jan 2027.
 const QI_ALPHA_VORBESTELLUNG = {
   warenkorbTitel: 'Qi Alpha®',
-  unterzeile: 'Vorbestellung · Versand Jan 2027',
-  versandhinweis: 'Versandbereit für Dich: Jan 2027',
-  reif: '2027-01',
+  unterzeile: 'Vorbestellung · Versand bis März 2027',
+  versandhinweis: 'Versandbereit für Dich: bis März 2027',
+  reif: '2027-03',
 };
 export const VORBESTELLUNGEN = {
   'qi-alpha': QI_ALPHA_VORBESTELLUNG,

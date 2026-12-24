@@ -70,6 +70,23 @@ export function bevorzugtRuhe() {
 }
 
 /*
+ * Bevor das Ersatzbild weicht, liegt dasselbe Bild auch als Grund unter dem
+ * Film. Scrollt jemand weg und zurück, hat Chromium für ein Bild noch keinen
+ * Filminhalt und zeigte sonst die leere Fläche (Startseite mobil, 23.12.2026:
+ * 8 von 24 Anfahrten weiß, mit Grund 0 von 24). `currentSrc` ist die schon
+ * geladene Stufe, es entsteht kein weiterer Abruf.
+ */
+function bildAlsGrund(video) {
+  if (video.style.backgroundImage) return;
+  const bild = video.parentElement?.querySelector('img[data-qb-ersatzbild]');
+  if (!bild?.currentSrc) return;
+  const {objectFit} = window.getComputedStyle(bild);
+  video.style.background = `url("${bild.currentSrc}") center / ${
+    objectFit === 'cover' ? 'cover' : 'contain'
+  } no-repeat`;
+}
+
+/*
  * useErsatzbild — die Zustandslogik EINMAL, für <ImgixVideo> (hls.js, imgix)
  * und <Produkt360Video> (mp4, Shopify-CDN).
  *
@@ -145,6 +162,7 @@ export function useErsatzbild(videoRef, an = true) {
       if (video.currentTime - startRef.current >= LAEUFT_AB_S) {
         wacheAus();
         herzAn();
+        bildAlsGrund(video);
         setZustand('video');
       }
     };

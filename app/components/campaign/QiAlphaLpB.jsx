@@ -66,7 +66,7 @@ export function alphaWortlaut() {
 export const QA_NEUE_FRAGEN = [
   {
     q: 'Wann wird geliefert?',
-    a: 'Der Versand startet im Januar 2027, weltweit und zu 100 % versichert.',
+    a: 'Der Versand erfolgt bis März 2027, weltweit und zu 100 % versichert.',
   },
   {
     q: 'Kann ich meine Seriennummer wählen?',
@@ -320,7 +320,7 @@ export default function QiAlphaLpB({bild = null, preise}) {
           </div>
         </dl>
         <ul className="qa-liste">
-          <li>Versand im Januar 2027, weltweit und zu 100 % versichert</li>
+          <li>Versand bis März 2027, weltweit und zu 100 % versichert</li>
           <li>0 % Finanzierung mit PayPal und Klarna</li>
         </ul>
         <a className="qa-knopf" href={QA_ZIEL} data-qb-kaufknopf="">

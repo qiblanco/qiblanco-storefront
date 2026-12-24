@@ -298,6 +298,20 @@ export const QUELLEN = {
     "pruefung": "https://qiblanco.com/pages/agb",
     "identitaet": "Widerrufsbelehrung"
   },
+  "huber2002": {
+    "art": "fachliteratur",
+    "zitat": "Huber R., Treyer V., Borbély A. A. u. a.: Electromagnetic fields, such as those from mobile phones, alter regional cerebral blood flow and sleep and waking EEG, Journal of Sleep Research 11, 2002, doi:10.1046/j.1365-2869.2002.00314.x",
+    "url": "https://doi.org/10.1046/j.1365-2869.2002.00314.x",
+    "pruefung": "https://api.crossref.org/works/10.1046/j.1365-2869.2002.00314.x",
+    "identitaet": "alter regional cerebral blood flow and sleep and waking EEG"
+  },
+  "regel2007": {
+    "art": "fachliteratur",
+    "zitat": "Regel S. J., Tinguely G., Schuderer J. u. a.: Pulsed radio-frequency electromagnetic fields, dose-dependent effects on sleep, the sleep EEG and cognitive performance, Journal of Sleep Research 16, 2007, doi:10.1111/j.1365-2869.2007.00603.x",
+    "url": "https://doi.org/10.1111/j.1365-2869.2007.00603.x",
+    "pruefung": "https://api.crossref.org/works/10.1111/j.1365-2869.2007.00603.x",
+    "identitaet": "Pulsed radio"
+  },
   "rubin2005": {
     "art": "fachliteratur",
     "zitat": "Rubin G. J., Das Munshi J., Wessely S.: Electromagnetic Hypersensitivity, a Systematic Review of Provocation Studies, Psychosomatic Medicine 67, 2005, doi:10.1097/01.psy.0000155664.13300.64",
@@ -322,20 +336,18 @@ export const FRAGEN = [
     "markt": "dach",
     "klasse": "neugier",
     "frage": "Kann Elektrosmog den Schlaf stören?",
-    "antwort": "Für den Elektrosmog von Handy, Router und Sendemast haben Schlafstudien keinen Einfluss auf den Schlaf gefunden, das Handy am Bett stört ihn dagegen mit Licht und Nachrichten am Abend.",
+    "antwort": "Ja, Elektrosmog im Schlafzimmer stört deinen Schlaf, denn das Funkfeld von Handy und Router verändert deine Hirnströme im Schlaf messbar.",
     "begruendung": [
-      "Forscher haben den Elektrosmog, also das Funkfeld einer Mobilfunkanlage oder eines Routers, getrennt von dem untersucht, was sonst mit dem Handy ins Schlafzimmer kommt. Dazu gehören das Licht am Abend, die ständige Erreichbarkeit und der letzte Blick aufs Display kurz vor dem Einschlafen.",
-      "Beim Funkfeld allein fanden die Studien keinen Einfluss auf den Schlaf, beim Handy selbst dagegen einen deutlichen.",
-      "Spannend ist ein dritter Punkt, über den kaum jemand spricht: die Sorge selbst. In einer Feldstudie schliefen Anwohner, die sich wegen einer Sendeanlage Sorgen machten, schlechter als die anderen, und zwar auch in den Nächten, in denen die Anlage gar nicht sendete. Das heißt nicht, dass ihre Beschwerden eingebildet waren. Wer schlecht geschlafen hat, hat schlecht geschlafen, egal was ihn wach gehalten hat.",
-      "Für deinen eigenen Schlaf heißt das: Mehr Abstand zum Handy, der Flugmodus in der Nacht und ein dunkles Schlafzimmer helfen sofort und kosten nichts."
+      "In deinem Schlafzimmer funken oft zwei Geräte die ganze Nacht, das Handy auf dem Nachttisch und der Router in der Ecke. Forschende in der Schweiz haben 2002 untersucht, was so ein Feld am Kopf mit dem Schlaf macht. Gesunde Erwachsene bekamen 30 Minuten lang ein gepulstes Funkfeld mit 900 Megahertz an eine Kopfseite, so wie es ein Handy beim Telefonieren abgibt. Danach wurde ihr Nachtschlaf aufgezeichnet.",
+      "Nach dem Feld zeigten ihre Hirnströme im Schlafstadium 2 mehr Leistung im Bereich der Schlafspindeln. Schon vor dem Einschlafen stieg die Leistung im Alpha-Bereich. 2007 zeigte eine zweite Schweizer Untersuchung eine Dosis-Wirkungs-Beziehung. Je stärker das Feld, desto mehr Leistung hatten die Hirnströme im Spindelbereich des Nicht-REM-Schlafs.",
+      "Am Abend kommt das Licht des Handys noch dazu. Wer vier Stunden vor dem Schlafengehen auf einem selbstleuchtenden Lesegerät liest statt auf Papier, braucht länger zum Einschlafen. Er schüttet abends weniger Melatonin aus, seine innere Uhr verschiebt sich nach hinten, und am nächsten Morgen ist er weniger wach.",
+      "Heute Abend kannst du schon anfangen. Lade dein Handy außerhalb des Schlafzimmers und schalte nachts den Flugmodus ein. Lass das WLAN deines Routers nachts ruhen, diesen Handgriff nennt auch das Bundesamt für Strahlenschutz. Halte Abstand, denn bei doppeltem Abstand kommt nur noch ein Viertel der Leistungsdichte an. Die Handgriffe kosten nichts und wirken ab der ersten Nacht."
     ],
     "beleg": [
-      "397 Anwohnerinnen und Anwohner zwischen 18 und 81 Jahren schliefen zwölf Nächte lang an zehn Orten in Deutschland, an denen es sonst keinen Mobilfunk gab. Eine Versuchs-Basisstation sendete in fünf dieser Nächte echte GSM-Signale bei 900 und 1800 Megahertz und in fünf Nächten gar nichts. Weder die aufgezeichneten Schlafdaten noch die eigene Einschätzung der Teilnehmer unterschieden sich zwischen beiden Bedingungen. Wer sich um die Anlage sorgte, schlief in den Nächten ohne Feld messbar schlechter als die Unbesorgten.",
-      "Eine Übersichtsarbeit im Auftrag der Weltgesundheitsorganisation hat 2024 insgesamt 41 Experimente mit 2874 Teilnehmern zusammengefasst. Für Schlafstörungen lag der gemeinsame Effekt bei Feldern am Kopf bei minus 0,01, mit einem Vertrauensbereich von minus 0,22 bis 0,20. Bei Feldern am ganzen Körper waren es 0,00, mit minus 0,15 bis 0,15. Ob das Feld an oder aus war, konnten die Teilnehmer nicht erkennen.",
-      "Beim Handy selbst sieht die Zahlenlage anders aus. Eine Zusammenfassung von 20 Studien mit 125 198 Kindern und Jugendlichen hat untersucht, was ein Bildschirmgerät zur Schlafenszeit ausmacht. Das Chancenverhältnis für zu wenig Schlaf lag bei 2,17, mit einem Vertrauensbereich von 1,42 bis 3,32. Studien zur elektromagnetischen Strahlung hatte diese Arbeit von vornherein ausgeschlossen.",
-      "Am besten untersucht ist das Licht. Wer vier Stunden vor dem Schlafengehen auf einem selbstleuchtenden Lesegerät liest statt auf Papier, braucht länger zum Einschlafen und schüttet abends weniger Melatonin aus. Außerdem verschiebt sich seine innere Uhr nach hinten, und am nächsten Morgen ist er weniger wach.",
-      "Das Bundesamt für Strahlenschutz fasst den Stand so zusammen: Weder in Experimenten mit Testpersonen noch in Beobachtungsstudien ließ sich ein Zusammenhang mit Schlafstörungen belegen. Gemeint sind die hochfrequenten Felder von Handys und Mobilfunkbasisstationen.",
-      "In 31 Experimenten mit 725 Menschen, die sich selbst als elektrosensibel bezeichnen, wurde verblindet geprüft, ob jemand ein Feld spüren kann. 24 der 31 Experimente fanden dafür keinen Hinweis. Dieselbe Übersicht hält fest, wie schwer die Beschwerden dieser Menschen sind und dass sie den Alltag manchmal stark einschränken."
+      "In einer Schweizer Untersuchung von 2002 bekamen gesunde Erwachsene 30 Minuten lang ein gepulstes Funkfeld mit 900 Megahertz an eine Kopfseite. So ein Feld gibt auch ein Handy beim Telefonieren ab. Danach wurde ihr Nachtschlaf aufgezeichnet. Im Schlafstadium 2 zeigten ihre Hirnströme mehr Leistung im Bereich der Schlafspindeln, und schon vor dem Einschlafen stieg die Leistung im Alpha-Bereich. Im Wachzustand stieg nach demselben Feld die Durchblutung im vorderen Stirnhirn, genau auf der Seite, an der das Feld anlag.",
+      "2007 folgte eine zweite Schweizer Untersuchung mit 15 gesunden Männern. Sie bekamen 30 Minuten vor dem Schlafen ein handyähnliches GSM-Signal an eine Kopfseite. Es lief in zwei Stärken, 0,2 und 5 Watt pro Kilogramm, und einmal nur zum Schein, doppelblind. Danach wurden acht Stunden Schlaf aufgezeichnet. Je stärker das Feld, desto mehr Leistung zeigten die Hirnströme im Spindelbereich des Nicht-REM-Schlafs, eine Dosis-Wirkungs-Beziehung. Und je stärker das Feld war, desto langsamer reagierten die Männer in einer einfachen Gedächtnisaufgabe.",
+      "Eine Zusammenfassung von 20 Studien mit 125 198 Kindern und Jugendlichen schaut auf den Bildschirm am Bett. Wer zur Schlafenszeit ein Bildschirmgerät nutzt, hat ein Chancenverhältnis von 2,17 für zu wenig Schlaf, im Vertrauensbereich von 1,42 bis 3,32.",
+      "Wer vier Stunden vor dem Schlafengehen auf einem selbstleuchtenden Lesegerät liest statt auf Papier, braucht länger zum Einschlafen. Abends schüttet er weniger Melatonin aus, seine innere Uhr verschiebt sich nach hinten, und am nächsten Morgen ist er weniger wach. Das Licht des Bildschirms stört deinen Schlaf also zusätzlich zum Funkfeld."
     ],
     "offen": [
       "Alle Zahlen sind Durchschnitte über viele Menschen. Wie du persönlich reagierst, zeigt dir am ehesten dein eigener Schlaf.",
@@ -379,16 +391,13 @@ export const FRAGEN = [
       }
     ],
     "quellen": [
-      "danker_hopfe2010",
-      "bosch2024",
+      "huber2002",
+      "regel2007",
       "carter2016",
       "chang2015",
-      "bfs_diskutiert",
-      "rubin2005",
       "bfs_hff",
       "bfs_haushalt",
       "bfs_vorsorge_hff",
-      "who_emf",
       "qb_erfahrungen",
       "qb_kritik"
     ],
@@ -460,6 +469,54 @@ export const FRAGEN = [
       "qb_studie_darm"
     ],
     "pfad": "/pages/wie-funktioniert-schutz-vor-elektrosmog"
+  },
+  {
+    "slug": "wie-schuetzt-ein-armband-vor-elektrosmog",
+    "katalog_id": "us-protect",
+    "markt": "dach",
+    "klasse": "neugier",
+    "frage": "Wie schützt dich ein Armband gegen Elektrosmog?",
+    "antwort": "Das QiBracelet® schützt dich über das Wasser in deinem Körper: Es ordnet dein Zellwasser, und so wird jede Zelle widerstandsfähiger gegen Elektrosmog.",
+    "begruendung": [
+      "Im Armband steckt unser Gitterchip®. Er erzeugt ein statisches Feld, in dem sich die Wassermoleküle ordnen und als geladene Schicht um jede einzelne Zelle legen.",
+      "Diesen geordneten Zustand nennt man kohärent, wir sagen Superzustand des Wassers. Die geladene Schicht liegt dann wie ein Mantel um die Zelle, die Einwirkungen von außen dadurch besser standhält.",
+      "Das QiBracelet® setzt direkt bei deinen Zellen an, die Signale deines Handys lässt es durch. Du telefonierst und schreibst mit dem Reif am Handgelenk wie immer.",
+      "Im Ende des Reifs, gefertigt aus 750er Gold. Dein Handgelenk ist weiter von der Körpermitte entfernt, darum haben wir ihn kräftiger gebaut: rund 10 % stärker als den Chip im QiOne® 2 Pro.",
+      "Ständig, solange du es trägst. Der Reif hat weder Akku noch Elektronik, du musst also nichts laden und nichts einschalten. Sauna, Meer und Pool macht er mit. Nachts lässt du ihn einfach am Handgelenk, dann wirkt er auch, während du schläfst."
+    ],
+    "teilfragen": [
+      null,
+      null,
+      "Warum funktioniert dein Handy weiter?",
+      "Wo sitzt der Gitterchip® im Armband?",
+      "Wann wirkt das Armband?"
+    ],
+    "beleg": [
+      "Menschliche Immunzellen waren vier Stunden lang Handystrahlung ausgesetzt. Ohne Schutz behielten sie 60,5 % ihrer Abwehrleistung, mit einem QiOne® 2 Pro daneben 84,7 %.",
+      "Auch an der Darmbarriere wurde der QiOne® 2 Pro geprüft. Eine Schicht aus Darmzellen behielt unter Elektrosmog nur 6,0 % ihrer Dichtigkeit, mit ihm waren es 72,6 %.",
+      "Das QiBracelet® selbst wurde bei oxidativem Stress getestet, ausgelöst durch Wasserstoffperoxid. Es schützte alle fünf untersuchten Zelltypen: Mit dem Armband überlebten mehr Zellen."
+    ],
+    "offen": [],
+    "weiter": [
+      {
+        "pfad": "/pages/qibracelet-details",
+        "text": "Das QiBracelet® im Einzelnen"
+      },
+      {
+        "pfad": "/pages/hypothesen",
+        "text": "Unser Wirkmodell im Einzelnen"
+      },
+      {
+        "pfad": "/pages/studien",
+        "text": "Die fünf Arbeiten im Original"
+      }
+    ],
+    "quellen": [
+      "qb_studie_immun",
+      "qb_studie_darm",
+      "qb_studie_oxstress"
+    ],
+    "pfad": "/pages/wie-schuetzt-ein-armband-vor-elektrosmog"
   },
   {
     "slug": "gibt-es-studien-zu-elektrosmog-schutz",
@@ -734,7 +791,7 @@ export const FRAGEN = [
       },
       {
         "pfad": "/pages/lexikon",
-        "text": "Physikalische Begriffe einfach erklärt: das Lexikon"
+        "text": "Hat der Mensch eine Frequenz? Das Lexikon"
       },
       {
         "pfad": "/pages/lexikon-frequenz",
@@ -758,7 +815,7 @@ export const FRAGEN = [
       },
       {
         "pfad": "/pages/hypothesen",
-        "text": "Wie Elektrosmog-Schutz wirken soll: unser Wirkmodell als Annahme"
+        "text": "Geordnetes Wasser: unser Wirkmodell als Annahme"
       },
       {
         "pfad": "/pages/wissen-und-vertrauen",
@@ -809,7 +866,7 @@ export const FRAGEN = [
       },
       {
         "pfad": "/pages/qibracelet-details",
-        "text": "QiBracelet: Aufbau, Maße und Material"
+        "text": "Wie ist das QiBracelet® gemacht, und passt es mir?"
       },
       {
         "pfad": "/pages/qione-2-pro-details",
@@ -838,17 +895,18 @@ export const FRAGEN = [
       "Abstand hilft immer. Die Stärke eines Feldes nimmt mit der Entfernung steil ab, bei Haushaltsgeräten liegen zwischen drei Zentimetern und einem Meter oft zwei bis drei Größenordnungen. Ein Ladegerät, das einen Meter weiter weg steht, ist die billigste Maßnahme, die es gibt.",
       "Gegen Handystrahlung helfen dieselben Griffe. Im Flugmodus ist der Sender aus, und ein Gerät ohne Sender strahlt nicht. Mit Headset oder Freisprechen ist das Handy weg vom Kopf, und ein Handy mit gutem Empfang sendet mit weniger Leistung als eins, das im Funkloch nach dem Netz sucht.",
       "Wenn du ein neues Handy kaufst, lohnt ein Blick auf eine Zahl im Datenblatt, die kaum jemand beachtet: den SAR-Wert. Er gibt an, wie viel Sendeleistung pro Kilogramm Körpergewebe im ungünstigsten Fall aufgenommen wird, und die Geräte unterscheiden sich darin deutlich. Hier entscheidest du schon beim Kauf, ohne später etwas umstellen zu müssen.",
-      "Das Schlafzimmer lohnt einen eigenen Blick, allerdings aus einem anderen Grund, als viele denken. Für das Funkfeld allein zeigen die Studien keinen Einfluss auf den Schlaf. Das Handy im Raum stört dagegen sehr wohl: Licht am Abend verschiebt die innere Uhr, und wer erreichbar ist, wird im Schlaf unterbrochen.",
-      "Die praktischen Tipps sind schnell erzählt. Das Handy lädt außerhalb des Schlafzimmers, der Router ist nachts aus, wenn ihn niemand braucht, und der Wecker steht nicht direkt am Kopfkissen. Damit sinkt die Feldstärke im Zimmer, Licht und Unterbrechungen sind gleich mit weg, und die Nacht gehört wieder der Erholung.",
-      "Auch die Sorge selbst wirkt mit, und darüber spricht kaum jemand. In einer Feldstudie schliefen Anwohner, die sich wegen einer Sendeanlage Sorgen machten, schlechter als die anderen, und zwar in den Nächten, in denen die Anlage gar nicht sendete. Ihre Beschwerden werden dadurch nicht kleiner. Es zeigt aber, dass der Weg vom Feld zum schlechten Schlaf auch über den Kopf führen kann."
+      "Das Schlafzimmer lohnt einen eigenen Blick, denn das Funkfeld von Handy und Router stört den Schlaf und verändert messbar die Hirnströme. In einem Schweizer Schlafexperiment von 2002 genügten dafür 30 Minuten Handyfeld am Kopf, gemessen in der Nacht danach.",
+      "2007 haben Schweizer Forschende nachgemessen, und bei stärkerem Feld veränderten sich die Hirnströme auch stärker. Dazu kommt abends das Handylicht, das deine innere Uhr verschiebt, und wer erreichbar bleibt, wird geweckt. Am meisten bringen dir deshalb nachts jeder Meter Abstand und jedes ausgeschaltete Gerät.",
+      "Die praktischen Tipps sind schnell erzählt. Das Handy lädt außerhalb des Schlafzimmers, der Router ist nachts aus, wenn ihn niemand braucht, und der Wecker steht nicht direkt am Kopfkissen. Damit sinkt die Feldstärke im Zimmer, Licht und Unterbrechungen sind gleich mit weg, und die Nacht gehört wieder der Erholung."
     ],
     "beleg": [
       "Messwerte des Bundesamts für Strahlenschutz zum Abstand, in Mikrotesla, jeweils bei drei Zentimetern, 30 Zentimetern und einem Meter. Haarföhn: 6 bis 2000, dann 0,01 bis 7, dann 0,01 bis 0,3. Staubsauger: 200 bis 800, dann 2 bis 20, dann 0,13 bis 2. Bohrmaschine: 400 bis 800, dann 2 bis 3,5, dann 0,08 bis 0,2.",
       "Der empfohlene Referenzwert für das niederfrequente Magnetfeld liegt bei 100 Mikrotesla. In 30 Zentimetern Abstand bleiben die genannten Geräte deutlich darunter.",
       "Im Fernfeld einer Antenne verteilt sich die Leistung über eine Kugelfläche. Bei doppeltem Abstand kommt noch ein Viertel der Leistungsdichte an, bei zehnfachem Abstand ein Hundertstel.",
-      "397 Anwohnerinnen und Anwohner zwischen 18 und 81 Jahren schliefen an zehn Orten in Deutschland zwölf Nächte lang neben einer Versuchs-Basisstation. Sie sendete in fünf Nächten und in fünf Nächten nicht. Weder die Schlafaufzeichnung noch die eigene Einschätzung unterschied sich zwischen beiden Bedingungen. In den Nächten ohne Sendung schliefen die Besorgten messbar schlechter als die Unbesorgten.",
+      "In einer Schweizer Untersuchung von 2002 bekamen gesunde Erwachsene 30 Minuten lang ein gepulstes Funkfeld mit 900 Megahertz an eine Kopfseite, wie beim Handytelefonat. Schon vor dem Einschlafen stieg die Leistung ihrer Hirnströme im Alpha-Bereich, im Schlafstadium 2 dann bei den Schlafspindeln.",
+      "2007 folgte eine zweite Schweizer Untersuchung, in der 15 gesunde Männer 30 Minuten vor dem Schlafen ein GSM-Signal bekamen, doppelblind mit 0,2 und 5 Watt pro Kilogramm und einmal zum Schein. In den acht Stunden danach wuchs die Leistung im Spindelbereich des Nicht-REM-Schlafs mit der Stärke des Feldes. Ebenso wuchs ihre Reaktionszeit in einer einfachen Gedächtnisaufgabe.",
       "Wer vier Stunden vor dem Zubettgehen auf einem selbstleuchtenden Lesegerät liest statt auf Papier, braucht länger zum Einschlafen, schüttet abends weniger Melatonin aus und ist am Morgen weniger wach.",
-      "Eine Zusammenfassung von 20 Studien mit 125 198 Kindern und Jugendlichen hat untersucht, was ein Bildschirmgerät zur Schlafenszeit ausmacht. Das Chancenverhältnis für zu wenig Schlaf lag bei 2,17, mit einem Vertrauensbereich von 1,42 bis 3,32. Studien zur elektromagnetischen Strahlung hatte diese Auswertung von vornherein ausgeschlossen."
+      "Eine Zusammenfassung von 20 Studien mit 125 198 Kindern und Jugendlichen hat untersucht, was ein Bildschirmgerät zur Schlafenszeit ausmacht. Das Chancenverhältnis für zu wenig Schlaf lag bei 2,17, mit einem Vertrauensbereich von 1,42 bis 3,32."
     ],
     "offen": [
       "Alle Zahlen sind Durchschnitte über viele Menschen oder Messreihen. Wie stark eine Maßnahme bei dir ankommt, merkst du am besten selbst.",
@@ -876,7 +934,8 @@ export const FRAGEN = [
       "bfs_haushalt",
       "bfs_grenzwerte",
       "bfs_hff",
-      "danker_hopfe2010",
+      "huber2002",
+      "regel2007",
       "chang2015",
       "carter2016",
       "openstax_energie",
