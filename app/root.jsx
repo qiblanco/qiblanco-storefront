@@ -164,6 +164,7 @@ import {
   setzePreismodus,
 } from '~/lib/preismodus';
 import {DialogSignal} from './components/DialogSignal';
+import {EinstiegSeitenaufruf} from './components/EinstiegSeitenaufruf';
 import {KassenRueckkehrLeiste} from './components/KassenRueckkehrLeiste';
 import {KaufknopfChatSignal} from './components/KaufknopfChatSignal';
 import {Einwilligungshinweis} from './components/Einwilligungshinweis';
@@ -1058,7 +1059,10 @@ export function Layout({children}) {
  * `seitengeruest` hält die Element-Identität des Seitenaufbaus fest: sonst bekämen die Grenzen
  * frische Props, die andere Hälfte derselben React-Bedingung.
  *
- * TRACKING: kein Ereignis fällt weg, Shopifys Analytik beginnt nach der Warenkorb-Antwort.
+ * TRACKING: Shopifys Analytik beginnt erst nach der Warenkorb-Antwort und kennt dann nur die Seite,
+ * auf der der Besucher gerade steht. Klickt er vorher weiter, reicht `EinstiegSeitenaufruf` den
+ * Seitenaufruf der Einstiegsseite nach. Nicht nachgereicht werden ihre Produkt-, Such- und
+ * Kategorieansicht sowie Seiten zwischen Einstieg und Start der Analytik.
  * Probe: homepage-bauer/pruefungen/probe_r421_datenstrom.py (shared-state); FEHLER-DB F-2372.
  * Dieselbe Bauform trägt crystal-cacao.com in seiner laden-eigenen root.jsx.
  */
@@ -1140,6 +1144,7 @@ function AnalytikNachHydration({data, filmSeite = false, children}) {
       <HuelleHydriert.Provider value={hydriert}>
         {seitengeruest}
       </HuelleHydriert.Provider>
+      <EinstiegSeitenaufruf />
       {(data.isProductionHost || data.enableTrackingInPreview) && (
         <>
           <MetaPixel />
