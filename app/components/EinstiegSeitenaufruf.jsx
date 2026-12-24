@@ -35,15 +35,16 @@ function statistikErlaubt() {
   return regionPolitik(document) === 'optout';
 }
 
-function einstiegNachreichen({shop}) {
+function einstiegNachreichen(ansicht) {
+  const {shop} = ansicht;
   const privat = window.Shopify?.customerPrivacy;
   // Dieselbe Bedingung wie in Hydrogens pageViewHandler: ohne sie sendet auch er nichts.
   if (erledigt || !einstieg || !shop?.shopId || !privat?.analyticsProcessingAllowed()) return;
   erledigt = true;
-  // Der Router wechselt die Adresse kurz vor React; dann zählt schon die neue Adresse.
-  const weiter =
-    seite !== einstieg.seite || window.location.pathname !== einstieg.fenster.path;
-  if (!weiter || !(einstieg.erlaubt ?? statistikErlaubt())) return;
+  const reactWeiter = seite !== einstieg.seite;
+  const fensterWeiter = window.location.pathname !== einstieg.fenster.path;
+  if (!reactWeiter && !fensterWeiter) return;
+  if (!(einstieg.erlaubt ?? statistikErlaubt())) return;
   const marketing = privat.marketingAllowed();
   const verkauf = privat.saleOfDataAllowed();
   sendShopifyAnalytics({
@@ -66,6 +67,11 @@ function einstiegNachreichen({shop}) {
   // Schleife als wirkungslos entfernt.
   einstieg.gesendet = Date.now();
   while (Date.now() === einstieg.gesendet);
+  // Der Router wechselt die Adresse kurz vor React. Diese Ansicht ist dann noch die des Einstiegs,
+  // Hydrogen gäbe ihr aber die neue Adresse und meldete die zweite Seite gleich darauf noch einmal.
+  // Ohne `shop` verwirft Hydrogen sie (eine Zeile in der Konsole). Der Meta-Pixel liest
+  // an diesem Ereignis nur `url`.
+  if (!reactWeiter) ansicht.shop = null;
 }
 
 export function EinstiegSeitenaufruf() {
