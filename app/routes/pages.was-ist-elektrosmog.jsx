@@ -64,9 +64,9 @@ if (!SEITE) {
   );
 }
 
-const TITEL = 'Was ist Elektrosmog? | Qi Blanco';
+const TITEL = 'Was ist Elektrosmog? Einfach erklärt | Qi Blanco';
 const BESCHREIBUNG =
-  'Elektrosmog ist ein Alltagswort für die Felder, die Technik um uns herum erzeugt: niederfrequente aus der Stromversorgung und hochfrequente aus Handy, WLAN und Funk.';
+  'Elektrosmog nennt man die Felder von Stromleitungen, Handy und WLAN. Wie sie auf den Körper wirken und was zuhause hilft, erklären wir samt Grenzwerten.';
 
 /**
  * DATUM ALS KONSTANTE, NICHT ALS LAUFZEIT-UHR: ein `dateModified`, das sich bei
@@ -75,7 +75,7 @@ const BESCHREIBUNG =
  * `lastmod`-Wert in NUR_ROUTE_SEITEN im selben Commit.
  */
 const VEROEFFENTLICHT = '2026-09-19';
-const GEAENDERT = '2026-11-17';
+const GEAENDERT = '2026-12-25';
 
 export function links() {
   return [{rel: 'stylesheet', href: fragenStyles}];
