@@ -34,7 +34,12 @@ test('ohne eigenes Teilbild entsteht kein Tag (kein Doppel neben dem Bestand)', 
 });
 
 test('teilenSatz der BF-Seite: Titel mit Nutzen, genau ein og:image, Karte gedeckt', () => {
-  const t = teilenSatz('/pages/bf-deals', {titel: 'Black Friday Deals | Qi Blanco'});
+  // Feste Uhr im Aktionszeitraum: nach BF_DEAL_ENDE liefert die Seite richtig das Markenbild.
+  const t = teilenSatz(
+    '/pages/bf-deals',
+    {titel: 'Black Friday Deals | Qi Blanco'},
+    Date.parse('2026-12-01T12:00:00Z'),
+  );
   const wert = (k) => t.filter((x) => x.property === k || x.name === k).map((x) => x.content);
   assert.deepEqual(wert('og:title'), ['Black Friday: spare bis zu 500 € | Qi Blanco']);
   assert.equal(wert('og:image').length, 1);
