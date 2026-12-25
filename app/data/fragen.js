@@ -88,6 +88,13 @@ export const QUELLEN = {
     "pruefung": "https://www.astm.org/d4935-18.html",
     "identitaet": "Shielding Effectiveness of Planar Materials"
   },
+  "bfs_sar": {
+    "art": "behoerde",
+    "zitat": "Bundesamt für Strahlenschutz: Spezifische Absorptionsraten (SAR) von Handys",
+    "url": "https://www.bfs.de/DE/themen/emf/mobilfunk/vorsorge/sar-handy/sar-handy.html",
+    "pruefung": "https://www.bfs.de/DE/themen/emf/mobilfunk/vorsorge/sar-handy/sar-handy.html",
+    "identitaet": "SAR-Werte von Handys"
+  },
   "bfs_diskutiert": {
     "art": "behoerde",
     "zitat": "Bundesamt für Strahlenschutz: Wissenschaftlich diskutierte biologische und gesundheitliche Wirkungen hochfrequenter Felder",
@@ -167,10 +174,10 @@ export const QUELLEN = {
   },
   "iarc2011": {
     "art": "behoerde",
-    "zitat": "Internationale Agentur für Krebsforschung der WHO: IARC Monographs Volume 102, Non-ionizing Radiation, Part 2: Radiofrequency Electromagnetic Fields",
-    "url": "https://publications.iarc.fr/126",
-    "pruefung": "https://publications.iarc.fr/126",
-    "identitaet": "Radiofrequency Electromagnetic Fields"
+    "zitat": "Internationale Agentur für Krebsforschung der WHO: Pressemitteilung 208 vom 31. Mai 2011, IARC classifies radiofrequency electromagnetic fields as possibly carcinogenic to humans",
+    "url": "https://www.iarc.who.int/pressrelease/iarc-classifies-radiofrequency-electromagnetic-fields-as-possibly-carcinogenic-to-humans/",
+    "pruefung": "https://www.iarc.who.int/pressrelease/iarc-classifies-radiofrequency-electromagnetic-fields-as-possibly-carcinogenic-to-humans/",
+    "identitaet": "possibly carcinogenic to humans"
   },
   "icnirp2020": {
     "art": "norm",
@@ -770,13 +777,15 @@ export const FRAGEN = [
       "Sobald deine Nachttischlampe brennt, liegt um ihr Kabel ein Magnetfeld. Handy, Router und Bluetooth-Kopfhörer funken, genau wie der Mast draußen, und ihre Wellen gehen auch durch Wände. Du merkst davon nichts, das zeigt erst ein Messgerät. Wo Strom fließt oder ein Gerät funkt, breitet sich ein unsichtbares Feld im Raum aus, und alle zusammen nennt man Elektrosmog, nach dem Smog, der dicken Luft über Großstädten. Am stärksten ist ein Feld direkt an der Quelle, und mit jedem Schritt zurück wird es schwächer.",
       "Niederfrequente Felder entstehen überall, wo Strom fließt. Das Stromnetz in Deutschland schwingt mit 50 Hertz, und die Leitung in der Wand, die Herdplatte oder das Ladegerät erzeugen ein Magnetfeld, solange sie Strom ziehen. Gemessen wird es als magnetische Flussdichte in Mikrotesla.",
       "Hochfrequente Felder entstehen überall, wo Technik funkt. Mobilfunk, WLAN und Rundfunk arbeiten mit Frequenzen von einigen hundert Megahertz bis in den Gigahertz-Bereich. Gemessen werden sie als elektrische Feldstärke in Volt pro Meter oder als Leistungsdichte in Watt pro Quadratmeter.",
-      "Elektrosmog wirkt messbar auf den Körper, und das beginnt beim Strom bei dir zu Hause. Er erzeugt niederfrequente Felder, die ab einer bestimmten Stärke Nerven und Muskeln reizen können. Handy, WLAN und Funk arbeiten dagegen mit hochfrequenten Feldern, und die können Gewebe erwärmen.",
+      "Der Unterschied ist wichtig, weil beide Bereiche anders auf den Körper wirken. Niederfrequente Felder können Nerven und Muskeln reizen, hochfrequente können Gewebe erwärmen, und die Grenzwerte schützen genau vor diesen beiden Wirkungen.",
       "Auch dein Gehirn reagiert, sogar noch im Schlaf. Forschende in Zürich ließen 2002 ein Handyfeld 30 Minuten lang am Kopf wirken. Danach waren die Hirnströme der Schlafenden verändert. Es ist eines von mehreren Experimenten, die dort zu Elektrosmog und Schlaf gemacht wurden. 2007 ging es in einem weiteren um die Stärke des Feldes: Je stärker es war, desto größer war auch die Veränderung.",
       "Gefährlich kann Elektrosmog sein, wenn die Felder stark genug sind. Auch bei schwächeren ist ein Risiko nicht ausgeschlossen. Die Krebsforscher der Weltgesundheitsorganisation haben hochfrequente Felder 2011 als „möglicherweise krebserregend“ eingestuft, das ist die Gruppe 2B.",
       "Für die neueren Mobilfunkfrequenzen gibt es noch keine Beobachtungen über Jahrzehnte, weil sie erst seit wenigen Jahren im Einsatz sind.",
       "Die Grenzwerte sind nur auf Reizung und Erwärmung ausgelegt, veränderte Hirnströme im Schlaf gehören nicht dazu. Darum lohnt es sich, die eigene Belastung niedrig zu halten. Wie hoch sie ist, hängt davon ab, wie stark die Quelle ist, wie nah du dran bist und wie lange. Leg dein Handy heute Abend weiter weg vom Bett oder schalte es ganz aus, dann sinkt die Belastung sofort.",
       "Für ortsfeste Funkanlagen legt die 26. Verordnung zum Bundes-Immissionsschutzgesetz Grenzwerte fest, die von der Frequenz abhängen. Um 900 Megahertz sind es 41 Volt pro Meter, um 1800 Megahertz 58 Volt pro Meter und um 2000 und um 3600 Megahertz je 61 Volt pro Meter.",
-      "Ein Messgerät zeigt nie eine Zahl für „Elektrosmog“ an, weil das Wort mehrere Größen mit verschiedenen Einheiten zusammenfasst. Wer eine Belastung beziffern will, sagt dazu, welches Feld er meint, in welcher Einheit und in welchem Abstand.",
+      "Das Stromnetz läuft mit 50 Hertz. Für Stromleitungen und Trafos gelten 100 Mikrotesla als Höchstwert beim Magnetfeld und 5 Kilovolt pro Meter beim elektrischen Feld, und zwar überall dort, wo Menschen sich länger aufhalten. Beim Handy geht es darum, wie viel Energie dein Körper aufnimmt. Das misst der SAR-Wert, und für das Handy am Kopf und am Rumpf gilt ein Höchstwert von 2 Watt pro Kilogramm.",
+      "Wenn du Elektrosmog messen willst, nimm dir Strom und Funk getrennt vor. Am besten misst du dort, wo du lange bist, etwa am Bett oder am Schreibtisch. Das Magnetfeld von Leitungen und Geräten am Stromnetz misst du in Mikrotesla, den Funk von Handy, WLAN und Masten in Volt pro Meter oder Watt pro Quadratmeter. Jedes Messgerät erfasst nur einen bestimmten Frequenzbereich. Du brauchst also verschiedene Geräte oder Messköpfe.",
+      "Ein Messgerät zeigt deshalb nie eine Zahl für „Elektrosmog“ an, weil das Wort mehrere Größen mit verschiedenen Einheiten zusammenfasst. Wer eine Belastung beziffern will, sagt dazu, welches Feld er meint, in welcher Einheit und in welchem Abstand.",
       "Ob eine Studie zu Elektrosmog wissenschaftlich belastbar ist, erkennst du an ein paar Kriterien. Wurde verblindet, und gab es zum Vergleich eine Scheinbestrahlung? Stand der Auswertungsplan vorher fest, und haben genug Menschen teilgenommen, um den gesuchten Effekt überhaupt sehen zu können? So gebaut sind etwa die Schlafexperimente zu Elektrosmog und Schlaf: Die Teilnehmer wussten nicht, in welchen Nächten die Anlage sendete."
     ],
     "teilfragen": [
@@ -789,7 +798,9 @@ export const FRAGEN = [
       null,
       null,
       "Welche Grenzwerte gelten für Elektrosmog in Deutschland?",
+      null,
       "Wie wird Elektrosmog gemessen?",
+      null,
       "Woran erkennst du eine gute Studie zu Elektrosmog?"
     ],
     "begruendung_links": [
@@ -847,8 +858,11 @@ export const FRAGEN = [
       "bfs_hff",
       "bfs_haushalt",
       "bfs_grenzwerte",
+      "bfs_sar",
+      "bfs_diskutiert",
       "huber2002",
       "regel2007",
+      "danker_hopfe2010",
       "iarc2011",
       "who_emf",
       "qb_kritik"
