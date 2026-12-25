@@ -165,6 +165,13 @@ export const QUELLEN = {
     "pruefung": "https://api.crossref.org/works/10.1002/ajhb.21053",
     "identitaet": "Do mobile phone base stations affect sleep of residents"
   },
+  "iarc2011": {
+    "art": "behoerde",
+    "zitat": "Internationale Agentur für Krebsforschung der WHO: IARC Monographs Volume 102, Non-ionizing Radiation, Part 2: Radiofrequency Electromagnetic Fields",
+    "url": "https://publications.iarc.fr/126",
+    "pruefung": "https://publications.iarc.fr/126",
+    "identitaet": "Radiofrequency Electromagnetic Fields"
+  },
   "icnirp2020": {
     "art": "norm",
     "zitat": "ICNIRP: Guidelines for Limiting Exposure to Electromagnetic Fields, 100 kHz bis 300 GHz, Health Physics 118, 2020, doi:10.1097/HP.0000000000001210",
@@ -760,12 +767,30 @@ export const FRAGEN = [
     "frage": "Was ist Elektrosmog?",
     "antwort": "Elektrosmog ist ein Alltagswort für die Felder, die Technik um uns herum erzeugt: niederfrequente aus der Stromversorgung und hochfrequente aus Handy, WLAN und Funk.",
     "begruendung": [
-      "Das Wort ist aus Elektrizität und Smog zusammengesetzt und stammt aus der öffentlichen Debatte, aus der Physik kommt es nicht. Auch Behörden benutzen es, weil die Menschen danach fragen. Wer genauer sein will, nennt den Bereich, um den es geht.",
+      "Sobald deine Nachttischlampe brennt, liegt um ihr Kabel ein Magnetfeld. Handy, Router und Bluetooth-Kopfhörer funken, genau wie der Mast draußen, und ihre Wellen gehen auch durch Wände. Du merkst davon nichts, das zeigt erst ein Messgerät. Wo Strom fließt oder ein Gerät funkt, breitet sich ein unsichtbares Feld im Raum aus, und alle zusammen nennt man Elektrosmog, nach dem Smog, der dicken Luft über Großstädten. Am stärksten ist ein Feld direkt an der Quelle, und mit jedem Schritt zurück wird es schwächer.",
       "Niederfrequente Felder entstehen überall, wo Strom fließt. Das Stromnetz in Deutschland schwingt mit 50 Hertz, und die Leitung in der Wand, die Herdplatte oder das Ladegerät erzeugen ein Magnetfeld, solange sie Strom ziehen. Gemessen wird es als magnetische Flussdichte in Mikrotesla.",
       "Hochfrequente Felder entstehen überall, wo Technik funkt. Mobilfunk, WLAN und Rundfunk arbeiten mit Frequenzen von einigen hundert Megahertz bis in den Gigahertz-Bereich. Gemessen werden sie als elektrische Feldstärke in Volt pro Meter oder als Leistungsdichte in Watt pro Quadratmeter.",
-      "Der Unterschied ist wichtig, weil beide Bereiche anders auf den Körper wirken. Niederfrequente Felder können Nerven und Muskeln reizen, hochfrequente können Gewebe erwärmen, und die Grenzwerte schützen genau vor diesen beiden Wirkungen.",
-      "Ein Messgerät zeigt deshalb nie eine Zahl für „Elektrosmog“ an, weil das Wort mehrere Größen mit verschiedenen Einheiten zusammenfasst. Wer eine Belastung beziffern will, sagt dazu, welches Feld er meint, in welcher Einheit und in welchem Abstand.",
+      "Elektrosmog wirkt messbar auf den Körper, und das beginnt beim Strom bei dir zu Hause. Er erzeugt niederfrequente Felder, die ab einer bestimmten Stärke Nerven und Muskeln reizen können. Handy, WLAN und Funk arbeiten dagegen mit hochfrequenten Feldern, und die können Gewebe erwärmen.",
+      "Auch dein Gehirn reagiert, sogar noch im Schlaf. Forschende in Zürich ließen 2002 ein Handyfeld 30 Minuten lang am Kopf wirken. Danach waren die Hirnströme der Schlafenden verändert. Es ist eines von mehreren Experimenten, die dort zu Elektrosmog und Schlaf gemacht wurden. 2007 ging es in einem weiteren um die Stärke des Feldes: Je stärker es war, desto größer war auch die Veränderung.",
+      "Gefährlich kann Elektrosmog sein, wenn die Felder stark genug sind. Auch bei schwächeren ist ein Risiko nicht ausgeschlossen. Die Krebsforscher der Weltgesundheitsorganisation haben hochfrequente Felder 2011 als „möglicherweise krebserregend“ eingestuft, das ist die Gruppe 2B.",
+      "Für die neueren Mobilfunkfrequenzen gibt es noch keine Beobachtungen über Jahrzehnte, weil sie erst seit wenigen Jahren im Einsatz sind.",
+      "Die Grenzwerte sind nur auf Reizung und Erwärmung ausgelegt, veränderte Hirnströme im Schlaf gehören nicht dazu. Darum lohnt es sich, die eigene Belastung niedrig zu halten. Wie hoch sie ist, hängt davon ab, wie stark die Quelle ist, wie nah du dran bist und wie lange. Leg dein Handy heute Abend weiter weg vom Bett oder schalte es ganz aus, dann sinkt die Belastung sofort.",
+      "Für ortsfeste Funkanlagen legt die 26. Verordnung zum Bundes-Immissionsschutzgesetz Grenzwerte fest, die von der Frequenz abhängen. Um 900 Megahertz sind es 41 Volt pro Meter, um 1800 Megahertz 58 Volt pro Meter und um 2000 und um 3600 Megahertz je 61 Volt pro Meter.",
+      "Ein Messgerät zeigt nie eine Zahl für „Elektrosmog“ an, weil das Wort mehrere Größen mit verschiedenen Einheiten zusammenfasst. Wer eine Belastung beziffern will, sagt dazu, welches Feld er meint, in welcher Einheit und in welchem Abstand.",
       "Ob eine Studie zu Elektrosmog wissenschaftlich belastbar ist, erkennst du an ein paar Kriterien. Wurde verblindet, und gab es zum Vergleich eine Scheinbestrahlung? Stand der Auswertungsplan vorher fest, und haben genug Menschen teilgenommen, um den gesuchten Effekt überhaupt sehen zu können? So gebaut sind etwa die Schlafexperimente zu Elektrosmog und Schlaf: Die Teilnehmer wussten nicht, in welchen Nächten die Anlage sendete."
+    ],
+    "teilfragen": [
+      "Wie lässt sich Elektrosmog einfach erklären?",
+      "Woher kommt Elektrosmog?",
+      null,
+      "Wie wirkt Elektrosmog auf den Körper?",
+      null,
+      "Ist Elektrosmog gefährlich?",
+      null,
+      null,
+      "Welche Grenzwerte gelten für Elektrosmog in Deutschland?",
+      "Wie wird Elektrosmog gemessen?",
+      "Woran erkennst du eine gute Studie zu Elektrosmog?"
     ],
     "begruendung_links": [
       {
@@ -774,16 +799,10 @@ export const FRAGEN = [
       }
     ],
     "beleg": [
-      "Für ortsfeste Funkanlagen legt die 26. Verordnung zum Bundes-Immissionsschutzgesetz Grenzwerte fest, die von der Frequenz abhängen. Um 900 Megahertz sind es 41 Volt pro Meter, um 1800 Megahertz 58 Volt pro Meter und um 2000 und um 3600 Megahertz je 61 Volt pro Meter.",
       "Die international empfohlenen Richtlinien reichen von 100 Kilohertz bis 300 Gigahertz und begründen ihre Werte mit der Erwärmung von Gewebe.",
-      "Für niederfrequente Magnetfelder liegt der empfohlene Referenzwert bei 100 Mikrotesla. Direkt an der Oberfläche liegen Haushaltsgeräte darüber, doch mit dem Abstand fallen die Werte steil ab. Ein Haarföhn liefert in drei Zentimetern zwischen 6 und 2000 Mikrotesla, in einem Meter noch 0,01 bis 0,3 Mikrotesla.",
-      "Das Bundesamt für Strahlenschutz führt mögliche Wirkungen unterhalb der Grenzwerte als wissenschaftlich diskutiert. Diskutiert heißt dort: weder nachgewiesen noch widerlegt."
+      "Für niederfrequente Magnetfelder liegt der empfohlene Referenzwert bei 100 Mikrotesla. Direkt an der Oberfläche liegen Haushaltsgeräte darüber, doch mit dem Abstand fallen die Werte steil ab. Ein Haarföhn liefert in drei Zentimetern zwischen 6 und 2000 Mikrotesla, in einem Meter noch 0,01 bis 0,3 Mikrotesla."
     ],
-    "offen": [
-      "Ob unterhalb der Grenzwerte etwas passiert, ist noch nicht abschließend geklärt, und auch die Behörden halten die Frage offen.",
-      "Für die neueren Mobilfunkfrequenzen gibt es noch keine Beobachtungen über Jahrzehnte, weil sie erst seit wenigen Jahren im Einsatz sind.",
-      "Ob du selbst empfindlicher reagierst als der Durchschnitt, beantworten diese Arbeiten nicht, denn sie rechnen über viele Menschen."
-    ],
+    "offen": [],
     "weiter": [
       {
         "pfad": "/pages/was-senkt-elektrosmog-im-alltag",
@@ -828,7 +847,9 @@ export const FRAGEN = [
       "bfs_hff",
       "bfs_haushalt",
       "bfs_grenzwerte",
-      "bfs_diskutiert",
+      "huber2002",
+      "regel2007",
+      "iarc2011",
       "who_emf",
       "qb_kritik"
     ],
