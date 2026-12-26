@@ -67,7 +67,7 @@ test('Gruppen: nur Freigegebenes, feste Reihenfolge', () => {
     assert.deepEqual(mediathekGruppen(leer), []);
   }
   assert.deepEqual(
-    mediathekGruppen({status: 'ok', stuecke}).flatMap((g) => g.stuecke.map((s) => s.id)),
+    mediathekGruppen({status: 'ok', stuecke}).flatMap((g) => g.eintraege.map((s) => s.id)),
     ['s-1', 's-3', 's-2', 's-0'],
   );
 });

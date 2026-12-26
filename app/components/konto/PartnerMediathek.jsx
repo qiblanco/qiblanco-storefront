@@ -19,8 +19,8 @@ export function PartnerMediathek({mediathek, konten}) {
           <div key={g.gruppe} className="partner-mediathek__gruppe">
             <h3>{g.titel}</h3>
             <div className="partner-produkte">
-              {g.stuecke.map((s) => (
-                <Stueck key={s.id} stueck={s} link={linkFuerProdukt(konten, s.produkt)} />
+              {g.eintraege.map((s) => (
+                <Karte key={s.id} material={s} link={linkFuerProdukt(konten, s.produkt)} />
               ))}
             </div>
           </div>
@@ -30,30 +30,30 @@ export function PartnerMediathek({mediathek, konten}) {
   );
 }
 
-function Stueck({stueck, link}) {
+function Karte({material, link}) {
   return (
-    <article className="konto-karte" data-stueck={stueck.id}>
+    <article className="konto-karte" data-material={material.id}>
       <div className="partner-mediathek__kopf">
-        <h4 className="konto-karte__titel">{stueck.titel}</h4>
+        <h4 className="konto-karte__titel">{material.titel}</h4>
         <a
           className="konto-cta konto-cta--sekundaer"
-          href={`/account/partner/material/${stueck.id}`}
-          aria-label={`PDF laden: ${stueck.titel}`}
+          href={`/account/partner/material/${material.id}`}
+          aria-label={`PDF laden: ${material.titel}`}
         >
           PDF laden
         </a>
       </div>
-      {stueck.gruppe === 'booklet' ? (
+      {material.gruppe === 'booklet' ? (
         <details className="konto-aufklappen">
           <summary>Booklet öffnen</summary>
-          <Booklet stueck={stueck} link={link} />
+          <Booklet material={material} link={link} />
         </details>
       ) : null}
-      {stueck.bloecke?.length ? (
+      {material.bloecke?.length ? (
         <details className="konto-aufklappen">
           <summary>Leitfaden lesen</summary>
           <div className="konto-aufklappen__inhalt partner-mediathek__inhalt">
-            {stueck.bloecke.map(([art, text], i) => {
+            {material.bloecke.map(([art, text], i) => {
               const Tag = art === 'titel' || art === 'kopf' ? 'h5' : 'p';
               return (
                 <Tag key={i} className={`partner-mediathek__${art}`}>
@@ -68,26 +68,26 @@ function Stueck({stueck, link}) {
   );
 }
 
-function Booklet({stueck, link}) {
+function Booklet({material, link}) {
   return (
     <div className="konto-aufklappen__inhalt partner-mediathek__inhalt">
       <div className="partner-produkt">
-        {stueck.bild ? (
+        {material.bild ? (
           <img
             className="partner-produkt__bild"
-            src={stueck.bild}
-            alt={stueck.titel}
+            src={material.bild}
+            alt={material.titel}
             loading="lazy"
             width="160"
             height="160"
           />
         ) : null}
-        <p>{stueck.kurz}</p>
+        <p>{material.kurz}</p>
       </div>
-      <Teil titel="Links" eintraege={stueck.links}>
-        {(l) => <a href={l.url === stueck.url && link ? link : l.url}>{l.titel}</a>}
+      <Teil titel="Links" eintraege={material.links}>
+        {(l) => <a href={l.url === material.url && link ? link : l.url}>{l.titel}</a>}
       </Teil>
-      <Teil titel="Studien" eintraege={stueck.studien}>
+      <Teil titel="Studien" eintraege={material.studien}>
         {(s) => (
           <>
             <a href={s.url}>{s.titel}</a>
@@ -102,10 +102,10 @@ function Booklet({stueck, link}) {
           </>
         )}
       </Teil>
-      <Teil titel="Texte zum Kopieren" eintraege={stueck.texte}>
+      <Teil titel="Texte zum Kopieren" eintraege={material.texte}>
         {(t) => <KopierText text={t} link={link} />}
       </Teil>
-      <Teil titel="Fragen und Antworten" eintraege={stueck.fragen}>
+      <Teil titel="Fragen und Antworten" eintraege={material.fragen}>
         {(f) => (
           <details className="konto-aufklappen partner-mediathek__frage">
             <summary>{f.frage}</summary>

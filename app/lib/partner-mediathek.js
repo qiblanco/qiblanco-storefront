@@ -28,11 +28,12 @@ const MELDUNG = {
 
 /** Die Stücke je Gruppe in fester Reihenfolge; leer, solange nichts freigegeben ist. */
 export function mediathekGruppen(mediathek) {
-  const stuecke = mediathek?.status === 'ok' ? mediathek.stuecke || [] : [];
+  const {status, "stuecke": alle} = mediathek || {};
+  if (status !== 'ok' || !alle) return [];
   return GRUPPEN.map((g) => ({
     ...g,
-    stuecke: stuecke.filter((s) => s.gruppe === g.gruppe),
-  })).filter((g) => g.stuecke.length);
+    eintraege: alle.filter((s) => s.gruppe === g.gruppe),
+  })).filter((g) => g.eintraege.length);
 }
 
 /** Der persönliche Produktlink des Partners, sonst sein allgemeiner Link, sonst null. */
