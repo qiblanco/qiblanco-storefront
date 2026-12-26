@@ -7,6 +7,7 @@ import {
   PartnerStoerung,
   PartnerZahlen,
 } from '~/components/konto/PartnerUI';
+import {PartnerMediathek} from '~/components/konto/PartnerMediathek';
 import partnerStyles from '~/styles/konto-partner.css?url';
 import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
 
@@ -37,6 +38,10 @@ import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
  * Browser sieht nie ein Token. Rückweg ohne Deploy: PB_STEUERSTATUS=off ->
  * der Dienst antwortet 503, der Abschnitt Steuerangaben fällt weg, der Rest
  * der Seite bleibt.
+ *
+ * MEDIATHEK (Elina 23.12.2026, Job 20261226-partnerbereich-mediathek-abschnitt-auf-qiblanco-com):
+ * gemeinsam.mediathek trägt nur, was Elina im Dashboard freigegeben hat; ohne Freigabe oder mit
+ * PB_MEDIATHEK=off rendert der Abschnitt nichts. PDFs: account.partner.material.$id.jsx.
  */
 const PARTNER_API = 'https://partner.65-108-150-121.sslip.io/v1/bereich';
 const STEUER_API = 'https://partner.65-108-150-121.sslip.io/v1/steuerstatus';
@@ -195,6 +200,7 @@ export default function Partnerbereich() {
           <PartnerKit konto={konto} provisionProzent={gemeinsam.provision_prozent} />
         </div>
       ))}
+      <PartnerMediathek mediathek={gemeinsam.mediathek} konten={konten} />
       {steuerOben ? null : steuerAbschnitt}
       <PartnerSeitencheck seitencheck={gemeinsam.seitencheck} />
     </div>
