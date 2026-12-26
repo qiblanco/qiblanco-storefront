@@ -6,6 +6,7 @@ import {
   PartnerSteuerangaben,
   PartnerZahlen,
 } from '~/components/konto/PartnerUI';
+import {PartnerMediathek} from '~/components/konto/PartnerMediathek';
 import kontoStyles from '~/styles/konto.css?url';
 import partnerStyles from '~/styles/konto-partner.css?url';
 import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
@@ -26,7 +27,15 @@ import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
  * (konto-vorschau-partner-fixture), genau wie konto-vorschau-fixture.
  *
  * DER RIEGEL: der Loader wirft in der Produktion 404.
+ *
+ * MEDIATHEK: liegt app/vorschau-daten/partner-bereich.json (Antwort des Datendienstes für den
+ * Testzugang, erzeugt von partnerbereich/pruefungen/vorschau_bereich.py, gitignoriert), zeigt
+ * die Vorschau deren Mediathek. Ohne die Datei fehlt der Abschnitt wie live ohne Freigabe.
  */
+const ERZEUGT = Object.values(
+  import.meta.glob('../vorschau-daten/partner-bereich.json', {eager: true, import: 'default'}),
+)[0];
+
 export function links() {
   return [
     {rel: 'stylesheet', href: kontoStyles},
@@ -206,6 +215,7 @@ export default function KontoVorschauPartner() {
           portal={b.gemeinsam.uppromote_portal}
         />
         <PartnerKit konto={b.konto} provisionProzent={b.gemeinsam.provision_prozent} />
+        <PartnerMediathek mediathek={ERZEUGT?.gemeinsam?.mediathek} konten={ERZEUGT?.konten} />
         {steuer.steuerstatus.vollstaendig || steuer.eingegangen ? (
           <PartnerSteuerangaben daten={steuer} fetcher={steuerFetcher} />
         ) : null}

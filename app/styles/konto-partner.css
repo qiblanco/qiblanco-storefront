@@ -187,3 +187,44 @@
     transition: none !important;
   }
 }
+
+/* ─── Mediathek (Job 20261226-partnerbereich-mediathek-abschnitt-auf-qiblanco-com) ──────
+   Karten, Knöpfe und Aufklapper sind die vorhandenen Konto-Bausteine; hier steht nur die
+   Anordnung. Schriftgröße an p und li selbst, sonst greift die globale p/li-Regel (oben). */
+.konto .partner-mediathek { margin-block: var(--k-s8); }
+@media (min-width: 720px) { .konto .partner-mediathek { margin-block: var(--k-s12); } }
+.konto .partner-mediathek__gruppe + .partner-mediathek__gruppe { margin-top: var(--k-s4); }
+.konto .partner-mediathek__gruppe > h3 { margin-bottom: var(--k-s2); }
+.konto .partner-mediathek__kopf,
+.konto .partner-mediathek__kopieren {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-s1) var(--k-s2);
+}
+.konto .partner-mediathek__kopf { justify-content: space-between; }
+.konto .partner-mediathek .konto-aufklappen { margin-top: var(--k-s1); }
+.konto .partner-mediathek__inhalt {
+  display: grid;
+  gap: var(--k-s3);
+}
+.konto .partner-mediathek p:not(.konto-meta),
+.konto .partner-mediathek li { font-size: var(--k-fs-base); }
+.konto .partner-mediathek h5 {
+  color: var(--k-dunkel);
+  font-size: var(--k-fs-base);
+  font-weight: 700;
+  margin: 0;
+}
+.konto .partner-mediathek__liste {
+  display: grid;
+  gap: var(--k-s2);
+  list-style: none;
+  margin: var(--k-s1) 0 0;
+  padding: 0;
+}
+.konto .partner-mediathek__liste > li { overflow-wrap: anywhere; }
+.konto .partner-mediathek p.partner-mediathek__merk { font-weight: 600; }
+.konto .partner-mediathek p.partner-mediathek__absatz,
+.konto .partner-mediathek p.partner-mediathek__text { white-space: pre-line; }
+.konto .partner-mediathek__kopieren { margin-top: var(--k-s1); }
