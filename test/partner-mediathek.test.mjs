@@ -85,5 +85,7 @@ test('Link des Partners: Produktlink vor allgemeinem Link, sonst Platzhalter', (
   assert.equal(linkFuerProdukt(konten, 'Y'), 'https://a');
   assert.equal(linkFuerProdukt([], 'X'), null);
   assert.equal(textMitLink('Hier: [dein Link]', 'https://a/x'), 'Hier: https://a/x');
+  // Ein Eintrag ohne Text darf die Partnerseite nicht mitreissen.
+  assert.equal(textMitLink(undefined, 'https://a/x'), '');
   assert.equal(textMitLink('Hier: [dein Link]', null), 'Hier: [dein Link]');
 });

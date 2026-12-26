@@ -47,7 +47,7 @@ export function linkFuerProdukt(konten, produkt) {
 
 /** Text mit dem Link des Partners; ohne Link bleibt der Platzhalter stehen. */
 export function textMitLink(text, link) {
-  return link ? text.replaceAll(LINK_PLATZHALTER, link) : text;
+  return link ? (text || '').replaceAll(LINK_PLATZHALTER, link) : text;
 }
 
 function meldung(status) {
