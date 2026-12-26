@@ -68,10 +68,10 @@ function meldung(status) {
  * @returns {Promise<Response>}
  */
 export async function materialAntwort({id, customerAccount, fetchImpl = fetch, url = MATERIAL_API}) {
-  const token = (await customerAccount.isLoggedIn()) ? await customerAccount.getAccessToken() : null;
-  if (!token) return meldung(401);
-  if (!KENNUNG.test(id || '')) return meldung(404);
   try {
+    const token = (await customerAccount.isLoggedIn()) ? await customerAccount.getAccessToken() : null;
+    if (!token) return meldung(401);
+    if (!KENNUNG.test(id || '')) return meldung(404);
     const antwort = await fetchImpl(url, {
       method: 'POST',
       headers: {

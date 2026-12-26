@@ -61,6 +61,13 @@ test('Fehlerfaelle: Status, no-store, kein Token im Text', async () => {
   }
 });
 
+test('Scheitert die Anmeldepruefung selbst, kommt 503 statt eines Absturzes', async () => {
+  const customerAccount = {isLoggedIn: async () => { throw new Error('Shopify weg'); }};
+  const r = await materialAntwort({id: 'booklet-qione', customerAccount, fetchImpl: assert.fail});
+  assert.equal(r.status, 503);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+});
+
 test('Gruppen: nur Freigegebenes, feste Reihenfolge', () => {
   const stuecke = ['briefing', 'booklet', 'leitfaden', 'booklet'].map((gruppe, i) => ({id: `s-${i}`, gruppe}));
   for (const leer of [undefined, null, {status: 'aus', stuecke}, {status: 'ok', stuecke: []}]) {
