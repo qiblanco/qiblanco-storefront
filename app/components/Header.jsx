@@ -855,7 +855,8 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   // Spalte lag dort gemessen 400-480 ms, das Panel schloss nach 250 ms. Darum:
   // 1) Verlassen des Menüpunkts schließt erst nach 600 ms;
   // 2) ein Nachbar-Menü öffnet nach 100 ms Verweilen, auf dem Weg ins offene
-  //    Panel erst, wenn die Maus 200 ms nicht mehr darauf zielt;
+  //    Panel erst, wenn die Maus 200 ms nicht mehr darauf zielt, spätestens
+  //    nach 800 ms (eine unruhige Hand zielt sonst immer wieder);
   // 3) öffnet ein Menü wirklich, schließen alle anderen sofort (Ereignis
   //    MENUE_OFFEN), damit der längere Nachlauf nie zwei Panels zeigt.
   // Tastatur (Fokus) öffnet sofort.
@@ -920,10 +921,12 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   const planeOeffnen = () => {
     clearTimeout(oeffnenTimeout.current);
     let zuletztGezielt = -Infinity;
+    const betreten = performance.now();
     const pruefe = () => {
       const anderesIstOffen = offenesMenue && offenesMenue !== kennung.current;
       if (anderesIstOffen && zieltAufPanel()) zuletztGezielt = performance.now();
-      if (performance.now() - zuletztGezielt < 200) {
+      const jetzt = performance.now();
+      if (jetzt - zuletztGezielt < 200 && jetzt - betreten < 800) {
         oeffnenTimeout.current = setTimeout(pruefe, 50);
       } else {
         oeffne();
