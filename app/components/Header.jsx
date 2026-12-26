@@ -789,25 +789,50 @@ export function HeaderMenu({
  */
 // Ereignis: ein Mega-Menü hat geöffnet, alle anderen schließen sofort.
 const MENUE_OFFEN = 'qb-megamenue-offen';
-// Kennung des zuletzt geöffneten Mega-Menüs: ist schon eines offen und fährt
-// die Maus nach unten, wartet ein Nachbar 300 ms statt 100 ms (Schrägweg über
-// seine Ecke ins offene Panel).
+// Kennung des offenen Mega-Menüs: solange eines offen ist und die Maus darauf
+// zielt, wartet ein Nachbar mit dem Öffnen (Schrägweg über seine Ecke).
 let offenesMenue = null;
-// Letzte zwei Zeigerpositionen (ein Zuhörer für alle Menüpunkte): die 300 ms
-// gelten nur, wenn die Maus beim Betreten NACH UNTEN fährt, also schräg Richtung
-// offenes Panel. Waagerecht von Menüpunkt zu Menüpunkt öffnet wie vorher nach
-// 100 ms.
-const zeiger = {vorher: null, jetzt: null, an: false};
-function zeigerMerken(e) {
-  const j = zeiger.jetzt;
-  if (j && j.x === e.clientX && j.y === e.clientY) return;
-  zeiger.vorher = j;
-  zeiger.jetzt = {x: e.clientX, y: e.clientY};
+// Mausweg der letzten 400 ms (ein Zuhörer für alle Menüpunkte).
+const mausweg = {punkte: [], an: false};
+function mauswegMerken(e) {
+  const p = mausweg.punkte;
+  p.push({x: e.clientX, y: e.clientY, t: performance.now()});
+  while (p.length > 2 && p[1].t < p[p.length - 1].t - 400) p.shift();
 }
-function faehrtNachUnten(e) {
-  const j = zeiger.jetzt;
-  const ref = j && j.x === e.clientX && j.y === e.clientY ? zeiger.vorher : j;
-  return !!ref && e.clientY - ref.y > 0;
+// Linke und rechte Kante der Inhalte des offenen Panels, null ohne Panel. Gilt
+// schon, während es noch einfährt.
+function panelKanten() {
+  const panel = document.querySelector('.submenu[aria-hidden="false"]');
+  const inhalte = Array.from(panel?.children ?? [], (k) => k.getBoundingClientRect());
+  const sichtbar = inhalte.filter((r) => r.width > 0);
+  if (sichtbar.length === 0) return null;
+  return {
+    left: Math.min(...sichtbar.map((r) => r.left)),
+    right: Math.max(...sichtbar.map((r) => r.right)),
+  };
+}
+function kopfHoehe() {
+  const wert = getComputedStyle(document.documentElement).getPropertyValue('--qb-kopf-hoehe');
+  return parseFloat(wert) || 0;
+}
+// Zielt die Maus auf das offene Panel? Ihre Richtung über die letzten 150 ms,
+// verlängert bis zur Kopf-Unterkante, muss in den Panel-Inhalt treffen. Die
+// letzten zwei Punkte allein genügen nicht: bei langsamer, flacher Fahrt ist
+// der letzte Schritt nach unten oft 0 px, das Menü sprang dann auf „Studien“
+// (gemessen 25.12.2026 ab 2 s Weg). Waagerechte Fahrt zielt nie aufs Panel.
+function zieltAufPanel() {
+  const p = mausweg.punkte;
+  const jetzt = p[p.length - 1];
+  const kanten = panelKanten();
+  if (!jetzt || !kanten) return false;
+  const seit = performance.now() - 150;
+  let start = p[0];
+  for (const q of p) if (q.t <= seit) start = q;
+  const dy = jetzt.y - start.y;
+  if (dy <= 0) return false;
+  const weg = Math.max(0, kopfHoehe() - jetzt.y);
+  const ziel = jetzt.x + ((jetzt.x - start.x) / dy) * weg;
+  return ziel >= kanten.left && ziel <= kanten.right;
 }
 
 function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
@@ -818,7 +843,6 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   const [offeneGruppeMobil, setOffeneGruppeMobil] = useState(null);
   const hoverTimeout = useRef(null);
   const oeffnenTimeout = useRef(null);
-  const triggerRef = useRef(null);
 
   const toggleOpen = () => setOpen((prev) => !prev);
 
@@ -830,19 +854,23 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   // zum Panel gehört; ein schräger Weg zur ersten Reihe oder zur rechten
   // Spalte lag dort gemessen 400-480 ms, das Panel schloss nach 250 ms. Darum:
   // 1) Verlassen des Menüpunkts schließt erst nach 600 ms;
-  // 2) ein Nachbar-Menü öffnet erst nach 100 ms Verweilen (kein Aufklappen im
-  //    Vorbeistreifen auf dem Weg von „Shop“ in die rechte Spalte);
+  // 2) ein Nachbar-Menü öffnet nach 100 ms Verweilen, auf dem Weg ins offene
+  //    Panel erst, wenn die Maus 200 ms nicht mehr darauf zielt;
   // 3) öffnet ein Menü wirklich, schließen alle anderen sofort (Ereignis
   //    MENUE_OFFEN), damit der längere Nachlauf nie zwei Panels zeigt.
   // Tastatur (Fokus) öffnet sofort.
   const kennung = useRef(Math.random().toString(36).slice(2));
   const streifen = useRef(null); // Maus im Kopf-Streifen unter dem Menüpunkt (siehe onMouseLeave)
+  // Nach dem Klick auf ein Ziel im Panel bleibt das Menü zu, bis die Maus den
+  // Menüpunkt neu betritt (Job 20261226-prio1-shop-megamenue-langsame-maus-
+  // klick-und-bilder): es verdeckte sonst die geöffnete Produktseite.
+  const gesperrt = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    if (!zeiger.an) {
-      zeiger.an = true;
-      document.addEventListener('mousemove', zeigerMerken, {capture: true, passive: true});
+    if (!mausweg.an) {
+      mausweg.an = true;
+      document.addEventListener('mousemove', mauswegMerken, {capture: true, passive: true});
     }
     const anderesOffen = (e) => {
       if (e.detail === kennung.current) return;
@@ -852,6 +880,7 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
       }
       clearTimeout(hoverTimeout.current);
       clearTimeout(oeffnenTimeout.current);
+      oeffnenTimeout.current = null;
       setHover(false);
     };
     window.addEventListener(MENUE_OFFEN, anderesOffen);
@@ -875,21 +904,40 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
     setHover(false);
   };
 
-  const oeffneSofort = () => {
-    if (viewport !== 'desktop') return;
-    clearTimeout(hoverTimeout.current);
-    clearTimeout(oeffnenTimeout.current);
-    oeffne();
-  };
-
-  const onMouseEnter = (e) => {
-    if (viewport !== 'desktop') return;
+  const schliesseNachKlick = (e) => {
+    close();
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    gesperrt.current = true;
+    // Fokus lösen: beim Zurückkehren ins Fenster öffnete er das Menü erneut.
+    document.activeElement?.blur?.();
     streifenEnde();
     clearTimeout(hoverTimeout.current);
     clearTimeout(oeffnenTimeout.current);
-    const anderesIstOffen = offenesMenue && offenesMenue !== kennung.current;
-    const schraeg = anderesIstOffen && e && faehrtNachUnten(e);
-    oeffnenTimeout.current = setTimeout(oeffne, schraeg ? 300 : 100);
+    oeffnenTimeout.current = null;
+    schliesse();
+  };
+
+  const planeOeffnen = () => {
+    clearTimeout(oeffnenTimeout.current);
+    let zuletztGezielt = -Infinity;
+    const pruefe = () => {
+      const anderesIstOffen = offenesMenue && offenesMenue !== kennung.current;
+      if (anderesIstOffen && zieltAufPanel()) zuletztGezielt = performance.now();
+      if (performance.now() - zuletztGezielt < 200) {
+        oeffnenTimeout.current = setTimeout(pruefe, 50);
+      } else {
+        oeffne();
+      }
+    };
+    oeffnenTimeout.current = setTimeout(pruefe, 100);
+  };
+
+  const oeffneSofort = () => {
+    if (viewport !== 'desktop') return;
+    gesperrt.current = false;
+    clearTimeout(hoverTimeout.current);
+    clearTimeout(oeffnenTimeout.current);
+    oeffne();
   };
 
   // Kopf-Streifen um den Menüpunkt: solange die Maus darin ist, bleibt das
@@ -911,33 +959,19 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
     streifenEnde();
     const wrapper = e?.currentTarget;
     const r = wrapper?.getBoundingClientRect?.();
-    const kopf =
-      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--qb-kopf-hoehe')) || 0;
+    const kopf = kopfHoehe();
     // Streifen = Kopf von der Oberkante der Menüzeile bis zur Kopf-Unterkante,
     // waagerecht über Menüzeile und Panel-Inhalt (Schrägweg in die rechte Spalte).
-    let links = r ? r.left : 0;
-    let rechts = r ? r.right : 0;
     const zeile = wrapper?.parentElement?.getBoundingClientRect?.();
-    if (zeile) {
-      links = Math.min(links, zeile.left);
-      rechts = Math.max(rechts, zeile.right);
-    }
-    document.querySelectorAll('.submenu').forEach((sm) => {
-      if (sm.getBoundingClientRect().top < -5) return;
-      Array.from(sm.children).forEach((k) => {
-        const kr = k.getBoundingClientRect();
-        if (kr.width > 0) {
-          links = Math.min(links, kr.left);
-          rechts = Math.max(rechts, kr.right);
-        }
-      });
-    });
+    const rahmen = [r, zeile, panelKanten()].filter(Boolean);
+    const links = Math.min(...rahmen.map((k) => k.left));
+    const rechts = Math.max(...rahmen.map((k) => k.right));
     const imStreifen = (x, y) => r && y >= r.top && y <= kopf && x >= links && x <= rechts;
     if (hover && typeof e?.clientY === 'number' && imStreifen(e.clientX, e.clientY)) {
       streifen.current = (ev) => {
         if (imStreifen(ev.clientX, ev.clientY)) return;
         streifenEnde();
-        if (ev.target?.closest?.('.submenu')) return; // im Panel: onSubmenuEnter hält offen
+        if (ev.target?.closest?.('.submenu')) return; // im Panel: onMouseOver hält offen
         if (wrapper && wrapper.contains(ev.target)) return; // zurück auf dem Menüpunkt
         hoverTimeout.current = setTimeout(schliesse, 600);
       };
@@ -951,20 +985,23 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
   // Panel zurück auf den Menüpunkt ist für React KEIN mouseenter (man war nie
   // „draußen“), der Schließ-Zeitgeber aus onSubmenuLeave lief weiter und das
   // Menü klappte unter der Maus zu. mouseover feuert dagegen immer: solange
-  // die Maus über Menüpunkt oder Panel ist, wird nichts geschlossen.
-  const onMouseOver = () => {
+  // die Maus über Menüpunkt oder Panel ist, wird nichts geschlossen. Es feuert
+  // auch beim Betreten des Menüpunkts, darum öffnet nur dieser eine Weg.
+  const onMouseOver = (e) => {
     if (viewport !== 'desktop') return;
+    if (gesperrt.current) {
+      const punkt = e.currentTarget;
+      if (!punkt.contains(e.target) || punkt.contains(e.relatedTarget)) return;
+      gesperrt.current = false;
+    }
     streifenEnde();
     clearTimeout(hoverTimeout.current);
-    if (!hover && !oeffnenTimeout.current) {
-      oeffnenTimeout.current = setTimeout(oeffne, 100);
-    }
+    if (!hover && !oeffnenTimeout.current) planeOeffnen();
   };
 
   return (
     <div
       className="header-menu-item-wrapper"
-      onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onMouseOver={onMouseOver}
       onFocus={oeffneSofort}
@@ -978,7 +1015,6 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
             onClick={close}
             target="_blank"
             rel="noopener noreferrer"
-            ref={triggerRef}
           >
             {item.title}
           </a>
@@ -992,7 +1028,6 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
             prefetch="intent"
             style={activeLinkStyle}
             to={url}
-            ref={triggerRef}
           >
             {item.title}
           </NavLink>
@@ -1001,7 +1036,6 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
         {hasChildren && viewport === 'desktop' && (
           <p
             className="header-menu-item has--children"
-            ref={triggerRef}
             tabIndex={0}
             aria-haspopup="true"
             aria-expanded={hover}
@@ -1035,9 +1069,8 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
         <SubmenuPortal
           item={item}
           hover={hover}
-          setHover={setHover}
-          close={close}
-          triggerRef={triggerRef}
+          schliesse={schliesse}
+          close={schliesseNachKlick}
           hoverTimeout={hoverTimeout}
         />
       )}
@@ -1134,11 +1167,10 @@ function MenuItem({item, url, isExternal, hasChildren, viewport, close}) {
  * Props:
  * - item: menu item with children
  * - hover: whether submenu should be shown
- * - setHover: function to keep hover alive when moving between trigger and submenu
+ * - schliesse: closes the submenu after the pointer has left it
  * - close: function to call when clicking a submenu link
- * - triggerRef: ref to the trigger element to align horizontally
  */
-function SubmenuPortal({item, hover, setHover, close, triggerRef, hoverTimeout}) {
+function SubmenuPortal({item, hover, schliesse, close, hoverTimeout}) {
   // `container` ist bewusst State und kein Ref (2026-09-09, Job
   // 20260909-blog-navigation-nicht-gerendert-checkout-domain-prio25).
   // Ein Ref, der im useEffect gesetzt wird, löst kein Re-Rendering aus —
@@ -1160,16 +1192,11 @@ function SubmenuPortal({item, hover, setHover, close, triggerRef, hoverTimeout})
     };
   }, []);
 
-  const onSubmenuEnter = () => {
-    clearTimeout(hoverTimeout.current);
-    setHover(true);
-  };
-
   // Gleicher Nachlauf wie beim Menüpunkt (600 ms, siehe MenuItem): der Weg
   // zurück durch den Kopf-Streifen zum Menüpunkt darf das Panel nicht schließen.
   const onSubmenuLeave = () => {
     clearTimeout(hoverTimeout.current);
-    hoverTimeout.current = setTimeout(() => setHover(false), 600);
+    hoverTimeout.current = setTimeout(schliesse, 600);
   };
 
   // Symbolspalte nur, wo die Punkte Symbole tragen (Shop, Mehr) — Studien
@@ -1181,7 +1208,6 @@ function SubmenuPortal({item, hover, setHover, close, triggerRef, hoverTimeout})
       className="submenu"
       role="menu"
       aria-hidden={!hover}
-      onMouseEnter={onSubmenuEnter}
       onMouseLeave={onSubmenuLeave}
       style={{
         position: 'fixed',
