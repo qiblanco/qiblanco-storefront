@@ -605,7 +605,7 @@ function LiveApple({d}) {
           {d.vier ? (
             <VierThemen
               felder={d.vier.felder}
-              gewaehlt={thema?.schluessel}
+              aktiv={thema?.schluessel}
               titel={VIER_TITEL}
               text={VIER_TEXT}
             />

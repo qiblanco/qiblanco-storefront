@@ -51,7 +51,7 @@ function Zeichen({schluessel}) {
   );
 }
 
-export function VierThemen({felder, gewaehlt, titel, text}) {
+export function VierThemen({felder, aktiv, titel, text}) {
   return (
     <section
       className="lv-abschnitt vt"
@@ -79,7 +79,7 @@ export function VierThemen({felder, gewaehlt, titel, text}) {
                   className="vt-link"
                   to={`/pages/live?thema=${f.schluessel}#zusammenfassungen`}
                   aria-current={
-                    gewaehlt === f.schluessel ? 'true' : undefined
+                    aktiv === f.schluessel ? 'true' : undefined
                   }
                 >
                   <Zeichen schluessel={f.schluessel} />
