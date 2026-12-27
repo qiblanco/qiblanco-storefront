@@ -32,8 +32,8 @@ import {
   tokenCookieLoeschen,
   tokenGueltig,
   ueberschriftenTiefer,
-  vierThemenDaten,
 } from '~/lib/coming-home-live.server';
+import {vierThemenDaten} from '~/lib/coming-home-felder';
 import liveStyles from '~/styles/live.css?url';
 import serviceAppleStyles from '~/styles/service-apple.css?url';
 import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
@@ -320,7 +320,7 @@ const WOCHEN_LADEFEHLER =
   'Die Zusammenfassungen laden gerade nicht. Versuch es in ein paar Minuten ' +
   'noch einmal.';
 // Quadrat der vier Themen (Christian 27.12.2026). Text: Skill qiblanco-texte,
-// Akte 33e32d1041f00642. Sichtbar erst mit VIER_THEMEN_LIVE (coming-home-live.server).
+// Akte 33e32d1041f00642. Schalter: VIER_THEMEN_LIVE (coming-home-felder).
 const VIER_TITEL = 'Jeden Sonntag eines von vier Themen';
 const VIER_TEXT =
   'An drei Sonntagen geht es um Wohlstand, Beziehung und Gesundheit. Und am vierten Sonntag darum, wie zwei davon sich gegenseitig beeinflussen, etwa wenn Geldsorgen in die Beziehung hineinreichen.';
@@ -426,7 +426,7 @@ export async function loader({request, context}) {
       schritt,
       messfixtur: mess ? MESSFIXTUR_NAME : null,
       appleSeite: appleSeiteLaden(context, 'live'),
-      vier: mess ? null : vierThemenDaten(artikel, jetzt, context.env),
+      vier: mess ? null : vierThemenDaten(artikel, seite, context.env),
     },
     schritt ? {headers: KOPF_PRIVAT} : undefined,
   );

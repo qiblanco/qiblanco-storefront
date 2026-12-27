@@ -302,3 +302,38 @@ test('Loader: Kopf vor Blog und Uhr, Marker an termin und rueckblick', () => {
   // der Apple-Fassung) und beide Rückblick-Fassungen tragen den Marker.
   assert.equal((quelle.match(/data-messfixtur=\{messfixtur \|\| undefined\}/g) || []).length, 4);
 });
+
+// Quadrat der vier Themen (Christian 27.12.2026): Feld nur aus dem Tag, das
+// nächste Feld ist hervorgehoben, ein fehlender Termin zählt im Wechsel weiter.
+test('/pages/live: Quadrat der vier Themen folgt den Tags der Artikel', async () => {
+  const {vierThemenDaten} = await import('../app/lib/coming-home-felder.js');
+  const {seitenDaten} = await import('../app/lib/coming-home-live.server.js');
+  const a = (datum, art, feld) => ({
+    handle: `ch-${datum}`,
+    title: datum,
+    contentHtml: '<p>x</p>',
+    tags: ['ch-termin', `ch-datum-${datum}`, 'ch-zeit-1200', `ch-${art}`, ...(feld ? [`ch-feld-${feld}`] : [])],
+  });
+  const artikel = [
+    a('2026-12-20', 'rueckblick', 'beziehung'),
+    a('2026-12-13', 'rueckblick', null),
+    a('2027-01-03', 'vorschau', 'gesundheit'),
+    a('2027-01-10', 'vorschau', 'ueberkreuz'),
+    a('2027-01-17', 'vorschau', 'wohlstand'),
+  ];
+  const lauf = (utc) => vierThemenDaten(artikel, seitenDaten(artikel, new Date(utc)), {});
+  const vorher = lauf('2026-12-28T08:00:00Z');
+  assert.deepEqual(
+    vorher.felder.map((f) => [f.name, f.naechstesDatum, f.naechstesKurz, f.dran]),
+    [
+      ['Wohlstand', '2027-01-17', '17. Januar', false],
+      ['Beziehung', '2027-01-24', '24. Januar', false],
+      ['Gesundheit', '2027-01-03', '3. Januar', true],
+      ['Überkreuz', '2027-01-10', '10. Januar', false],
+    ],
+  );
+  assert.deepEqual(vorher.jeDatum, {'2026-12-20': 'beziehung'});
+  const danach = lauf('2027-01-04T08:00:00Z').felder;
+  assert.deepEqual(danach.filter((f) => f.dran).map((f) => f.schluessel), ['ueberkreuz']);
+  assert.equal(danach[2].naechstesDatum, '2027-01-31');
+});

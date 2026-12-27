@@ -44,8 +44,6 @@
  * Vorrang vor COMING_HOME_FIXTUR.
  */
 
-import {feldAusTags, vierThemen} from './coming-home-felder';
-
 export const ENDPUNKT = 'https://live.65-108-150-121.sslip.io';
 export const FRIST_MS = 4000;
 export const BLOG_HANDLE = 'coming-home'; // Spiegel in pages.live.jsx (Client-Link)
@@ -283,15 +281,6 @@ export function datumKurz(start) {
   }).format(start);
 }
 
-/** "3. Januar" */
-export function tagMonat(start) {
-  return new Intl.DateTimeFormat('de-DE', {
-    timeZone: ZEITZONE,
-    day: 'numeric',
-    month: 'long',
-  }).format(start);
-}
-
 /** "12:00 Uhr"; ohne Uhrzeit null (die Seite zeigt "Uhrzeit folgt"). */
 export function uhrzeit(hhmm) {
   return hhmm ? `${hhmm.slice(0, 2)}:${hhmm.slice(2)} Uhr` : null;
@@ -389,7 +378,6 @@ export function terminAusArtikel(a) {
     teaser: String(a.excerpt || '').trim(),
     html,
     extern,
-    feld: feldAusTags(tags),
   };
 }
 
@@ -425,7 +413,6 @@ export function seitenDaten(artikel, jetzt) {
     teaser: t.extern ? teaserOhnePflicht(t.teaser) : t.teaser,
     handle: t.handle,
     extern: t.extern,
-    feld: t.feld,
   });
 
   let naechster;
@@ -456,35 +443,6 @@ export function seitenDaten(artikel, jetzt) {
       .slice(0, RUECKBLICK_MAX)
       .map((t) => ({...zeige(t), html: t.html})),
     rueckblickeGesamt: rueckblicke.length,
-  };
-}
-
-/**
- * Das Quadrat der vier Themen (Christian 27.12.2026) oder null. An seit
- * Christians Ja vom 27.12.2026 („Ja, über Kreuz ist cool.“). Rückweg:
- * VIER_THEMEN_LIVE auf false. Vorschau eines anderen Namens:
- * COMING_HOME_VIERTES_FELD (Env). Auf Oxygen ist nichts gesetzt.
- */
-export const VIER_THEMEN_LIVE = true;
-
-export function vierThemenDaten(artikel, jetzt, env) {
-  if (!VIER_THEMEN_LIVE && env?.COMING_HOME_VIER_THEMEN !== 'an') return null;
-  const termine = (artikel || []).map(terminAusArtikel).filter(Boolean);
-  const felder = vierThemen({
-    kommende: termine
-      .filter((t) => t.art === 'vorschau' && nochOffen(t, jetzt))
-      .sort(frueherZuerst),
-    rueckblicke: termine.filter((t) => t.art === 'rueckblick'),
-    tagMonat,
-    viertesFeld: String(env?.COMING_HOME_VIERTES_FELD || '').slice(0, 24),
-  });
-  return {
-    felder,
-    jeDatum: Object.fromEntries(
-      termine
-        .filter((t) => t.art === 'rueckblick' && t.feld)
-        .map((t) => [t.datum, t.feld]),
-    ),
   };
 }
 
