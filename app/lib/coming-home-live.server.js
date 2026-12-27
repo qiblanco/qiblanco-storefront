@@ -460,12 +460,12 @@ export function seitenDaten(artikel, jetzt) {
 }
 
 /**
- * Das Quadrat der vier Themen (Christian 27.12.2026) oder null. Aus, bis
- * Christian den Namen des vierten Feldes gewählt und Ja gesagt hat: dann
- * VIER_THEMEN_LIVE auf true. Vorschau: Env COMING_HOME_VIER_THEMEN=an, dazu
- * COMING_HOME_VIERTES_FELD (Name). Auf Oxygen ist nichts gesetzt.
+ * Das Quadrat der vier Themen (Christian 27.12.2026) oder null. An seit
+ * Christians Ja vom 27.12.2026 („Ja, über Kreuz ist cool.“). Rückweg:
+ * VIER_THEMEN_LIVE auf false. Vorschau eines anderen Namens:
+ * COMING_HOME_VIERTES_FELD (Env). Auf Oxygen ist nichts gesetzt.
  */
-export const VIER_THEMEN_LIVE = false;
+export const VIER_THEMEN_LIVE = true;
 
 export function vierThemenDaten(artikel, jetzt, env) {
   if (!VIER_THEMEN_LIVE && env?.COMING_HOME_VIER_THEMEN !== 'an') return null;

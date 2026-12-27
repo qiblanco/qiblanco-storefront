@@ -15,7 +15,7 @@ export const FELDER = [
   {schluessel: 'wohlstand', name: 'Wohlstand'},
   {schluessel: 'beziehung', name: 'Beziehung'},
   {schluessel: 'gesundheit', name: 'Gesundheit'},
-  // Arbeitsname; Christian wählt (Vorschläge im Beleg des Jobs).
+  // Name von Christian gewählt (27.12.2026): „Ja, über Kreuz ist cool.“
   {schluessel: 'ueberkreuz', name: 'Überkreuz'},
 ];
 
