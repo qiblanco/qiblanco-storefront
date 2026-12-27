@@ -5,6 +5,7 @@ import {
   redirect,
   useFetcher,
   useLoaderData,
+  useSearchParams,
 } from 'react-router';
 import {useAktionsergebnisUeberRevalidierung} from '~/lib/aktionsergebnis';
 import {canonicalLink} from '~/lib/seo';
@@ -31,12 +32,14 @@ import {
   tokenCookieLoeschen,
   tokenGueltig,
   ueberschriftenTiefer,
+  vierThemenDaten,
 } from '~/lib/coming-home-live.server';
 import liveStyles from '~/styles/live.css?url';
 import serviceAppleStyles from '~/styles/service-apple.css?url';
 import elinaBewegungStyles from '~/styles/elina-bewegung.css?url';
 import {useElinaBewegung} from '~/components/reusables/useElinaBewegung';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
+import {VierThemen} from '~/components/coming-home/VierThemen';
 import {AppleSeite} from '~/components/apple-seite/AppleSeite';
 import {AppleAnna} from '~/components/apple-seite/AppleSektionen';
 import terminKachelStyles from '~/styles/live-termin-kachel.css?url';
@@ -316,6 +319,11 @@ const WOCHEN_LEER = 'Nach jedem Sonntag steht hier, worüber wir gesprochen habe
 const WOCHEN_LADEFEHLER =
   'Die Zusammenfassungen laden gerade nicht. Versuch es in ein paar Minuten ' +
   'noch einmal.';
+// Quadrat der vier Themen (Christian 27.12.2026). Text: Skill qiblanco-texte,
+// Akte 33e32d1041f00642. Sichtbar erst mit VIER_THEMEN_LIVE (coming-home-live.server).
+const VIER_TITEL = 'Jeden Sonntag eines von vier Themen';
+const VIER_TEXT =
+  'An drei Sonntagen geht es um Wohlstand, Beziehung und Gesundheit. Und am vierten Sonntag darum, wie zwei davon sich gegenseitig beeinflussen, etwa wenn Geldsorgen in die Beziehung hineinreichen.';
 const WOCHE_AUFKLAPPEN = 'Zusammenfassung lesen';
 
 const ECKDATEN = [
@@ -418,6 +426,7 @@ export async function loader({request, context}) {
       schritt,
       messfixtur: mess ? MESSFIXTUR_NAME : null,
       appleSeite: appleSeiteLaden(context, 'live'),
+      vier: mess ? null : vierThemenDaten(artikel, jetzt, context.env),
     },
     schritt ? {headers: KOPF_PRIVAT} : undefined,
   );
@@ -580,6 +589,8 @@ function LiveNeu({d}) {
  */
 function LiveApple({d}) {
   const spezial = spezialDaten(d);
+  const [suche] = useSearchParams();
+  const thema = d.vier?.felder.find((f) => f.schluessel === suche.get('thema'));
   return (
     <>
       <link rel="stylesheet" href={serviceAppleStyles} />
@@ -591,6 +602,14 @@ function LiveApple({d}) {
             weitere={d.weitere}
             messfixtur={d.messfixtur}
           />
+          {d.vier ? (
+            <VierThemen
+              felder={d.vier.felder}
+              gewaehlt={thema?.schluessel}
+              titel={VIER_TITEL}
+              text={VIER_TEXT}
+            />
+          ) : null}
           <WorumApple />
           <section
             className="lv-abschnitt lv-dunkel"
@@ -608,10 +627,17 @@ function LiveApple({d}) {
             </div>
           </section>
           <Zusammenfassungen
-            rueckblicke={d.rueckblicke}
+            rueckblicke={
+              thema
+                ? d.rueckblicke.filter(
+                    (r) => d.vier.jeDatum[r.datum] === thema.schluessel,
+                  )
+                : d.rueckblicke
+            }
             gesamt={d.rueckblickeGesamt}
             ladeFehler={d.ladeFehler}
             messfixtur={d.messfixtur}
+            thema={thema}
             kacheln
           />
         </div>
@@ -1045,6 +1071,7 @@ function Zusammenfassungen({
   gesamt,
   ladeFehler,
   messfixtur,
+  thema = null,
   kacheln = false,
 }) {
   const wurzel = useRef(null);
@@ -1056,6 +1083,7 @@ function Zusammenfassungen({
     <section
       ref={wurzel}
       className={kacheln ? 'lv-abschnitt lva-rueckblick' : 'lv-abschnitt'}
+      id="zusammenfassungen"
       data-ch-live="rueckblick"
       data-messfixtur={messfixtur || undefined}
       data-ch-live-anzahl={rueckblicke.length}
@@ -1064,6 +1092,18 @@ function Zusammenfassungen({
     >
       <div className="lv-innen lv-innen-schmal">
         <h2 className="lv-h2">{WOCHEN_TITEL}</h2>
+        {thema ? (
+          <p className="lv-text vt-filter" data-vt-filter={thema.schluessel}>
+            <strong>Thema: {thema.name}</strong>
+            <Link
+              className="lv-verweis"
+              to={`${PFAD}#zusammenfassungen`}
+              preventScrollReset
+            >
+              Alle Themen zeigen
+            </Link>
+          </p>
+        ) : null}
         {rueckblicke.length === 0 ? (
           <p className="lv-text lv-leer">
             {ladeFehler ? WOCHEN_LADEFEHLER : WOCHEN_LEER}
