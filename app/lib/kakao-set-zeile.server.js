@@ -21,8 +21,9 @@ import {istBrutto} from '~/lib/preismodus';
 /*
  * Stellt nach jeder Zeilen-Aktion die Kakao-Normalform her (Regel und Messung
  * in ~/lib/kakao-set-zeile.js). Aufgerufen aus der Warenkorb-Action
- * (routes/cart.jsx) und dem Warenkorb-Permalink (routes/cart.$lines.jsx) —
- * dieselben zwei Türen wie bei den Qi-Master-Add-ons.
+ * (routes/cart.jsx) und dem Warenkorb-Permalink (routes/cart.$lines.jsx),
+ * während einer Aktion auch aus dem Code-Link (routes/discount.$code.jsx) und
+ * vor der Kasse (routes/cart.attribution.jsx, kakaoVorDerKasse).
  *
  * WARUM AM WARENKORB UND NICHT IN DER KAUFFORM: die 2x/3x-Auswahl der
  * Kaufseite ist nur EIN Weg zu Menge 2/3. Der Stepper im Warenkorb, ein
@@ -139,6 +140,12 @@ import {istBrutto} from '~/lib/preismodus';
  * direkt dorthin, dann entscheidet ihr gemessener Betrag gegen das gemischte
  * Set; ist er nicht kleiner, liegen wieder die Zeilen davor und alles läuft
  * wie oben.
+ * MIT CODE liegen beide Formen nacheinander und es zählt der ganze Warenkorb:
+ * Shopify nimmt für ihn die Aktion oder den Code, nie beides. Awake zum
+ * Aktionspreis nimmt also auch einem QiOne seinen Code (gemessen 28.12.2026,
+ * 2+2 und QiOne mit DNX: 1.389,10 € im gemischten Set, 1.438 € geteilt). Aus
+ * demselben Grund wird ein Set neben anderer Ware nicht geschätzt, sondern
+ * immer gemessen.
  */
 const ZEILEN_AKTIONEN = new Set([
   CartForm.ACTIONS.LinesAdd,
@@ -225,7 +232,6 @@ const ZEILEN_QUERY = `
           }
           merchandise {
             ... on ProductVariant {
-              id
               product {
                 handle
               }
@@ -351,7 +357,6 @@ function zeileAusKnoten(z) {
     // Set verglichen, denn auf dem Set greift der Code ja noch dazu.
     vorCode: Number.isFinite(netto) ? netto + code : NaN,
     waehrung: z.cost?.totalAmount?.currencyCode,
-    varianteId: z.merchandise?.id,
   };
 }
 
@@ -529,8 +534,8 @@ function liegtSet(zeilen, geaendert) {
   });
 }
 
-/** Während der Aktion ändert ein einzelner Leseausfall den Warenkorb nicht. */
-const zweimal = (lies) => lies().catch(lies);
+/** Ein einzelner Ausfall von Shopify zählt während der Aktion nicht. */
+const zweimal = (tu) => tu().catch(tu);
 const kakaoVon = (zeilen) => zeilen.filter((z) => KAKAO_ZEILEN[z.handle]);
 const gleicheZeile = (x, y) => x.handle === y.handle && x.quantity === y.quantity;
 const gleicheForm = (xs, ys) =>
@@ -578,14 +583,16 @@ async function zeilenUmlegen({cart, storefront, cartId, kakao, soll, messung}) {
   } catch (e) {
     warnen(`Zeilen umlegen gescheitert: ${e?.message || e}`);
   }
-  const liegen = kakaoVon(await zeilenLesen(storefront, cartId, messung));
+  const liegen = kakaoVon(await zweimal(() => zeilenLesen(storefront, cartId, messung)));
   if (gleicheForm(soll, liegen)) return {ok: true, r};
-  await mutiere('updateLines', [
-    ...kakao
-      .filter((z) => !liegen.some((l) => l.id === z.id && gleicheZeile(l, z)))
-      .map((z) => auf(z.id, z)),
-    ...liegen.filter((l) => !kakao.some((z) => z.id === l.id)).map(weg),
-  ]);
+  await zweimal(() =>
+    mutiere('updateLines', [
+      ...kakao
+        .filter((z) => !liegen.some((l) => l.id === z.id && gleicheZeile(l, z)))
+        .map((z) => auf(z.id, z)),
+      ...liegen.filter((l) => !kakao.some((z) => z.id === l.id)).map(weg),
+    ]),
+  );
   return {ok: false, r};
 }
 
@@ -594,20 +601,16 @@ async function zeilenUmlegen({cart, storefront, cartId, kakao, soll, messung}) {
  * der Datei). So bleibt es nur, wenn die Aktion auf Awake wirklich abzieht (mehr
  * als die Mengenautomatik je gibt), das Create-Set weniger kostet als seine
  * Einzelpackungen und alles zusammen weniger als das gemischte Set.
- * Mit Code (mitCode) liegt das gemischte Set zuerst und wird gemessen: Shopify
- * nimmt für den ganzen Warenkorb die Aktion oder den Code, nie beides (1 Awake +
- * 5 Create mit 5 %: 305 € geteilt, 303,05 € im gemischten Set). Zieht der Code
- * dort ab und ist es so billiger, bleibt es. Eine der beiden Formen, an der der
- * Kunde nichts geändert hat (geaendert false), misst dann niemand noch einmal.
+ * Mit Code (mitCode) wird auch das gemischte Set gelegt und gemessen, verglichen
+ * wird der ganze Warenkorb (1 Awake + 5 Create mit 5 %: 305 € geteilt, 303,05 €
+ * im gemischten Set). Ist es so nicht teurer, bleibt es, wenn der Code dort
+ * abzieht oder die Aktion ihn sonst auf anderer Ware verdrängt.
  * @returns {Promise<{liegt: boolean, r: any}>} liegt: so bleibt der Warenkorb,
  *   sonst liegen die Zeilen davor. r: letzte Antwort, null ohne Mutation
  */
-async function geteiltLegen({cart, storefront, cartId, zeilen, mitCode, geaendert, messung}) {
+async function geteiltLegen({cart, storefront, cartId, zeilen, mitCode, messung}) {
   const plan = kakaoGeteiltPlan(zeilen);
   if (!plan) return {liegt: false, r: null};
-  if (mitCode && !geaendert && [plan.soll, plan.gemischt].some((f) => gleicheForm(plan.kakao, f))) {
-    return {liegt: true, r: null};
-  }
   const varianten = new Map();
   const mitVariante = (liste) =>
     Promise.all(
@@ -629,40 +632,50 @@ async function geteiltLegen({cart, storefront, cartId, zeilen, mitCode, geaender
     return {liegt: false, r: null};
   }
 
-  let stand = zeilen;
+  let stand = null;
   let r = null;
   const lege = async (nach) => {
-    const kakao = await mitVariante(kakaoVon(stand));
+    const kakao = await mitVariante(kakaoVon(stand?.zeilen || zeilen));
     const u = await zeilenUmlegen({cart, storefront, cartId, kakao, soll: nach, messung});
-    if (u.r) {
-      r = u.r;
-      stand = await zweimal(() => zeilenNach(storefront, r, messung));
+    r = u.r ?? r;
+    if (mitCode && (u.r || !stand)) {
+      stand = await zweimal(() => korbLesen(storefront, cartId, messung));
+    } else if (u.r) {
+      stand = {zeilen: await zweimal(() => zeilenNach(storefront, r, messung))};
     }
     return u.ok;
   };
   const listenCent = (liste) =>
     liste.reduce((n, s) => n + Math.round(s.variante.price.amount * 100) * s.quantity, 0);
-  const liegenCent = (pruefe = () => true) =>
-    kakaoVon(stand)
-      .filter(pruefe)
-      .reduce((n, z) => n + Math.round(z.netto * 100), 0);
+  const kostet = () => {
+    const cent = (pruefe) =>
+      kakaoVon(stand?.zeilen || zeilen)
+        .filter(pruefe)
+        .reduce((n, z) => n + Math.round(z.netto * 100), 0);
+    const kakao = cent(() => true);
+    const awake = cent((z) => z.handle === KAKAO_EINZEL.awake);
+    return {kakao, awake, alles: mitCode ? stand.summeCent : kakao};
+  };
 
   const setGeht = gemischt.every((s) => s.variante.availableForSale);
-  let setCent = setGeht ? listenCent(gemischt) : Infinity;
-  if (mitCode && setGeht) {
-    if (!(await lege(gemischt))) return {liegt: false, r};
-    setCent = liegenCent();
+  const setListe = setGeht ? listenCent(gemischt) : Infinity;
+  let set = {kakao: setListe, alles: setListe};
+  let geteilt;
+  // Zuerst, was schon liegt: das spart eine Mutation.
+  const formen = gleicheForm(plan.kakao, plan.soll) ? [soll, gemischt] : [gemischt, soll];
+  for (const form of mitCode && setGeht ? formen : [soll]) {
+    if (!(await lege(form))) return {liegt: false, r};
+    if (form === soll) geteilt = kostet();
+    else set = kostet();
   }
-  if (!(await lege(soll))) return {liegt: false, r};
-  const awakeCent = liegenCent((z) => z.handle === KAKAO_EINZEL.awake);
-  const createCent = liegenCent() - awakeCent;
-  const wirkt = awakeCent < listenCent(soll.slice(0, 1)) * (1 - MENGENAUTOMATIK_MAX);
-  const geteiltCent = awakeCent + createCent;
-  if (mitCode && setCent <= geteiltCent && setCent < listenCent(gemischt)) {
-    if (await lege(gemischt)) return {liegt: true, r};
-  } else if (wirkt && createCent < listenCent(einzeln) && geteiltCent < setCent) {
-    return {liegt: true, r};
+  const wirkt = geteilt.awake < listenCent(soll.slice(0, 1)) * (1 - MENGENAUTOMATIK_MAX);
+  let bleibt = null;
+  if (geteilt.alles < set.alles) {
+    if (wirkt && geteilt.kakao - geteilt.awake < listenCent(einzeln)) bleibt = soll;
+  } else if (mitCode && (wirkt || set.kakao < setListe)) {
+    bleibt = gemischt;
   }
+  if (bleibt && (await lege(bleibt))) return {liegt: true, r};
   await lege(davor);
   return {liegt: false, r};
 }
@@ -822,12 +835,6 @@ export async function legeKakaoSetZeile({
         cartId,
         zeilen,
         mitCode,
-        // Ohne Angabe (Entfernen, Permalink, Code) kann es Kakao gewesen sein.
-        geaendert:
-          !geaendert ||
-          geaendert.some((l) =>
-            kakaoVon(zeilen).some((z) => (l.id ? z.id === l.id : z.varianteId === l.merchandiseId)),
-          ),
         messung,
       });
       neu = geteilt.r ?? neu;
@@ -844,9 +851,11 @@ export async function legeKakaoSetZeile({
       plan = kakaoZeilenPlan(zeilen);
     }
     // Aktion: steht die Normalform schon als Set ab 4 Packungen, geht auch es
-    // über die Einzelpackungen. Verglichen wird, was der Warenkorb kostet.
+    // über die Einzelpackungen. Verglichen wird, was der Warenkorb kostet. Mit
+    // Code hängt das auch an der übrigen Ware, also bei jeder Zeilen-Aktion.
     let liegendCent;
-    if (!plan && aktion === true && liegtSet(zeilen, codeAktion ? null : geaendert || [])) {
+    const geprueft = codeAktion || mitCode ? null : geaendert || [];
+    if (!plan && aktion === true && liegtSet(zeilen, geprueft)) {
       liegendCent = (await korbLesen(storefront, cartId, messung)).summeCent;
       plan = nurEinzelform(zeilen);
     }
@@ -939,6 +948,9 @@ export async function legeKakaoSetZeile({
     const waehrungGleich =
       sets.every((s) => s.variante.price?.currencyCode === waehrung) &&
       einzelZeilen.every((z) => z.waehrung === waehrung);
+    // Neben anderer Ware zeigt nur die Messung unten, was der Code wert ist.
+    const probieren =
+      aktion === true && mitCode && zeilen.some((z) => z.handle && !KAKAO_ZEILEN[z.handle]);
     const angaben = waehrungGleich
       ? {
           packungen: kandidat.packungen,
@@ -953,7 +965,7 @@ export async function legeKakaoSetZeile({
           festbetrag,
           aktion,
           mitCode,
-          mehrCent,
+          mehrCent: mehrCent ?? (probieren ? 0 : undefined),
           sortenSetCent:
             kandidat.gemischt && kandidat.packungen < SET_GROESSE_MIN
               ? await sortenSetUntergrenzeCent(storefront, kandidat.packungen, waehrung, messung)
@@ -1049,16 +1061,23 @@ export async function legeKakaoSetZeile({
 
 /**
  * Vor der Kasse: hat der Kunde seinen Warenkorb vor dem Beginn oder Ende der
- * Aktion zuletzt angefasst, liegt noch die andere Form, gemischt ab 4 Packungen
- * (nach dem Ende 244 statt 213 € bei 2+2). Dann läuft der Set-Schritt noch
- * einmal, sonst passiert nichts, auch keine Abfrage.
+ * Aktion zuletzt angefasst, liegt noch die andere Form: vorher ein Set mit Awake
+ * (4 Awake 213 statt 156 €), nachher die geteilte (2+2 244 statt 213 €) oder
+ * mit Code die Einzelpackungen (212,80 statt 202,35 €). Dann läuft der
+ * Set-Schritt noch einmal, sonst passiert nichts, auch keine Abfrage. Gilt im
+ * Warenkorb ein Code, bleibt das Set, wie es gemessen wurde.
  * @param {{cart: any, storefront: any, env?: Record<string, string>, korb: any,
  *   aktion: boolean}} args  korb: der gelesene Warenkorb
  */
 export async function kakaoVorDerKasse({cart, storefront, env, korb, aktion}) {
-  const plan = kakaoGeteiltPlan((korb?.lines?.nodes || []).map(zeileAusKnoten));
-  if (!plan) return;
-  if (gleicheForm(plan.kakao, plan.soll) === aktion) return;
+  const zeilen = (korb?.lines?.nodes || []).map(zeileAusKnoten);
+  const codes = korb?.discountCodes || [];
+  const plan = kakaoGeteiltPlan(zeilen);
+  const geteilt = Boolean(plan) && gleicheForm(plan.kakao, plan.soll);
+  const stimmt = aktion
+    ? geteilt || !(plan || liegtSet(zeilen)) || codes.some((c) => c.applicable)
+    : !geteilt && !(codes.length && kakaoZeilenPlan(zeilen)?.kandidat?.packungen >= SET_GROESSE_MIN);
+  if (stimmt) return;
   await legeKakaoSetZeile({
     cart,
     storefront,
@@ -1066,6 +1085,7 @@ export async function kakaoVorDerKasse({cart, storefront, env, korb, aktion}) {
     action: CartForm.ACTIONS.LinesUpdate,
     result: {cart: {id: korb.id}},
     aktion,
+    geaendert: zeilen,
   });
 }
 
