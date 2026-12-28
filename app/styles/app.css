@@ -1044,6 +1044,16 @@ html[data-chat-offen] #qiblanco-salesbot-widget-traeger {
   }
 }
 
+/* DER OFFENE CHAT ENDET UEBER DEM OFFENEN EINWILLIGUNGSHINWEIS (28.12.2026).
+ * Sonst liegt die Eingabezeile hinter den Knoepfen des Hinweises. Attribut und
+ * Hoehe setzt KaufknopfChatSignal (lib/kaufknopf-chat.js, hinweisKuerzung).
+ * `!important`, weil der Loader Hoehe und Unterkante inline schreibt.
+ * RUECKWEG: diesen Block loeschen oder EINWILLIGUNG_HEBT_AN = false. */
+html[data-chat-vor-hinweis] #qiblanco-salesbot-widget-frame {
+  bottom: var(--qb-chat-hinweis-hoehe, 0px) !important;
+  max-height: calc(100dvh - var(--qb-chat-hinweis-hoehe, 0px)) !important;
+}
+
 /* KONTAKTKNOPF ALS RUECKFALL, WENN ANNA AUSFAELLT (Auftrag vom 16.11.2026,
  * Kunden-Notbetrieb ohne ai-server). Steht an Annas
  * Ecke unten rechts, nur wenn ihr Skript scheitert oder nach der Frist kein
