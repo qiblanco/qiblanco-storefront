@@ -191,9 +191,12 @@ aside .aside-zone{
   display: none!important; 
 }
 
-/* :where(:not(#ccsp *)) hier und unten: nicht im Crystal-Spiegel (siehe app.css .mt-2). */
+/* :where(:not(#ccsp *)) hier und unten: nicht im Crystal-Spiegel (siehe app.css .mt-2).
+   Ein angehaktes Kästchen und ein gewähltes Optionsfeld behalten die native Form: Ohne sie malt
+   der Browser keinen Haken, angehakt sah aus wie leer (GS-315, gemessen 28.12.2026). Das leere
+   Feld sieht aus wie bisher. */
 form:where(:not(#ccsp *)),
-input:where(:not(#ccsp *)),
+input:where(:not(#ccsp *, [type='checkbox']:checked, [type='radio']:checked)),
 button:where(:not(#ccsp *)),
 textarea:where(:not(#ccsp *)),
 select:where(:not(#ccsp *)),
