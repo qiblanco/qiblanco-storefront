@@ -122,15 +122,15 @@ import {istBrutto} from '~/lib/preismodus';
  * Aktionsrabatt, reicht der Aufrufer `aktion: true`. Dann entscheidet auch beim
  * Festbetrag der gemessene Einzelweg (aktionsSchutz), und Weg 3 entfällt,
  * weil er den Einzelweg nicht misst. Ein Partnercode greift auf dem Set, neben
- * der Aktion nicht (dort meldet Shopify auch ihn als applicable: false). Ob ein
- * Code auf dem Set abzieht, zeigt darum erst das Set selbst: es wird gelegt,
- * wenn es sich mit dem Partnernachlass lohnte, und die Summe des Warenkorbs
- * davor und danach verglichen. Ist er teurer (Tippfehler, abgelaufen, Code für
+ * der Aktion nicht (dort meldet Shopify auch ihn als applicable: false). Ob und
+ * wie viel ein Code auf dem Set abzieht (5 bis 30 %), zeigt darum erst das Set
+ * selbst: es wird immer gelegt und die Summe des Warenkorbs davor und danach
+ * verglichen. Ist er teurer (kleiner Nachlass, Tippfehler, abgelaufen, Code für
  * andere Ware), gehen die Zeilen zurück auf Einzelpackungen.
  * Code-Eingabe und Code-Entfernen ordnen die Zeilen dann neu, und ein liegendes
  * Set ab 4 Packungen wird dabei ebenso gegen den Einzelweg gemessen, auch wenn
- * der Kunde seine Menge ändert (`geaendert`). Ohne `aktion` bleibt alles wie
- * vorher.
+ * der Kunde seine Menge ändert oder es gerade in den Korb legt (`geaendert`,
+ * der Permalink legt den ganzen Korb neu). Ohne `aktion` bleibt alles wie vorher.
  *
  * GEMISCHT AB 4 PACKUNGEN WÄHREND DER AKTION (28.12.2026): mit 2 oder mehr
  * Create liegt Awake einzeln und Create daneben als eigenes Set
@@ -142,9 +142,7 @@ import {istBrutto} from '~/lib/preismodus';
  * MIT CODE liegen beide Formen nacheinander und es zählt der ganze Warenkorb:
  * Shopify nimmt für ihn die Aktion oder den Code, nie beides. Awake zum
  * Aktionspreis nimmt also auch einem QiOne seinen Code (gemessen 28.12.2026,
- * 2+2 und QiOne mit DNX: 1.389,10 € im gemischten Set, 1.438 € geteilt). Aus
- * demselben Grund wird ein Set neben anderer Ware nicht geschätzt, sondern
- * immer gemessen.
+ * 2+2 und QiOne mit DNX: 1.389,10 € im gemischten Set, 1.438 € geteilt).
  * Alles zur Aktion steht nur in dieser .server-Datei: kakao-set-zeile.js lädt
  * jede Seite mit.
  */
@@ -233,6 +231,7 @@ const ZEILEN_QUERY = `
           }
           merchandise {
             ... on ProductVariant {
+              id
               product {
                 handle
               }
@@ -345,6 +344,7 @@ function zeileAusKnoten(z) {
   const handle = z.merchandise?.product?.handle;
   return {
     id: z.id,
+    varianteId: z.merchandise?.id,
     quantity: z.quantity,
     // BF-Deal-Zeilen (Merkmal _bf_deal) rechnet die Normalform nie mit: der
     // BF-Code gilt nur auf genau diesem Set, ein Umlegen auf ein größeres Set
@@ -556,12 +556,6 @@ const gleicheZeile = (x, y) => x.handle === y.handle && x.quantity === y.quantit
 const gleicheForm = (xs, ys) =>
   xs.length === ys.length && xs.every((x) => ys.some((y) => gleicheZeile(x, y)));
 
-/**
- * Nachlass der Kakao-Partnercodes auf einem Set (5 %, Nachtlauf 22.12.2026).
- * Nur der Vorfilter: ob der Code wirklich abzieht, misst der Warenkorb.
- */
-const PARTNERCODE_NACHLASS = 0.05;
-
 /** Mehr zieht die Mengenautomatik nie ab: 30 % ab 4, 159 statt 228 € bei 3. */
 const MENGENAUTOMATIK_MAX = 0.31;
 
@@ -570,18 +564,16 @@ const MENGENAUTOMATIK_MAX = 0.31;
  * 31.12.2026): ihr Rabatt auf der Einzelpackung kann den Einzelweg billiger
  * machen als den Festbetrag (4 Awake 156 statt 213 €). Der gilt dann nur, wenn
  * er höchstens um seine Rundung (UMRECHNUNG_EINHEIT_CENT je Set-Stück, 213 gegen
- * 212,80 €) über dem Einzelweg liegt. Mit einem Code (mitCode) zählt das Set
- * abzüglich PARTNERCODE_NACHLASS, sonst zahlte 4 Awake + 2 Create 308 € statt
- * 303,05 €. Ist gemessen, um wie viel der Warenkorb mit dem Set teurer ist
- * (mehrCent), gilt nur diese Messung.
+ * 212,80 €) über dem Einzelweg liegt. Mit einem Code (mitCode) sagt der Preis
+ * des Sets allein nichts: dann ist es hier frei und wird im Warenkorb gemessen.
+ * Ist gemessen, um wie viel er mit dem Set teurer ist (mehrCent), gilt nur das.
  * @param {any} p  wie kakaoPreisschutz, dazu aktion, mitCode, mehrCent
  * @returns {{ok: boolean, grund: string}}
  */
 function aktionsSchutz({aktion, mitCode, mehrCent, ...p}) {
   const schutz = kakaoPreisschutz(p);
   if (aktion !== true || schutz.grund !== 'anker_festbetrag') return schutz;
-  const geschaetzt = p.setCent * (mitCode ? 1 - PARTNERCODE_NACHLASS : 1) - p.zeileCent;
-  const mehr = Number.isFinite(mehrCent) ? mehrCent : geschaetzt;
+  const mehr = mehrCent ?? (mitCode ? 0 : p.setCent - p.zeileCent);
   return mehr > UMRECHNUNG_EINHEIT_CENT * (p.setStueck || 1)
     ? {ok: false, grund: 'nie_teurer_als_aktion'}
     : schutz;
@@ -897,7 +889,8 @@ async function normalformDirekt({cart, storefront, cartId, zeilen, kandidat, mes
  *   codeWirkt: Eine Code-Aktion wirkt nur damit, siehe kakaoCodeAktionWirkt.
  *   direkt: Weg 3 (Festbetrag-Anker in einer Mutation), nur auf Wunsch.
  *   aktion: ein Aktionsrabatt auf der Einzelpackung läuft (Kopf der Datei).
- *   geaendert: die Zeilen der Kundenaktion, nur während der Aktion gelesen.
+ *   geaendert: die Zeilen der Kundenaktion, nur während der Aktion gelesen. Fehlt
+ *   es bei LinesAdd (Permalink, Kasse), gilt jede Zeile als gerade gelegt.
  *   messung: zählt Mutationen und Abfragen dieses Schritts mit.
  */
 export async function legeKakaoSetZeile({
@@ -952,9 +945,15 @@ export async function legeKakaoSetZeile({
     // über die Einzelpackungen. Verglichen wird, was der Warenkorb kostet. Mit
     // Code hängt das auch an der übrigen Ware, also bei jeder Zeilen-Aktion.
     let liegendCent;
-    const geprueft = codeAktion ? null : geaendert || [];
-    const unberuehrt = mitCode && !liegtSet(zeilen, geprueft);
-    if (!plan && aktion === true && liegtSet(zeilen, mitCode ? null : geprueft)) {
+    const beruehrt = liegtSet(zeilen, codeAktion ? null : geaendert || []);
+    // Gerade gelegt hat es noch keine id in `geaendert`, nur seine Variante.
+    const gelegt =
+      action === CartForm.ACTIONS.LinesAdd &&
+      liegtSet(
+        zeilen,
+        geaendert && zeilen.filter((z) => geaendert.some((g) => g?.merchandiseId === z.varianteId)),
+      );
+    if (!plan && aktion === true && (beruehrt || gelegt || (mitCode && liegtSet(zeilen)))) {
       liegendCent = (await korbLesen(storefront, cartId, messung)).summeCent;
       plan = nurEinzelform(zeilen);
     }
@@ -1047,9 +1046,6 @@ export async function legeKakaoSetZeile({
     const waehrungGleich =
       sets.every((s) => s.variante.price?.currencyCode === waehrung) &&
       einzelZeilen.every((z) => z.waehrung === waehrung);
-    // Neben anderer Ware zeigt nur die Messung unten, was der Code wert ist.
-    const probieren =
-      aktion === true && mitCode && zeilen.some((z) => z.handle && !KAKAO_ZEILEN[z.handle]);
     const angaben = waehrungGleich
       ? {
           packungen: kandidat.packungen,
@@ -1064,7 +1060,7 @@ export async function legeKakaoSetZeile({
           festbetrag,
           aktion,
           mitCode,
-          mehrCent: mehrCent ?? (probieren ? 0 : undefined),
+          mehrCent,
           sortenSetCent:
             kandidat.gemischt && kandidat.packungen < SET_GROESSE_MIN
               ? await sortenSetUntergrenzeCent(storefront, kandidat.packungen, waehrung, messung)
@@ -1072,9 +1068,9 @@ export async function legeKakaoSetZeile({
         }
       : null;
     let schutz = angaben ? aktionsSchutz(angaben) : {ok: false, grund: 'waehrung'};
-    // Ein Set, das der Kunde nicht angefasst hat, kommt zurück, wenn es nicht
-    // teurer ist, auch wo der Preisschutz es nicht neu legen würde.
-    if (unberuehrt && mehrCent <= 0) schutz = {ok: true, grund: 'lag_schon'};
+    // Ein Set, dessen Menge der Kunde nicht geändert hat, kommt zurück, wenn es
+    // nicht teurer ist, auch wo der Preisschutz es nicht neu legen würde.
+    if (!beruehrt && mehrCent <= 0) schutz = {ok: true, grund: 'lag_schon'};
     if (!schutz.ok) {
       warnen(
         `${benannt} ${setCent / 100} gegen Einzelzeile ${zeileCent / 100} ${waehrung} - ` +
@@ -1139,7 +1135,7 @@ export async function legeKakaoSetZeile({
     }
     neu = r;
     if (nachmessen) {
-      const danach = await korbLesen(storefront, cartId, messung);
+      const danach = await zweimal(() => korbLesen(storefront, cartId, messung));
       const mehr = danach.summeCent - davorCent;
       if (!aktionsSchutz({...angaben, mehrCent: mehr}).ok) {
         warnen(`${benannt}: Code zieht nicht ab, ${mehr / 100} ${waehrung} teurer - Einzelpackung`);
@@ -1166,8 +1162,9 @@ export async function legeKakaoSetZeile({
  * Aktion zuletzt angefasst, liegt noch die andere Form: vorher ein Set mit Awake
  * (4 Awake 213 statt 156 €), nachher die geteilte (2+2 244 statt 213 €) oder
  * mit Code die Einzelpackungen (212,80 statt 202,35 €). Dann läuft der
- * Set-Schritt noch einmal, sonst passiert nichts, auch keine Abfrage. Gilt im
- * Warenkorb ein Code, bleibt das Set, wie es gemessen wurde.
+ * Set-Schritt noch einmal, sonst passiert nichts, auch keine Abfrage. Ein Set
+ * mit Awake misst er auch mit geltendem Code: ob es so gemessen wurde oder noch
+ * von vor der Aktion liegt (202,35 statt 156 €), sieht man ihm nicht an.
  * @param {{cart: any, storefront: any, env?: Record<string, string>, korb: any,
  *   aktion: boolean}} args  korb: der gelesene Warenkorb
  */
@@ -1175,21 +1172,19 @@ export async function kakaoVorDerKasse({cart, storefront, env, korb, aktion}) {
   const zeilen = (korb?.lines?.nodes || []).map(zeileAusKnoten);
   const codes = korb?.discountCodes || [];
   const plan = kakaoGeteiltPlan(zeilen);
-  const liegt = (form) => Boolean(plan) && gleicheForm(plan.kakao, plan[form]);
-  const set = plan ? liegt('gemischt') : liegtSet(zeilen);
+  const geteilt = Boolean(plan) && gleicheForm(plan.kakao, plan.soll);
   const stimmt = aktion
-    ? liegt('soll') || (set ? codes.some((c) => c.applicable) : !plan)
-    : !liegt('soll') &&
+    ? geteilt || (!plan && !liegtSet(zeilen))
+    : !geteilt &&
       !(codes.length && kakaoZeilenPlan(zeilen)?.kandidat?.packungen >= SET_GROESSE_MIN);
   if (stimmt) return;
   await legeKakaoSetZeile({
     cart,
     storefront,
     env,
-    action: CartForm.ACTIONS.LinesUpdate,
+    action: CartForm.ACTIONS.LinesAdd,
     result: {cart: {id: korb.id}},
     aktion,
-    geaendert: zeilen,
   });
 }
 

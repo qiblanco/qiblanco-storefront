@@ -1042,7 +1042,8 @@ test('Aktion mit Partnercode: es liegt die billigere Form, egal ob der Code vorh
     [5, 3, [`${A} x5 = 19500 EUR`, 'mengenrabatt-3x-create x1 = 15900 EUR']],
     [2, 2, ['bundle-2x-awake-2x-create x1 = 19170 EUR']], // geteilt 200
     [4, 0, [`${A} x4 = 15600 EUR`]],
-    [3, 1, [`${A} x3 = 11700 EUR`, `${C} x1 = 7600 EUR`]],
+    [3, 1, ['bundle-3x-awake-1x-create x1 = 19170 EUR']], // einzeln 193
+    [4, 1, [`${A} x4 = 15600 EUR`, `${C} x1 = 7600 EUR`]], // 232 gegen 239,40 im Set
     [5, 2, [`${A} x5 = 19500 EUR`, 'mengenrabatt-2x x1 = 12200 EUR']],
     [2, 5, ['bundle-2x-awake-5x-create x1 = 33480 EUR']], // geteilt 344
   ]) {
@@ -1153,6 +1154,44 @@ test('Aktion mit 30-%-Code: das gemischte Set bleibt, wo es damit billiger ist, 
   }
 });
 
+test('Aktion mit Code: nur Awake oder 1 Create wird gemessen, nicht geschätzt', async () => {
+  const stoerung = (codeSatz) => ({special: true, stoerung: {...SPECIAL.stoerung, codeSatz}});
+  for (const [codeSatz, a, c, soll] of [
+    [0.05, 3, 1, [`${A} x3 = 11700 EUR`, `${C} x1 = 7600 EUR`]], // 193 gegen 202,35
+    [0.2, 3, 1, ['bundle-3x-awake-1x-create x1 = 17040 EUR']],
+    [0.3, 4, 0, ['bundle-4x-awake x1 = 14910 EUR']],
+    [0.2, 4, 0, [`${A} x4 = 15600 EUR`]], // 170,40 im Set
+  ]) {
+    const lose = [[A, a], [C, c]].filter(([, n]) => n);
+    const set = [[c ? `bundle-${a}x-awake-${c}x-create` : `bundle-${a}x-awake`, 1]];
+    for (const vorher of [lose, set]) {
+      const l = await beide({...stoerung(codeSatz), vorher, art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+      beideStehen(l, soll, `${a}+${c} mit ${codeSatz} aus ${vorher[0][0]}`);
+    }
+  }
+});
+
+test('Aktion: ein Set, das gerade in den Korb kommt, wird gegen die Einzelpackungen gemessen', async () => {
+  for (const [handle, soll] of [
+    ['bundle-4x-awake', [`${A} x4 = 15600 EUR`]],
+    ['bundle-3x-awake-1x-create', [`${A} x3 = 11700 EUR`, `${C} x1 = 7600 EUR`]],
+  ]) {
+    const eingabe = {lines: [{merchandiseId: vid(handle), quantity: 1}]};
+    beideStehen(await beide({...SPECIAL, vorher: [], art: 'LinesAdd', eingabe}), soll, handle);
+    // Permalink: der Korb entsteht neu, die Route nennt keine Zeilen.
+    const shop = fakeShop({stoerung: SPECIAL.stoerung});
+    const result = await shop.cart.create(eingabe);
+    await legeKakaoSetZeile({cart: shop.cart, storefront: shop.storefront, env: {}, action: 'LinesAdd', result, aktion: true});
+    assert.deepEqual(shop.stand(), soll, `Permalink ${handle}`);
+  }
+  // Trägt der Markt die Aktion nicht, liegt das Set danach wieder da.
+  const ohne = await beide({special: true, vorher: [], art: 'LinesAdd', eingabe: {lines: [{merchandiseId: vid('bundle-4x-awake'), quantity: 1}]}});
+  beideStehen(ohne, ['bundle-4x-awake x1 = 21300 EUR'], 'ohne Rabatt');
+  // Andere Ware dazu lässt ein liegendes Set ohne Code in Ruhe.
+  const ware = await beide({...SPECIAL, vorher: [['bundle-4x-awake', 1]], art: 'LinesAdd', eingabe: {lines: [{merchandiseId: vid(ANDERES), quantity: 1}]}});
+  for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(nur(ware[laden].log, 'M:'), ['M:add'], laden);
+});
+
 test('Aktion mit Code nur auf anderer Ware: der ganze Korb entscheidet, auch wenn sie dazukommt oder wegfällt', async () => {
   // Der Code zieht 30 € von zwei anderen Artikeln ab. Geteilt verdrängt die Aktion ihn: 260 statt 243 €.
   const stoerung = {...SPECIAL.stoerung, codeWare: {[ANDERES]: 0.5}};
@@ -1182,7 +1221,7 @@ test('Aktion zu Ende: aus der geteilten Form wird bei der nächsten Aktion wiede
 test('Vor der Kasse: ein Korb von vor dem Aktionswechsel bekommt die Form, die jetzt gilt, sonst keine Abfrage', async () => {
   const geteilte = [[A, 2], ['mengenrabatt-2x', 1], [ANDERES, 1]];
   const gemischte = [['bundle-2x-awake-2x-create', 1], [ANDERES, 1]];
-  for (const [vorher, aktiv, soll, code = false] of [
+  for (const [vorher, aktiv, soll, code = false, codeSatz = 0.1] of [
     [geteilte, false, 'bundle-2x-awake-2x-create x1 = 21300 EUR'],
     [gemischte, true, 'mengenrabatt-2x x1 = 12200 EUR'],
     [geteilte, true, null],
@@ -1193,9 +1232,13 @@ test('Vor der Kasse: ein Korb von vor dem Aktionswechsel bekommt die Form, die j
     [[[ANDERES, 1]], false, null],
     [[[A, 4]], false, null],
     [[[A, 4]], false, 'bundle-4x-awake x1 = 19170 EUR', true], // mit Code 10 % weniger
-    [gemischte, true, null, true], // auf dem Set gilt der Code: so wurde es gemessen
+    // Mit geltendem Code wird das Set gemessen: es bleibt nur, wo es billiger ist.
+    [gemischte, true, 'bundle-2x-awake-2x-create x1 = 19170 EUR', true],
+    [gemischte, true, 'mengenrabatt-2x x1 = 12200 EUR', true, 0.05],
+    [[['bundle-4x-awake', 1]], true, `${A} x4 = 15600 EUR`, true, 0.05],
+    [[['bundle-4x-awake', 1]], true, 'bundle-4x-awake x1 = 14910 EUR', true, 0.3],
   ]) {
-    const shop = fakeShop({mitZeilen: true, stoerung: aktiv ? SPECIAL.stoerung : {}});
+    const shop = fakeShop({mitZeilen: true, stoerung: {...(aktiv ? SPECIAL.stoerung : {}), codeSatz}});
     shop.lege(vorher, {code});
     const korb = (await shop.cart.updateLines([])).cart;
     const davor = shop.stand();
