@@ -529,6 +529,8 @@ function liegtSet(zeilen, geaendert) {
   });
 }
 
+/** Während der Aktion ändert ein einzelner Leseausfall den Warenkorb nicht. */
+const zweimal = (lies) => lies().catch(lies);
 const kakaoVon = (zeilen) => zeilen.filter((z) => KAKAO_ZEILEN[z.handle]);
 const gleicheZeile = (x, y) => x.handle === y.handle && x.quantity === y.quantity;
 const gleicheForm = (xs, ys) =>
@@ -594,15 +596,18 @@ async function zeilenUmlegen({cart, storefront, cartId, kakao, soll, messung}) {
  * Einzelpackungen und alles zusammen weniger als das gemischte Set.
  * Mit Code (mitCode) liegt das gemischte Set zuerst und wird gemessen: Shopify
  * nimmt für den ganzen Warenkorb die Aktion oder den Code, nie beides (1 Awake +
- * 5 Create mit 5 %: 305 € geteilt, 303,05 € im gemischten Set). Unverändert
- * liegende Zeilen (geaendert false) misst dann niemand noch einmal.
+ * 5 Create mit 5 %: 305 € geteilt, 303,05 € im gemischten Set). Zieht der Code
+ * dort ab und ist es so billiger, bleibt es. Eine der beiden Formen, an der der
+ * Kunde nichts geändert hat (geaendert false), misst dann niemand noch einmal.
  * @returns {Promise<{liegt: boolean, r: any}>} liegt: so bleibt der Warenkorb,
  *   sonst liegen die Zeilen davor. r: letzte Antwort, null ohne Mutation
  */
 async function geteiltLegen({cart, storefront, cartId, zeilen, mitCode, geaendert, messung}) {
   const plan = kakaoGeteiltPlan(zeilen);
   if (!plan) return {liegt: false, r: null};
-  if (mitCode && !geaendert && gleicheForm(plan.kakao, plan.soll)) return {liegt: true, r: null};
+  if (mitCode && !geaendert && [plan.soll, plan.gemischt].some((f) => gleicheForm(plan.kakao, f))) {
+    return {liegt: true, r: null};
+  }
   const varianten = new Map();
   const mitVariante = (liste) =>
     Promise.all(
@@ -631,8 +636,7 @@ async function geteiltLegen({cart, storefront, cartId, zeilen, mitCode, geaender
     const u = await zeilenUmlegen({cart, storefront, cartId, kakao, soll: nach, messung});
     if (u.r) {
       r = u.r;
-      const lies = () => zeilenNach(storefront, r, messung);
-      stand = await lies().catch(lies);
+      stand = await zweimal(() => zeilenNach(storefront, r, messung));
     }
     return u.ok;
   };
@@ -653,9 +657,11 @@ async function geteiltLegen({cart, storefront, cartId, zeilen, mitCode, geaender
   const awakeCent = liegenCent((z) => z.handle === KAKAO_EINZEL.awake);
   const createCent = liegenCent() - awakeCent;
   const wirkt = awakeCent < listenCent(soll.slice(0, 1)) * (1 - MENGENAUTOMATIK_MAX);
-  if (wirkt && createCent < listenCent(einzeln)) {
-    if (awakeCent + createCent < setCent) return {liegt: true, r};
-    if (mitCode && setGeht && (await lege(gemischt))) return {liegt: true, r};
+  const geteiltCent = awakeCent + createCent;
+  if (mitCode && setCent <= geteiltCent && setCent < listenCent(gemischt)) {
+    if (await lege(gemischt)) return {liegt: true, r};
+  } else if (wirkt && createCent < listenCent(einzeln) && geteiltCent < setCent) {
+    return {liegt: true, r};
   }
   await lege(davor);
   return {liegt: false, r};
@@ -802,7 +808,8 @@ export async function legeKakaoSetZeile({
 
   let neu = result;
   try {
-    const korb = await korbNach(storefront, result, messung);
+    const lies = () => korbNach(storefront, result, messung);
+    const korb = await (aktion === true ? zweimal(lies) : lies());
     let {zeilen} = korb;
     let einzelweg = einzelwegCodes(korb.codes).length > 0;
     const mitCode = korb.codes.some((c) => c?.code);
@@ -815,15 +822,18 @@ export async function legeKakaoSetZeile({
         cartId,
         zeilen,
         mitCode,
+        // Ohne Angabe (Entfernen, Permalink, Code) kann es Kakao gewesen sein.
         geaendert:
-          codeAktion ||
-          (geaendert || []).some((l) =>
+          !geaendert ||
+          geaendert.some((l) =>
             kakaoVon(zeilen).some((z) => (l.id ? z.id === l.id : z.varianteId === l.merchandiseId)),
           ),
         messung,
       });
       neu = geteilt.r ?? neu;
-      if (geteilt.r && !geteilt.liegt) zeilen = await zeilenNach(storefront, neu, messung);
+      if (geteilt.r && !geteilt.liegt) {
+        zeilen = await zweimal(() => zeilenNach(storefront, neu, messung));
+      }
       return geteilt.liegt;
     };
     if (!einzelweg && (await teile())) return neu;
