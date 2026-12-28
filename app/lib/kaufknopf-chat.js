@@ -291,7 +291,7 @@ export const EINWILLIGUNG_OFFEN_ATTRIBUT = 'data-qb-einwilligung-offen';
  * Zeile, in die man schreibt, nicht verdeckt sein. app.css kürzt den Rahmen um
  * diese Höhe, solange beide offen sind.
  */
-export const HINWEIS_KUERZT_ATTRIBUT = 'data-chat-ueber-hinweis';
+export const HINWEIS_KUERZT_ATTRIBUT = 'data-chat-vor-hinweis';
 export const HINWEIS_HOEHE_VARIABLE = '--qb-chat-hinweis-hoehe';
 /** Bliebe weniger Platz (Handy quer), bleibt der Chat, wie er ist. */
 export const CHAT_MIN_HOEHE_PX = 320;
