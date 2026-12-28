@@ -1,0 +1,202 @@
+/* /pages/seelengespraech (2026-12-28): kleine, warme Ticketseite von Anna Bauer. Mobil zuerst.
+   Alle Größen, Farben und Radien kommen aus den Tokens unten, Skala und Neutraltöne wie sprechstunde.css.
+   Gold trägt nur der eine Knopf (.btn--primary aus app.css). Scope: .sg, eigene Datei. */
+:root {
+  --sg-font: 'Open Sans Variable', 'Open Sans', sans-serif;
+  --sg-fs-klein: 0.875rem;
+  --sg-fs-basis: 1rem;
+  --sg-fs-h3: 1.125rem;
+  --sg-fs-h2: 1.5rem;
+  --sg-fs-preis: 2rem;
+  --sg-fs-h1: clamp(2.25rem, 1.5rem + 2.8vw, 3rem);
+  --sg-s1: 8px;
+  --sg-s2: 16px;
+  --sg-s3: 24px;
+  --sg-s4: 32px;
+  --sg-s6: 48px;
+  --sg-s8: 64px;
+  --sg-grund: #faf9f5;
+  --sg-flaeche: #f4f0e9;
+  --sg-text: #2c2a26;
+  --sg-muted: #6b665d;
+  --sg-r1: 8px;
+  --sg-r2: 16px;
+  --sg-breite: 960px;
+  --sg-foto: 384px;
+  --sg-tipp: 48px;
+}
+
+.sg {
+  font-family: var(--sg-font);
+  font-size: var(--sg-fs-basis);
+  line-height: 1.65;
+  color: var(--sg-text);
+  background: var(--sg-grund);
+}
+.sg__inhalt {
+  width: 100%;
+  max-width: var(--sg-breite);
+  margin-inline: auto;
+  padding-inline: var(--sg-s2);
+}
+.sg section {
+  padding-block: var(--sg-s6);
+}
+.sg :is(h1, h2, h3) {
+  text-shadow: none;
+}
+.sg h1 {
+  font-size: var(--sg-fs-h1);
+  line-height: 1.15;
+  font-weight: 600;
+  text-align: left;
+  text-wrap: balance;
+  margin: 0 0 var(--sg-s3);
+  color: var(--sg-text);
+}
+.sg h2 {
+  font-size: var(--sg-fs-h2);
+  line-height: 1.25;
+  font-weight: 600;
+  text-align: left;
+  margin: 0 0 var(--sg-s3);
+  color: var(--sg-text);
+}
+.sg h3 {
+  font-size: var(--sg-fs-h3);
+  line-height: 1.35;
+  font-weight: 600;
+  margin: 0 0 var(--sg-s1);
+  color: var(--sg-text);
+}
+.sg p {
+  font-size: var(--sg-fs-basis);
+  line-height: 1.65;
+  max-width: 60ch;
+  margin: 0 0 var(--sg-s2);
+  color: var(--sg-text);
+}
+.sg p:last-child {
+  margin-bottom: 0;
+}
+
+.sg section.sg__kopf {
+  display: grid;
+  gap: var(--sg-s4);
+  align-items: center;
+  padding-top: var(--sg-s3);
+}
+.sg figure.sg__foto {
+  width: 100%;
+  max-width: var(--sg-foto);
+  margin: 0 auto;
+}
+.sg figure.sg__foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: var(--sg-r2);
+}
+
+.sg .sg__ablauf {
+  background: var(--sg-flaeche);
+}
+.sg .sg__schritte {
+  display: grid;
+  gap: var(--sg-s3);
+}
+.sg .sg__schritte > div {
+  position: relative;
+  padding-left: var(--sg-s6);
+}
+.sg .sg__nr {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: var(--sg-fs-h2);
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--sg-muted);
+}
+
+.sg p.sg__preis {
+  font-size: var(--sg-fs-preis);
+  line-height: 1.25;
+  font-weight: 600;
+  margin-bottom: var(--sg-s3);
+}
+.sg p.sg__preis span {
+  font-size: var(--sg-fs-klein);
+  font-weight: 400;
+  color: var(--sg-muted);
+}
+.sg .sg__kauf {
+  display: grid;
+  gap: var(--sg-s2);
+}
+.sg label.sg__menge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sg-s2);
+  font-weight: 600;
+}
+.sg label.sg__menge select {
+  min-width: 80px;
+  min-height: var(--sg-tipp);
+  padding: 0 var(--sg-s2);
+  border: 1px solid var(--sg-muted);
+  border-radius: var(--sg-r1);
+  background-color: var(--sg-grund);
+  color: var(--sg-text);
+  font-family: var(--sg-font);
+  font-size: var(--sg-fs-basis);
+}
+.sg .sg__kauf .btn--primary {
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .sg section {
+    padding-block: var(--sg-s8);
+  }
+  .sg section.sg__kopf {
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: var(--sg-s8);
+    padding-top: var(--sg-s6);
+  }
+  .sg figure.sg__foto img {
+    aspect-ratio: 772 / 965;
+  }
+  .sg .sg__schritte {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sg-s4);
+  }
+  .sg .sg__schritte > div {
+    padding: var(--sg-s6) 0 0;
+  }
+  .sg .sg__kauf {
+    grid-template-columns: auto 360px;
+    justify-content: start;
+    align-items: center;
+    gap: var(--sg-s4);
+  }
+}
+
+/* Chat-Assistent auf dieser Seite aus (wie pages/app): er heißt auch Anna und fragt nach Produkten. Hier spricht Anna
+   selbst, und wer den Link von ihr hat, soll nicht mit dem Assistenten schreiben und glauben, sie sei es. */
+#qiblanco-salesbot-widget-huelle,
+#qiblanco-salesbot-widget-traeger,
+#qiblanco-salesbot-widget-frame,
+#qiblanco-show-buehne,
+#qiblanco-kontakt-rueckfall {
+  display: none !important;
+}
+
+/* Korb-Schublade auf dieser Seite: ein Gespräch wird nicht verschickt, also keine Lieferzeit und kein „versicherter
+   Versand“ über dem Kassenknopf. */
+.cart-delivery-notes {
+  display: none;
+}
