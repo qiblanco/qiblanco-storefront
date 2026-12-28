@@ -556,15 +556,14 @@ export function kakaoFestbetragGetroffen({land, waehrung, brutto, sets}) {
  *   den Festbetrag (4 Awake 156 statt 213 €). Solange sie läuft, gilt der
  *   Festbetrag nur, wenn er höchstens um seine Rundung (UMRECHNUNG_EINHEIT_CENT
  *   je Set-Stück, 213 gegen 212,80 €) über dem Einzelweg liegt. Mit einem Code
- *   im Warenkorb (mitCode) zählt das Set abzüglich dessen, was der Code nimmt
- *   (codeNachlass, ungemessen PARTNERCODE_NACHLASS), sonst zahlte 4 Awake +
- *   2 Create 308 € statt 303,05 €. Ist gemessen, um wie viel der Warenkorb mit
- *   dem Set teurer ist (mehrCent), gilt nur diese Messung.
+ *   im Warenkorb (mitCode) zählt das Set abzüglich PARTNERCODE_NACHLASS, sonst
+ *   zahlte 4 Awake + 2 Create 308 € statt 303,05 €. Ist gemessen, um wie viel
+ *   der Warenkorb mit dem Set teurer ist (mehrCent), gilt nur diese Messung.
  *
  * @param {{packungen: number, gemischt: boolean, setCent: number,
  *   zeileCent: number, einzelZeilen: number, sortenSetCent?: number,
  *   umgerechnet?: boolean, setStueck?: number, festbetrag?: boolean,
- *   aktion?: boolean, mitCode?: boolean, codeNachlass?: number, mehrCent?: number}} p
+ *   aktion?: boolean, mitCode?: boolean, mehrCent?: number}} p
  * @returns {{ok: boolean, grund: string}}
  */
 export function kakaoPreisschutz({
@@ -579,15 +578,13 @@ export function kakaoPreisschutz({
   festbetrag,
   aktion,
   mitCode,
-  codeNachlass,
   mehrCent,
 }) {
   if (!Number.isFinite(setCent) || !Number.isFinite(zeileCent)) {
     return {ok: false, grund: 'preis_unlesbar'};
   }
   if (festbetrag === true && packungen >= SET_GROESSE_MIN) {
-    const nachlass = Number.isFinite(codeNachlass) ? codeNachlass : PARTNERCODE_NACHLASS;
-    const geschaetzt = setCent * (mitCode === true ? 1 - nachlass : 1) - zeileCent;
+    const geschaetzt = setCent * (mitCode === true ? 1 - PARTNERCODE_NACHLASS : 1) - zeileCent;
     const mehr = Number.isFinite(mehrCent) ? mehrCent : geschaetzt;
     if (aktion === true && mehr > UMRECHNUNG_EINHEIT_CENT * (setStueck || 1)) {
       return {ok: false, grund: 'nie_teurer_als_aktion'};

@@ -193,9 +193,13 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
     const abAktion = (z) => (stoerung.aktionCent && z.handle === A ? stoerung.aktionCent * z.quantity : 0);
     const einzelMenge = summe((z) => (traegtAutomatik(z.handle) ? z.quantity : 0));
     if (summe(abAktion) > summe((z) => (traegtAutomatik(z.handle) ? Math.round(roh(z) * satz(einzelMenge)) : 0))) {
+      // Code und Automatik nie zusammen, die größere Ersparnis für den ganzen
+      // Warenkorb gilt (gemessen 28.12.2026: 2+2 geteilt mit 30 % = 191,80 €).
+      const abCode = (z) => (korb.code && KAKAO_ZEILEN[z.handle] ? Math.round(roh(z) * codeSatz) : 0);
+      const codeGilt = summe(abCode) > summe(abAktion);
       return korb.zeilen.map((z) => {
-        const auto = abAktion(z);
-        const code = korb.code && !auto && !istEinzel(z.handle) && KAKAO_ZEILEN[z.handle] ? Math.round(roh(z) * codeSatz) : 0;
+        const auto = codeGilt ? 0 : abAktion(z);
+        const code = codeGilt ? abCode(z) : 0;
         return {z, brutto: roh(z), auto, code, total: roh(z) - auto - code};
       });
     }
@@ -1021,14 +1025,15 @@ test('Aktion: Festbeträge ohne laufenden Rabatt im Markt bleiben (DE, CH, US, j
   }
 });
 
-test('Aktion mit Partnercode: Awake zum Aktionspreis, der Code gilt auf dem Create-Set, egal ob er vorher oder nachher kommt', async () => {
+test('Aktion mit Partnercode: es liegt die billigere Form, egal ob der Code vorher oder nachher kommt', async () => {
   for (const [a, c, soll] of [
-    [4, 2, [`${A} x4 = 15600 EUR`, 'mengenrabatt-2x x1 = 10980 EUR']], // 265,80 gegen 287,10 im Set
-    [5, 3, [`${A} x5 = 19500 EUR`, 'mengenrabatt-3x-create x1 = 14310 EUR']],
-    [2, 2, [`${A} x2 = 7800 EUR`, 'mengenrabatt-2x x1 = 10980 EUR']],
+    [4, 2, [`${A} x4 = 15600 EUR`, 'mengenrabatt-2x x1 = 12200 EUR']], // 278 gegen 287,10 im Set
+    [5, 3, [`${A} x5 = 19500 EUR`, 'mengenrabatt-3x-create x1 = 15900 EUR']],
+    [2, 2, ['bundle-2x-awake-2x-create x1 = 19170 EUR']], // geteilt 200
     [4, 0, [`${A} x4 = 15600 EUR`]],
     [3, 1, [`${A} x3 = 11700 EUR`, `${C} x1 = 7600 EUR`]],
-    [5, 2, [`${A} x5 = 19500 EUR`, 'mengenrabatt-2x x1 = 10980 EUR']],
+    [5, 2, [`${A} x5 = 19500 EUR`, 'mengenrabatt-2x x1 = 12200 EUR']],
+    [2, 5, ['bundle-2x-awake-5x-create x1 = 33480 EUR']], // geteilt 344
   ]) {
     const korb = (n) => [[A, n], [C, c]].filter(([, m]) => m);
     const vorher = await beide({...SPECIAL, vorher: korb(a - 1), code: true, art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
@@ -1065,7 +1070,7 @@ test('Aktion: ein gemischtes Set im Warenkorb wird bei jeder Code-Aktion zur get
     beideStehen(l, geteilt(4, 2), JSON.stringify(codes));
   }
   const mitCode = await beide({...SPECIAL, vorher: set, art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
-  beideStehen(mitCode, [`${A} x4 = 15600 EUR`, 'mengenrabatt-2x x1 = 10980 EUR'], 'wirksamer Code');
+  beideStehen(mitCode, [`${A} x4 = 15600 EUR`, 'mengenrabatt-2x x1 = 12200 EUR'], 'wirksamer Code');
 });
 
 test('Aktion: „+“ auf ein liegendes 4er-Set gibt 8 Einzelpackungen, eine andere Zeile lässt das Set liegen', async () => {
