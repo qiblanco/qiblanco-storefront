@@ -3,11 +3,10 @@ import {
   KAKAO_NORMALFORM_MAX,
   KAKAO_EINZEL,
   KAKAO_ZEILEN,
-  MENGENAUTOMATIK_MAX,
   SET_GROESSE_MIN,
   UMRECHNUNGS_LAENDER,
+  UMRECHNUNG_EINHEIT_CENT,
   kakaoFestbetragGetroffen,
-  kakaoGeteiltPlan,
   kakaoPreisschutz,
   kakaoSetArt,
   kakaoSollZeilen,
@@ -121,7 +120,7 @@ import {istBrutto} from '~/lib/preismodus';
  *
  * AKTION AUF DER EINZELPACKUNG (22.12.2026, Weihnachtsspecial Awake): läuft ein
  * Aktionsrabatt, reicht der Aufrufer `aktion: true`. Dann entscheidet auch beim
- * Festbetrag der gemessene Einzelweg (kakaoPreisschutz), und Weg 3 entfällt,
+ * Festbetrag der gemessene Einzelweg (aktionsSchutz), und Weg 3 entfällt,
  * weil er den Einzelweg nicht misst. Ein Partnercode greift auf dem Set, neben
  * der Aktion nicht (dort meldet Shopify auch ihn als applicable: false). Ob ein
  * Code auf dem Set abzieht, zeigt darum erst das Set selbst: es wird gelegt,
@@ -146,6 +145,8 @@ import {istBrutto} from '~/lib/preismodus';
  * 2+2 und QiOne mit DNX: 1.389,10 € im gemischten Set, 1.438 € geteilt). Aus
  * demselben Grund wird ein Set neben anderer Ware nicht geschätzt, sondern
  * immer gemessen.
+ * Alles zur Aktion steht nur in dieser .server-Datei: kakao-set-zeile.js lädt
+ * jede Seite mit.
  */
 const ZEILEN_AKTIONEN = new Set([
   CartForm.ACTIONS.LinesAdd,
@@ -554,6 +555,75 @@ const kakaoVon = (zeilen) => zeilen.filter((z) => KAKAO_ZEILEN[z.handle]);
 const gleicheZeile = (x, y) => x.handle === y.handle && x.quantity === y.quantity;
 const gleicheForm = (xs, ys) =>
   xs.length === ys.length && xs.every((x) => ys.some((y) => gleicheZeile(x, y)));
+
+/**
+ * Nachlass der Kakao-Partnercodes auf einem Set (5 %, Nachtlauf 22.12.2026).
+ * Nur der Vorfilter: ob der Code wirklich abzieht, misst der Warenkorb.
+ */
+const PARTNERCODE_NACHLASS = 0.05;
+
+/** Mehr zieht die Mengenautomatik nie ab: 30 % ab 4, 159 statt 228 € bei 3. */
+const MENGENAUTOMATIK_MAX = 0.31;
+
+/**
+ * kakaoPreisschutz während einer Aktion (Weihnachtsspecial Awake bis
+ * 31.12.2026): ihr Rabatt auf der Einzelpackung kann den Einzelweg billiger
+ * machen als den Festbetrag (4 Awake 156 statt 213 €). Der gilt dann nur, wenn
+ * er höchstens um seine Rundung (UMRECHNUNG_EINHEIT_CENT je Set-Stück, 213 gegen
+ * 212,80 €) über dem Einzelweg liegt. Mit einem Code (mitCode) zählt das Set
+ * abzüglich PARTNERCODE_NACHLASS, sonst zahlte 4 Awake + 2 Create 308 € statt
+ * 303,05 €. Ist gemessen, um wie viel der Warenkorb mit dem Set teurer ist
+ * (mehrCent), gilt nur diese Messung.
+ * @param {any} p  wie kakaoPreisschutz, dazu aktion, mitCode, mehrCent
+ * @returns {{ok: boolean, grund: string}}
+ */
+function aktionsSchutz({aktion, mitCode, mehrCent, ...p}) {
+  const schutz = kakaoPreisschutz(p);
+  if (aktion !== true || schutz.grund !== 'anker_festbetrag') return schutz;
+  const geschaetzt = p.setCent * (mitCode ? 1 - PARTNERCODE_NACHLASS : 1) - p.zeileCent;
+  const mehr = Number.isFinite(mehrCent) ? mehrCent : geschaetzt;
+  return mehr > UMRECHNUNG_EINHEIT_CENT * (p.setStueck || 1)
+    ? {ok: false, grund: 'nie_teurer_als_aktion'}
+    : schutz;
+}
+
+/**
+ * Während einer Aktion auf der Awake-Einzelpackung: Awake einzeln, Create
+ * daneben als eigenes Set („jede Awake-Tüte 39 €, Create zum normalen
+ * Paketpreis", Elina EL-20261219-5fdfd224). Liegen beide Sorten einzeln, nimmt
+ * Shopify ab 4 Packungen mit 2 oder mehr Create die Mengenautomatik für alle
+ * Tüten; ein Create-Set trägt sie nicht. Gemessen 28.12.2026: 2+2 200 statt
+ * 213 €, 3+3 276 statt 319 €.
+ *
+ * @param {Array<{handle: string, quantity: number}>} zeilen
+ * @returns {null | {kakao: Array<object>,
+ *   soll: Array<{handle: string, quantity: number}>,
+ *   gemischt: Array<{handle: string, quantity: number}>,
+ *   einzeln: Array<{handle: string, quantity: number}>}}
+ *   soll: die geteilte Form, gemischt: die Set-Zeilen, die sonst lägen,
+ *   einzeln: dieselben Create als Einzelpackungen. null: unter 4 Packungen, kein
+ *   Awake, unter 2 Create oder eine fremde Kakao-Zeile (dann nie ein Set, wie
+ *   in kakaoZeilenPlan).
+ */
+function kakaoGeteiltPlan(zeilen) {
+  const kakao = kakaoVon(zeilen);
+  const menge = (sorte) =>
+    kakao.reduce((n, z) => n + KAKAO_ZEILEN[z.handle][sorte] * (Number(z.quantity) || 0), 0);
+  const je = {awake: menge('awake'), create: menge('create')};
+  if (je.awake < 1 || je.create < 2 || je.awake + je.create < SET_GROESSE_MIN) return null;
+  if (zeilen.some((z) => z.handle?.startsWith('crystal-cacao') && !KAKAO_ZEILEN[z.handle])) {
+    return null;
+  }
+  const gemischt = kakaoSollZeilen(je);
+  const sets = kakaoSollZeilen({awake: 0, create: je.create});
+  if (!gemischt || !sets) return null;
+  return {
+    kakao,
+    gemischt,
+    soll: [{handle: KAKAO_EINZEL.awake, quantity: je.awake}, ...sets],
+    einzeln: [{handle: KAKAO_EINZEL.create, quantity: je.create}],
+  };
+}
 
 /**
  * Scheitert ein Umlegen oder bleibt die Antwort aus, zählt, was wirklich liegt:
@@ -1001,7 +1071,7 @@ export async function legeKakaoSetZeile({
               : undefined,
         }
       : null;
-    let schutz = angaben ? kakaoPreisschutz(angaben) : {ok: false, grund: 'waehrung'};
+    let schutz = angaben ? aktionsSchutz(angaben) : {ok: false, grund: 'waehrung'};
     // Ein Set, das der Kunde nicht angefasst hat, kommt zurück, wenn es nicht
     // teurer ist, auch wo der Preisschutz es nicht neu legen würde.
     if (unberuehrt && mehrCent <= 0) schutz = {ok: true, grund: 'lag_schon'};
@@ -1071,7 +1141,7 @@ export async function legeKakaoSetZeile({
     if (nachmessen) {
       const danach = await korbLesen(storefront, cartId, messung);
       const mehr = danach.summeCent - davorCent;
-      if (!kakaoPreisschutz({...angaben, mehrCent: mehr}).ok) {
+      if (!aktionsSchutz({...angaben, mehrCent: mehr}).ok) {
         warnen(`${benannt}: Code zieht nicht ab, ${mehr / 100} ${waehrung} teurer - Einzelpackung`);
         const einzeln = await einzelformLegen({
           cart,
