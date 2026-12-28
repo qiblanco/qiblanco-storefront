@@ -99,6 +99,8 @@ function preisCent(handle, land) {
     if (land === 'US') return KAKAO_FESTBETRAG_CENT.US.USD[n];
     return KAKAO_FESTBETRAG_CENT.DE.EUR[n];
   }
+  // Create-Sets in Euro wie live gelesen (28.12.2026).
+  if (!je.awake && e.awake === 7600) return n === 2 ? 12200 : 15900;
   const einzelweg = Math.round((je.awake * e.awake + je.create * e.create) * (1 - satz(n)));
   if (land === 'CH' && je.awake === 0) return einzelweg + 100;
   if (land === 'US') return einzelweg - (je.awake && je.create ? 2000 : 1000);
@@ -114,6 +116,7 @@ const traegtAutomatik = (handle) =>
  */
 function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
   const log = [];
+  const codeSatz = stoerung.codeSatz || 0.1;
   let korb = null;
   let n = 0;
   const nichtVerfuegbar = new Set(stoerung.nichtVerfuegbar || []);
@@ -192,7 +195,7 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
     if (summe(abAktion) > summe((z) => (traegtAutomatik(z.handle) ? Math.round(roh(z) * satz(einzelMenge)) : 0))) {
       return korb.zeilen.map((z) => {
         const auto = abAktion(z);
-        const code = korb.code && !auto && !istEinzel(z.handle) && KAKAO_ZEILEN[z.handle] ? Math.round(roh(z) * 0.1) : 0;
+        const code = korb.code && !auto && !istEinzel(z.handle) && KAKAO_ZEILEN[z.handle] ? Math.round(roh(z) * codeSatz) : 0;
         return {z, brutto: roh(z), auto, code, total: roh(z) - auto - code};
       });
     }
@@ -202,7 +205,7 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
     return korb.zeilen.map((z) => {
       const brutto = preisCent(z.handle, korb.land) * z.quantity;
       const auto = traegtAutomatik(z.handle) ? Math.round(brutto * satz(einzelN)) : 0;
-      const code = korb.code && !auto && KAKAO_ZEILEN[z.handle] ? Math.round(brutto * 0.1) : 0;
+      const code = korb.code && !auto && KAKAO_ZEILEN[z.handle] ? Math.round(brutto * codeSatz) : 0;
       return {z, brutto, auto, code, total: brutto - auto - code};
     });
   }
@@ -986,18 +989,21 @@ test('Aktion: altes 4er-Set im Kakao-Laden, Stepper auf 5 -> Einzelpackungen', a
   assert.deepEqual(l.qiblanco.stand, l.kakao.stand);
 });
 
-test('Aktion: gemischt gewinnt der billigere Weg, nie teurer als der Einzelweg plus Rundung', async () => {
+test('Aktion: gemischt kostet jede Awake-Packung den Aktionspreis, Create den Preis seines eigenen Sets', async () => {
   for (const [awake, create, soll] of [
     [4, 1, [`${A} x4 = 15600 EUR`, `${C} x1 = 7600 EUR`]], // 232 statt 266
     [3, 1, [`${A} x3 = 11700 EUR`, `${C} x1 = 7600 EUR`]], // 193 statt 213
-    [2, 2, ['bundle-2x-awake-2x-create x1 = 21300 EUR']], // Einzelweg 212,80 (30 %)
-    [2, 3, ['bundle-2x-awake-3x-create x1 = 26600 EUR']], // live gemessen 266 €
+    [2, 2, [`${A} x2 = 7800 EUR`, 'mengenrabatt-2x x1 = 12200 EUR']],
+    [1, 3, [`${A} x1 = 3900 EUR`, 'mengenrabatt-3x-create x1 = 15900 EUR']],
+    [2, 3, [`${A} x2 = 7800 EUR`, 'mengenrabatt-3x-create x1 = 15900 EUR']],
+    [3, 3, [`${A} x3 = 11700 EUR`, 'mengenrabatt-3x-create x1 = 15900 EUR']],
+    [1, 4, ['bundle-4x-create x1 = 21300 EUR', `${A} x1 = 3900 EUR`]],
     [0, 4, ['bundle-4x-create x1 = 21300 EUR']], // reiner Create-Korb unverändert
   ]) {
     const lines = [[A, awake], [C, create]].filter(([, n]) => n).map(([h, quantity]) => ({merchandiseId: vid(h), quantity}));
     const l = await beide({...SPECIAL, art: 'LinesAdd', eingabe: {lines}});
-    assert.deepEqual(l.kakao.stand, soll, `${awake}+${create}`);
-    assert.deepEqual(l.qiblanco.stand, soll, `${awake}+${create}`);
+    assert.deepEqual(l.kakao.stand, [...soll].sort(), `${awake}+${create}`);
+    assert.deepEqual(l.qiblanco.stand, l.kakao.stand, `${awake}+${create}`);
   }
 });
 
@@ -1015,52 +1021,51 @@ test('Aktion: Festbeträge ohne laufenden Rabatt im Markt bleiben (DE, CH, US, j
   }
 });
 
-test('Aktion mit Partnercode: das Set bleibt, wo es mit Code billiger ist, egal ob der Code vorher oder nachher kommt', async () => {
-  const korb = (a, c) => [[A, a], [C, c]].filter(([, n]) => n);
-  for (const [a, c, mitSet] of [
-    [4, 2, true], // 303,05 mit Code gegen 308
-    [5, 3, true], // 404,70 gegen 423
-    [4, 0, false], // 202,35 gegen 156
-    [3, 1, false], // 202,35 gegen 193
-    [5, 2, false], // 353,40 gegen 347
+test('Aktion mit Partnercode: Awake zum Aktionspreis, der Code gilt auf dem Create-Set, egal ob er vorher oder nachher kommt', async () => {
+  for (const [a, c, soll] of [
+    [4, 2, [`${A} x4 = 15600 EUR`, 'mengenrabatt-2x x1 = 10980 EUR']], // 265,80 gegen 287,10 im Set
+    [5, 3, [`${A} x5 = 19500 EUR`, 'mengenrabatt-3x-create x1 = 14310 EUR']],
+    [2, 2, [`${A} x2 = 7800 EUR`, 'mengenrabatt-2x x1 = 10980 EUR']],
+    [4, 0, [`${A} x4 = 15600 EUR`]],
+    [3, 1, [`${A} x3 = 11700 EUR`, `${C} x1 = 7600 EUR`]],
+    [5, 2, [`${A} x5 = 19500 EUR`, 'mengenrabatt-2x x1 = 10980 EUR']],
   ]) {
-    const vorher = await beide({...SPECIAL, vorher: korb(a - 1, c), code: true, art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
-    const nachher = await beide({...SPECIAL, vorher: korb(a, c), art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
-    for (const laden of ['qiblanco', 'kakao']) {
-      for (const [wann, l] of [['vorher', vorher], ['nachher', nachher]]) {
-        const sets = l[laden].stand.some((z) => z.startsWith('bundle-'));
-        assert.equal(sets, mitSet, `${laden} ${a}+${c} Code ${wann}: ${l[laden].stand}`);
-      }
-    }
+    const korb = (n) => [[A, n], [C, c]].filter(([, m]) => m);
+    const vorher = await beide({...SPECIAL, vorher: korb(a - 1), code: true, art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
+    const nachher = await beide({...SPECIAL, vorher: korb(a), art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+    beideStehen(vorher, soll, `${a}+${c} Code vorher`);
+    beideStehen(nachher, soll, `${a}+${c} Code nachher`);
   }
 });
 
 // Der Challenger-Befund vom 23.12.2026: jeder Code-Text galt als 5 % Nachlass.
 const TOT = 'ZZUNGUELTIG77';
-const einzeln = (a, c) => [`${A} x${a} = ${a * 3900} EUR`, `${C} x${c} = ${c * 7600} EUR`];
+const geteilt = (a, c) => [
+  `${A} x${a} = ${a * 3900} EUR`,
+  {2: 'mengenrabatt-2x x1 = 12200 EUR', 3: 'mengenrabatt-3x-create x1 = 15900 EUR', 4: 'bundle-4x-create x1 = 21300 EUR'}[c],
+].sort();
 const korbAus = (a, c) => [[A, a], [C, c]];
 const beideStehen = (l, soll, was) => {
   for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(l[laden].stand, soll, `${laden} ${was}`);
 };
 
-test('Aktion mit unwirksamem Code: Einzelpackungen wie ohne Code, egal ob der Code vorher oder nachher kommt', async () => {
-  for (const [a, c, cent] of [[4, 2, 30800], [5, 3, 42300], [6, 3, 46200], [7, 4, 57700], [8, 4, 61600]]) {
-    assert.equal(a * 3900 + c * 7600, cent);
+test('Aktion mit unwirksamem Code: dieselben Zeilen wie ohne Code, egal ob der Code vorher oder nachher kommt', async () => {
+  for (const [a, c] of [[2, 2], [4, 2], [5, 3], [6, 3], [7, 4], [8, 4]]) {
     const vorher = await beide({...SPECIAL, vorher: korbAus(a - 1, c), codes: [TOT], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
     const nachher = await beide({...SPECIAL, vorher: korbAus(a, c), art: 'DiscountCodesUpdate', eingabe: {codes: [TOT]}});
-    beideStehen(vorher, einzeln(a, c), `${a}+${c} Code vorher`);
-    beideStehen(nachher, einzeln(a, c), `${a}+${c} Code nachher`);
+    beideStehen(vorher, geteilt(a, c), `${a}+${c} Code vorher`);
+    beideStehen(nachher, geteilt(a, c), `${a}+${c} Code nachher`);
   }
 });
 
-test('Aktion: Code entfernt oder gegen einen unwirksamen getauscht -> das Set geht zurück auf Einzelpackungen', async () => {
+test('Aktion: ein gemischtes Set im Warenkorb wird bei jeder Code-Aktion zur geteilten Form', async () => {
   const set = [['bundle-4x-awake-2x-create', 1]];
   for (const codes of [[], [TOT]]) {
     const l = await beide({...SPECIAL, vorher: set, code: true, art: 'DiscountCodesUpdate', eingabe: {codes}});
-    beideStehen(l, einzeln(4, 2), JSON.stringify(codes));
+    beideStehen(l, geteilt(4, 2), JSON.stringify(codes));
   }
-  const bleibt = await beide({...SPECIAL, vorher: set, art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
-  beideStehen(bleibt, ['bundle-4x-awake-2x-create x1 = 28710 EUR'], 'wirksamer Code');
+  const mitCode = await beide({...SPECIAL, vorher: set, art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+  beideStehen(mitCode, [`${A} x4 = 15600 EUR`, 'mengenrabatt-2x x1 = 10980 EUR'], 'wirksamer Code');
 });
 
 test('Aktion: „+“ auf ein liegendes 4er-Set gibt 8 Einzelpackungen, eine andere Zeile lässt das Set liegen', async () => {
@@ -1096,6 +1101,56 @@ test('Störung mittendrin verliert keine Packung (Aktion mit unwirksamem Code, �
         assert.deepEqual(packungen(l[laden].shop), [4, 2], `${laden} ${JSON.stringify(stoerung)}: ${l[laden].stand}`);
       }
     }
+  }
+});
+
+test('Aktion: die geteilte Form liegt still, eine andere Zeile bewegt keinen Kakao', async () => {
+  const vorher = [[A, 2], ['mengenrabatt-2x', 1], [ANDERES, 1]];
+  const l = await beide({...SPECIAL, vorher, art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(ANDERES).id, quantity: 2}]})});
+  beideStehen(l, [`${A} x2 = 7800 EUR`, 'mengenrabatt-2x x1 = 12200 EUR', `${ANDERES} x2 = 6000 EUR`].sort(), 'andere Zeile');
+  for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(nur(l[laden].log, 'M:'), ['M:update'], laden);
+});
+
+test('Aktion: geteilte Form nur bei gemischt ab 4 mit mindestens 2 Create, nie neben fremdem Kakao, Zusatz-Set bleibt eigener Weg', async () => {
+  const drei = await beide({...SPECIAL, vorher: [[A, 1], [C, 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(C).id, quantity: 2}]})});
+  const dreiOhne = await beide({stoerung: SPECIAL.stoerung, vorher: [[A, 1], [C, 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(C).id, quantity: 2}]})});
+  beideStehen(drei, dreiOhne.kakao.stand, '1+2');
+  const ew = await beide({...SPECIAL, vorher: [[A, 2], ['mengenrabatt-2x', 1]], art: 'DiscountCodesUpdate', eingabe: codeEingabe(EW)});
+  beideStehen(ew, [`${A} x2 = 8000 EUR`, `${C} x2 = 8000 EUR`], 'Einzelweg-Code');
+});
+
+test('Aktion mit 30-%-Code: das gemischte Set bleibt, wo es damit billiger ist, keine Packung geht verloren', async () => {
+  const stoerung = {...SPECIAL.stoerung, codeSatz: 0.3};
+  for (const vorher of [korbAus(2, 2), [['bundle-2x-awake-2x-create', 1]], [[A, 2], ['mengenrabatt-2x', 1]]]) {
+    const l = await beide({special: true, stoerung, vorher, art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+    beideStehen(l, ['bundle-2x-awake-2x-create x1 = 14910 EUR'], JSON.stringify(vorher)); // geteilt 163,40
+  }
+});
+
+test('Aktion zu Ende: aus der geteilten Form wird bei der nächsten Aktion wieder das gemischte Set', async () => {
+  const l = await beide({vorher: [[A, 2], ['mengenrabatt-2x', 1], [ANDERES, 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(ANDERES).id, quantity: 2}]})});
+  beideStehen(l, ['bundle-2x-awake-2x-create x1 = 21300 EUR', `${ANDERES} x2 = 6000 EUR`], 'nach der Aktion');
+});
+
+test('Vor der Kasse: ein Korb von vor dem Aktionswechsel bekommt die Form, die jetzt gilt, sonst keine Abfrage', async () => {
+  const geteilte = [[A, 2], ['mengenrabatt-2x', 1], [ANDERES, 1]];
+  const gemischte = [['bundle-2x-awake-2x-create', 1], [ANDERES, 1]];
+  for (const [vorher, laeuft, soll] of [
+    [geteilte, false, 'bundle-2x-awake-2x-create x1 = 21300 EUR'],
+    [gemischte, true, 'mengenrabatt-2x x1 = 12200 EUR'],
+    [geteilte, true, null],
+    [gemischte, false, null],
+    [[[A, 4]], true, null],
+    [[[ANDERES, 1]], false, null],
+  ]) {
+    const shop = fakeShop({mitZeilen: true, stoerung: laeuft ? SPECIAL.stoerung : {}});
+    shop.lege(vorher);
+    const korb = (await shop.cart.updateLines([])).cart;
+    const davor = shop.stand();
+    shop.log.length = 0;
+    await server.kakaoVorDerKasse({cart: shop.cart, storefront: shop.storefront, env: {}, korb, aktion: laeuft});
+    if (soll) assert.ok(shop.stand().includes(soll), `${laeuft}: ${shop.stand()}`);
+    else assert.deepEqual([shop.stand(), shop.log], [davor, []], `${laeuft} ${JSON.stringify(vorher)}`);
   }
 });
 
