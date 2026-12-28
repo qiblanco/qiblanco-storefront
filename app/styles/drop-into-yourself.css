@@ -1,0 +1,111 @@
+/* /pages/drop-into-yourself (Elina, EL-20261228-bacd699d). Nur diese Route lädt die Datei.
+ * Grundfassung = Handy (max-aspect-ratio 4/5), darunter die breite Fassung. */
+
+/* Der Abschnitt beginnt ganz oben, hinter dem Shop-Kopf. */
+body > main:has(> .diy.diy) {
+  padding-top: 0;
+}
+body > main:has(> .diy.diy)::before {
+  display: none;
+}
+
+.diy {
+  /* Unterkante des Shop-Kopfs, dieselbe Kette wie in app.css. */
+  --diy-kopf: var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, var(--qb-kopf-erstbild, 135px)));
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  color: #1d1d1f;
+}
+
+.diy__bild,
+.diy__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.diy__video {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.diy__video--da {
+  opacity: 1;
+}
+
+.diy .diy__titel {
+  position: absolute;
+  /* 16 % von oben, aber nie unter dem Shop-Kopf. */
+  top: max(16%, calc(var(--diy-kopf) + 16px));
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 24px;
+  color: #1d1d1f;
+  font-family: inherit;
+  /* !important: reset.css setzt h1 unter 750 px shopweit auf 1.75rem !important. */
+  font-size: clamp(40px, 13vw, 88px) !important;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: none;
+}
+
+.diy .diy__knopf {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 48px;
+  margin: 0;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d1d1f;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 48px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.diy .diy__knopf:focus-visible {
+  outline: 2px solid #1d1d1f;
+  outline-offset: 3px;
+}
+
+@media not all and (max-aspect-ratio: 4/5) {
+  .diy {
+    --diy-links: clamp(24px, 7vw, 128px);
+  }
+  .diy .diy__titel {
+    top: max(15%, calc(var(--diy-kopf) + 16px));
+    left: var(--diy-links);
+    right: var(--diy-links);
+    padding: 0;
+    font-size: clamp(44px, 6.4vw, 112px) !important;
+    text-align: left;
+  }
+  .diy .diy__knopf {
+    left: var(--diy-links);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diy__video {
+    transition: none;
+  }
+}
