@@ -523,9 +523,7 @@ async function einzelformLegen({cart, storefront, cartId, zeilen, plan, messung}
     return {ok: true, r: letzte};
   } catch (e) {
     warnen(`Einzelform abgebrochen: ${e?.message || e}`);
-    const davor = await Promise.all(
-      kakaoVon(zeilen).map(async (z) => ({...z, variante: await variante(storefront, z.handle, messung)})),
-    );
+    const davor = kakaoVon(zeilen);
     const soll = [
       ...davor
         .filter((z) => !plan.entfernen.includes(z.id))
@@ -551,6 +549,14 @@ function liegtSet(zeilen, geaendert) {
 
 /** Ein einzelner Ausfall von Shopify zählt während der Aktion nicht. */
 const zweimal = (tu) => tu().catch(tu);
+/** Dieselben Zeilen, jede mit ihrer `variante` (null: nicht auflösbar). */
+const mitVarianten = (storefront, zeilen, messung) =>
+  Promise.all(
+    zeilen.map(async (z) => ({
+      ...z,
+      variante: z.variante ?? (await variante(storefront, z.handle, messung)),
+    })),
+  );
 const kakaoVon = (zeilen) => zeilen.filter((z) => KAKAO_ZEILEN[z.handle]);
 const gleicheZeile = (x, y) => x.handle === y.handle && x.quantity === y.quantity;
 const gleicheForm = (xs, ys) =>
@@ -619,17 +625,20 @@ function kakaoGeteiltPlan(zeilen) {
 
 /**
  * Scheitert ein Umlegen oder bleibt die Antwort aus, zählt, was wirklich liegt:
- * steht `soll` schon, bleibt es, sonst gehen die Zeilen zurück auf `davor`
- * (mit variante). So fehlt keine Packung und keine liegt doppelt.
+ * steht `soll` schon, bleibt es, sonst gehen die Zeilen zurück auf `davor`.
+ * So fehlt keine Packung und keine liegt doppelt.
  * @returns {Promise<{ok: boolean, r: any}>} ok: `soll` liegt
  */
 async function nachAbbruch({cart, storefront, cartId, davor, soll, messung}) {
   const liegen = kakaoVon(await zweimal(() => zeilenLesen(storefront, cartId, messung)));
   if (gleicheForm(soll, liegen)) return {ok: true, r: null};
+  const fehlt = davor.filter((z) => !liegen.some((l) => l.id === z.id && gleicheZeile(l, z)));
   const umkehr = [
-    ...davor
-      .filter((z) => !liegen.some((l) => l.id === z.id && gleicheZeile(l, z)))
-      .map((z) => ({id: z.id, merchandiseId: z.variante.id, quantity: z.quantity})),
+    ...(await mitVarianten(storefront, fehlt, messung)).map((z) => ({
+      id: z.id,
+      merchandiseId: z.variante.id,
+      quantity: z.quantity,
+    })),
     ...liegen.filter((l) => !davor.some((z) => z.id === l.id)).map(({id}) => ({id, quantity: 0})),
   ];
   if (!umkehr.length) return {ok: false, r: null};
@@ -645,10 +654,11 @@ async function nachAbbruch({cart, storefront, cartId, davor, soll, messung}) {
  * Legt die Kakao-Zeilen auf genau die Zeilen `soll`, je {handle, quantity,
  * variante}: vorhandene an Ort in EINER Mutation, danach fehlende als neue
  * Zeile (die fehlen nur, wenn keine Zeile entfällt). Scheitert ein Schritt,
- * entscheidet nachAbbruch.
+ * entscheidet nachAbbruch; liegt danach nicht `soll`, folgt genau ein zweiter
+ * Versuch an den frisch gelesenen Zeilen.
  * @returns {Promise<{ok: boolean, r: any}>} r: letzte Antwort, null ohne Mutation
  */
-async function zeilenUmlegen({cart, storefront, cartId, kakao, soll, messung}) {
+async function zeilenUmlegen({cart, storefront, cartId, kakao, soll, messung, nochmal = true}) {
   const frei = [...kakao];
   const nimm = (pruefe) => {
     const i = frei.findIndex(pruefe);
@@ -673,17 +683,24 @@ async function zeilenUmlegen({cart, storefront, cartId, kakao, soll, messung}) {
     r = antwort;
   };
   try {
-    await mutiere('updateLines', [...bewegt.map(({s, zeile}) => auf(zeile.id, s)), ...frei.map(weg)]);
-    await mutiere(
-      'addLines',
-      anlegen.map(({s}) => ({merchandiseId: s.variante.id, quantity: s.quantity})),
-    );
+    const schritte = [
+      ['updateLines', [...bewegt.map(({s, zeile}) => auf(zeile.id, s)), ...frei.map(weg)]],
+      ['addLines', anlegen.map(({s}) => ({merchandiseId: s.variante.id, quantity: s.quantity}))],
+    ];
+    // Nur Create: die Reihenfolge wie ohne Aktion.
+    if (!soll.some((z) => KAKAO_ZEILEN[z.handle].awake)) schritte.reverse();
+    for (const schritt of schritte) await mutiere(...schritt);
     return {ok: true, r};
   } catch (e) {
     warnen(`Zeilen umlegen gescheitert: ${e?.message || e}`);
   }
   const u = await nachAbbruch({cart, storefront, cartId, davor: kakao, soll, messung});
-  return {ok: u.ok, r: u.r ?? r};
+  r = u.r ?? r;
+  if (u.ok || !nochmal) return {ok: u.ok, r};
+  const liegen = kakaoVon(await zweimal(() => zeilenLesen(storefront, cartId, messung)));
+  const neu = {cart, storefront, cartId, kakao: liegen, soll, messung, nochmal: false};
+  const zweiter = await zeilenUmlegen(neu);
+  return {ok: zweiter.ok, r: zweiter.r ?? r};
 }
 
 /**
@@ -766,7 +783,8 @@ async function geteiltLegen({cart, storefront, cartId, zeilen, mitCode, messung}
     bleibt = gemischt;
   }
   if (bleibt && (await lege(bleibt))) return {liegt: true, r};
-  await lege(davor);
+  // Ist davon etwas ausverkauft, bleibt das gemischte Set (2+2 213 statt 244 €).
+  if (!(await lege(davor))) await lege(gemischt);
   return {liegt: false, r};
 }
 
@@ -912,8 +930,9 @@ export async function legeKakaoSetZeile({
 
   let neu = result;
   try {
-    const lies = () => korbNach(storefront, result, messung);
-    const korb = await (aktion === true ? zweimal(lies) : lies());
+    const sicher = aktion === true ? zweimal : (tu) => tu();
+    const lies = () => sicher(() => korbLesen(storefront, cartId, messung));
+    const korb = await sicher(() => korbNach(storefront, result, messung));
     let {zeilen} = korb;
     let einzelweg = einzelwegCodes(korb.codes).length > 0;
     const mitCode = korb.codes.some((c) => c?.code);
@@ -944,7 +963,7 @@ export async function legeKakaoSetZeile({
     // Aktion: steht die Normalform schon als Set ab 4 Packungen, geht auch es
     // über die Einzelpackungen. Verglichen wird, was der Warenkorb kostet. Mit
     // Code hängt das auch an der übrigen Ware, also bei jeder Zeilen-Aktion.
-    let liegendCent;
+    let liegend;
     const beruehrt = liegtSet(zeilen, codeAktion ? null : geaendert || []);
     // Gerade gelegt hat es noch keine id in `geaendert`, nur seine Variante.
     const gelegt =
@@ -954,7 +973,13 @@ export async function legeKakaoSetZeile({
         geaendert && zeilen.filter((z) => geaendert.some((g) => g?.merchandiseId === z.varianteId)),
       );
     if (!plan && aktion === true && (beruehrt || gelegt || (mitCode && liegtSet(zeilen)))) {
-      liegendCent = (await korbLesen(storefront, cartId, messung)).summeCent;
+      // Kann das Set billiger sein, muss es auflösbar sein, sonst käme es nicht
+      // zurück. Ohne Code und mit höchstens 1 Create ist es das nie.
+      if (mitCode || kakaoGeteiltPlan(zeilen)) {
+        const sets = await mitVarianten(storefront, kakaoVon(zeilen), messung);
+        if (!sets.every((z) => z.variante)) return neu;
+      }
+      liegend = await lies();
       plan = nurEinzelform(zeilen);
     }
     if (!plan) return neu;
@@ -984,23 +1009,32 @@ export async function legeKakaoSetZeile({
     if (plan.einzelform.length || plan.entfernen.length || plan.hinzu.length) {
       const s1 = await einzelformLegen({cart, storefront, cartId, zeilen, plan, messung});
       neu = s1.r ?? neu;
+      if (!s1.ok && liegend) {
+        // Aktion: liegt das Set noch, genau ein zweiter Versuch, frisch gelesen.
+        zeilen = (await lies()).zeilen;
+        const nochmal = liegtSet(zeilen) && nurEinzelform(zeilen);
+        if (!nochmal) return neu;
+        const s2 = await einzelformLegen({cart, storefront, cartId, zeilen, plan: nochmal, messung});
+        neu = s2.r ?? neu;
+        s1.ok = s2.ok;
+      }
       if (!s1.ok) return neu;
       if (einzelweg) {
-        const danach = await korbNach(storefront, neu, messung);
+        const danach = await sicher(() => korbNach(storefront, neu, messung));
         if (einzelwegGilt(danach.codes)) return neu;
         zeilen = danach.zeilen;
         if (await teile()) return neu;
         plan = kakaoZeilenPlan(zeilen);
         if (!plan?.kandidat) return neu;
-      } else if (liegendCent !== undefined) {
-        const einzeln = await korbLesen(storefront, cartId, messung);
-        mehrCent = liegendCent - einzeln.summeCent;
+      } else if (liegend) {
+        const einzeln = await lies();
+        mehrCent = liegend.summeCent - einzeln.summeCent;
         zeilen = einzeln.zeilen;
         plan = kakaoZeilenPlan(zeilen);
         if (!plan?.kandidat) return neu;
       } else {
         if (!plan.kandidat) return neu;
-        zeilen = await zeilenNach(storefront, neu, messung);
+        zeilen = await sicher(() => zeilenNach(storefront, neu, messung));
       }
     }
 
@@ -1069,8 +1103,10 @@ export async function legeKakaoSetZeile({
       : null;
     let schutz = angaben ? aktionsSchutz(angaben) : {ok: false, grund: 'waehrung'};
     // Ein Set, dessen Menge der Kunde nicht geändert hat, kommt zurück, wenn es
-    // nicht teurer ist, auch wo der Preisschutz es nicht neu legen würde.
-    if (!beruehrt && mehrCent <= 0) schutz = {ok: true, grund: 'lag_schon'};
+    // nicht teurer ist, auch wo der Preisschutz es nicht neu legen würde
+    // (umgerechnete Preise). Galt auf ihm ein Code, dann auch nach einer Änderung.
+    const lagSchon = !beruehrt || liegend?.codes.some((c) => c.applicable);
+    if (lagSchon && mehrCent <= 0) schutz = {ok: true, grund: 'lag_schon'};
     if (!schutz.ok) {
       warnen(
         `${benannt} ${setCent / 100} gegen Einzelzeile ${zeileCent / 100} ${waehrung} - ` +
@@ -1081,10 +1117,29 @@ export async function legeKakaoSetZeile({
 
     // Zieht der Code auf dem Set wirklich ab? Das zeigt nur die Summe davor
     // und danach (Kopf der Datei). Beim liegenden Set ist sie schon gemessen.
-    const nachmessen = aktion === true && mitCode && mehrCent === undefined;
-    const davorCent = nachmessen
-      ? (await korbLesen(storefront, cartId, messung)).summeCent
-      : undefined;
+    // Ist die Einzelpackung nicht zu haben, gäbe es keinen Rückweg: kein Versuch.
+    if (aktion === true && mitCode) {
+      const messen = mehrCent === undefined;
+      let einzeln = einzelZeilen;
+      if (messen && liegtSet(sets)) {
+        einzeln = await mitVarianten(storefront, einzeln, messung);
+        if (!einzeln.every((z) => z.variante?.availableForSale)) return neu;
+      }
+      const lege = async (kakao, soll) => {
+        const u = await zeilenUmlegen({cart, storefront, cartId, kakao, soll, messung});
+        neu = u.r ?? neu;
+        return u.ok;
+      };
+      const davorCent = messen ? (await lies()).summeCent : undefined;
+      if (!(await lege(einzeln, sets)) || !messen) return neu;
+      const danach = await lies();
+      const mehr = danach.summeCent - davorCent;
+      if (!aktionsSchutz({...angaben, mehrCent: mehr}).ok) {
+        warnen(`${benannt}: Code zieht nicht ab, ${mehr / 100} ${waehrung} teurer - Einzelpackung`);
+        await lege(kakaoVon(danach.zeilen), await mitVarianten(storefront, einzeln, messung));
+      }
+      return neu;
+    }
 
     // Einzelzeile i wird an Ort Set-Zeile i; übrige Einzelzeilen fallen weg,
     // übrige Set-Zeilen werden vorher angelegt.
@@ -1133,24 +1188,7 @@ export async function legeKakaoSetZeile({
       }
       return neu;
     }
-    neu = r;
-    if (nachmessen) {
-      const danach = await zweimal(() => korbLesen(storefront, cartId, messung));
-      const mehr = danach.summeCent - davorCent;
-      if (!aktionsSchutz({...angaben, mehrCent: mehr}).ok) {
-        warnen(`${benannt}: Code zieht nicht ab, ${mehr / 100} ${waehrung} teurer - Einzelpackung`);
-        const einzeln = await einzelformLegen({
-          cart,
-          storefront,
-          cartId,
-          zeilen: danach.zeilen,
-          plan: nurEinzelform(danach.zeilen),
-          messung,
-        });
-        neu = einzeln.r ?? neu;
-      }
-    }
-    return neu;
+    return r;
   } catch (e) {
     warnen(`Lesefehler, Warenkorb unverändert: ${e?.message || e}`);
     return neu;
