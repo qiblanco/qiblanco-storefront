@@ -64,12 +64,13 @@ const A = KAKAO_EINZEL.awake;
 const C = KAKAO_EINZEL.create;
 const FREMD = 'crystal-cacao-angebot';
 const ANDERES = 'qibracelet-gold';
-const WAEHRUNG = {DE: 'EUR', AT: 'EUR', CH: 'CHF', US: 'USD'};
+const WAEHRUNG = {DE: 'EUR', AT: 'EUR', CH: 'CHF', US: 'USD', SE: 'SEK'};
 const EINZEL_CENT = {
   DE: {awake: 7600, create: 7600},
   AT: {awake: 7600, create: 7600},
   CH: {awake: 7800, create: 7700},
   US: {awake: 9900, create: 9900},
+  SE: {awake: 83300, create: 83300},
 };
 const CODE = 'PARTNER10';
 // Einzelweg-Code: 36 € je Einzelpackung, auf Sets greift er nicht (ROBINKAKAO live).
@@ -97,6 +98,7 @@ function preisCent(handle, land) {
   if (n >= 4) {
     if (land === 'CH') return KAKAO_FESTBETRAG_CENT.CH.CHF[`${je.awake}+${je.create}`];
     if (land === 'US') return KAKAO_FESTBETRAG_CENT.US.USD[n];
+    if (land === 'SE' && n === 7) return 407400; // 1+6, umgerechnet, live gelesen
     return KAKAO_FESTBETRAG_CENT.DE.EUR[n];
   }
   // Create-Sets in Euro wie live gelesen (28.12.2026).
@@ -280,6 +282,7 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
       if (!korb) return this.create({lines});
       log.push('M:add');
       const ab = stoerung.addScheitertAb;
+      if (stoerung.addWirft) throw new Error('Netz weg');
       if ((stoerung.addScheitert && stoerung.addScheitert-- > 0) || (ab && nur(log, 'M:add').length >= ab)) {
         return antwort({message: 'Fehler', code: 'INVALID'});
       }
@@ -1102,6 +1105,7 @@ test('Störung mittendrin verliert keine Packung (Aktion mit unwirksamem Code, �
     ...[1, 2, 3, 4].map((ab) => ({zeilenWirftAb: ab})),
     ...[1, 2, 3].map((n) => ({updateScheitert: n})),
     {addScheitertAb: 1, leseNachAdd: true},
+    {addWirft: true},
   ];
   for (const stoerung of stoerungen) {
     // Ohne Aktion verliert „+“ auf ein gemischtes 3er-Set auch keine Packung.
@@ -1115,6 +1119,14 @@ test('Störung mittendrin verliert keine Packung (Aktion mit unwirksamem Code, �
         assert.deepEqual(packungen(l[laden].shop), [4, 2], `${laden} ${JSON.stringify(stoerung)}: ${l[laden].stand}`);
       }
     }
+  }
+});
+
+test('Aktion mit totem Code: ein Set, das der Kunde nicht angefasst hat, wird nicht teurer (Schweden)', async () => {
+  const vorher = [['bundle-1x-awake-6x-create', 1]];
+  const l = await beide({special: true, land: 'SE', codes: [TOT], vorher, art: 'LinesAdd', eingabe: {lines: [{merchandiseId: vid(ANDERES), quantity: 1}]}, stoerung: {aktionCent: 0, codeTot: true}});
+  for (const laden of ['qiblanco', 'kakao']) {
+    assert.deepEqual(l[laden].stand.map((z) => z.split(' = ')[0]), ['bundle-1x-awake-6x-create x1', `${ANDERES} x1`], laden);
   }
 });
 
@@ -1174,6 +1186,7 @@ test('Vor der Kasse: ein Korb von vor dem Aktionswechsel bekommt die Form, die j
     [geteilte, false, 'bundle-2x-awake-2x-create x1 = 21300 EUR'],
     [gemischte, true, 'mengenrabatt-2x x1 = 12200 EUR'],
     [geteilte, true, null],
+    [[[A, 2], [C, 2]], true, 'mengenrabatt-2x x1 = 12200 EUR'],
     [gemischte, false, null],
     [[[A, 4]], true, null],
     [[['bundle-4x-awake', 1]], true, `${A} x4 = 15600 EUR`],
