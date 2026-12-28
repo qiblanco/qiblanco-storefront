@@ -158,3 +158,11 @@ test('TikTok-App-Seite und alle Rechtstexte /policies/* bleiben für jedes Land 
     assert.equal(ent(req(p, {land: 'US'})).art, 'weiter', p);
   }
 });
+
+test('Annas Ticketseite /pages/seelengespraech bleibt für jedes Land im DE-Shop (Christian 28.12.2026)', () => {
+  for (const p of ['/pages/seelengespraech', '/pages/seelengespraech/', '/products/seelengespraech']) {
+    for (const l of ['US', 'TH', 'GB']) {
+      assert.equal(ent(req(p, {land: l})).art, 'bleiben', `${p} ${l}`);
+    }
+  }
+});

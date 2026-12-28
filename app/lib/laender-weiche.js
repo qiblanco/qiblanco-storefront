@@ -152,9 +152,14 @@ function cookieWert(cookieKopf, name) {
  * qiblanco.com erreichbar sein, sonst landen sie auf der US-Startseite bzw.
  * den US-Fassungen. Die Rechtstexte deckt seit dem GO (EL-20261122-1e6241de)
  * das Präfix '/policies/' in NIE_PRAEFIXE ab. Rückweg: Eintrag entfernen.
+ * Ticketseite von Anna Bauer (Christian 28.12.2026, nur deutscher Shop): Anna
+ * gibt den Link selbst weiter, auch außerhalb Europas. Ohne den Eintrag landet
+ * er dort auf der US-Startseite.
  */
 export const NIE_PFADE = new Set([
   '/pages/app',
+  '/pages/seelengespraech',
+  '/products/seelengespraech',
 ]);
 
 function istSeitenPfad(pfad) {
