@@ -564,16 +564,16 @@ const gleicheForm = (xs, ys) =>
 async function nachAbbruch({cart, storefront, cartId, davor, soll, messung}) {
   const liegen = kakaoVon(await zweimal(() => zeilenLesen(storefront, cartId, messung)));
   if (gleicheForm(soll, liegen)) return {ok: true, r: null};
-  const zurueck = [
+  const umkehr = [
     ...davor
       .filter((z) => !liegen.some((l) => l.id === z.id && gleicheZeile(l, z)))
       .map((z) => ({id: z.id, merchandiseId: z.variante.id, quantity: z.quantity})),
     ...liegen.filter((l) => !davor.some((z) => z.id === l.id)).map(({id}) => ({id, quantity: 0})),
   ];
-  if (!zurueck.length) return {ok: false, r: null};
+  if (!umkehr.length) return {ok: false, r: null};
   return zweimal(async () => {
     zaehle(messung, 'mutationen');
-    const r = await cart.updateLines(zurueck, {cartId});
+    const r = await cart.updateLines(umkehr, {cartId});
     if (gescheitert(r)) throw new Error(JSON.stringify(r?.errors || r?.userErrors || []));
     return {ok: false, r};
   });
