@@ -137,7 +137,13 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
       }
       if (q.includes('KakaoSetZeilen(')) {
         log.push('Q:zeilen');
-        return {cart: korb ? {discountCodes: codes(), lines: {nodes: knoten()}} : null};
+        if (stoerung.zeilenWirftAb && nur(log, 'Q:zeilen').length >= stoerung.zeilenWirftAb) {
+          throw new Error('Netz weg');
+        }
+        if (!korb) return {cart: null};
+        const summe = zeilenKosten().reduce((x, z) => x + z.total, 0);
+        const cost = {totalAmount: {amount: (summe / 100).toFixed(2)}};
+        return {cart: {cost, discountCodes: codes(), lines: {nodes: knoten()}}};
       }
       throw new Error(`unbekannte Abfrage ${q.slice(0, 60)}`);
     },
@@ -174,6 +180,20 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
         const brutto = preisCent(z.handle, korb.land) * z.quantity;
         const ew = istEinzel(z.handle) ? EW_ABZUG_CENT * z.quantity : 0;
         return {z, brutto, auto: 0, code: 0, ew, total: brutto - ew};
+      });
+    }
+    // Aktion auf Awake (Weihnachtsspecial): Shopify nimmt EINE Automatik für den
+    // Korb, die mit dem größeren Nachlass (gemessen 22.12.2026: 2 Awake +
+    // 1 Create = 154 €, also Create ohne Mengenrabatt).
+    const summe = (f) => korb.zeilen.reduce((s, z) => s + f(z), 0);
+    const roh = (z) => preisCent(z.handle, korb.land) * z.quantity;
+    const abAktion = (z) => (stoerung.aktionCent && z.handle === A ? stoerung.aktionCent * z.quantity : 0);
+    const einzelMenge = summe((z) => (traegtAutomatik(z.handle) ? z.quantity : 0));
+    if (summe(abAktion) > summe((z) => (traegtAutomatik(z.handle) ? Math.round(roh(z) * satz(einzelMenge)) : 0))) {
+      return korb.zeilen.map((z) => {
+        const auto = abAktion(z);
+        const code = korb.code && !auto && !istEinzel(z.handle) && KAKAO_ZEILEN[z.handle] ? Math.round(roh(z) * 0.1) : 0;
+        return {z, brutto: roh(z), auto, code, total: roh(z) - auto - code};
       });
     }
     const einzelN = korb.zeilen
@@ -244,7 +264,8 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
     async addLines(lines) {
       if (!korb) return this.create({lines});
       log.push('M:add');
-      if (stoerung.addScheitert && stoerung.addScheitert-- > 0) {
+      const ab = stoerung.addScheitertAb;
+      if ((stoerung.addScheitert && stoerung.addScheitert-- > 0) || (ab && nur(log, 'M:add').length >= ab)) {
         return antwort({message: 'Fehler', code: 'INVALID'});
       }
       return antwort(anlegen(lines));
@@ -309,7 +330,7 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
 }
 
 // Die Warenkorb-Action, wie sie die zwei Läden rufen.
-async function aktion(shop, {laden, art, inputs, env = {}}) {
+async function aktion(shop, {laden, art, inputs, env = {}, special = false}) {
   const {cart, storefront} = shop;
   const messung = {};
   const neu = laden === 'kakao';
@@ -320,7 +341,7 @@ async function aktion(shop, {laden, art, inputs, env = {}}) {
     result = await cart.addLines(inputs.lines);
   } else if (art === 'LinesUpdate') {
     const direkt = neu
-      ? await server.kakaoStepperDirekt({storefront, inputs, cart, env, messung})
+      ? await server.kakaoStepperDirekt({storefront, inputs, cart, env, messung, aktion: special})
       : null;
     result =
       direkt ??
@@ -328,7 +349,7 @@ async function aktion(shop, {laden, art, inputs, env = {}}) {
         await kakaoPackungenEingabe({storefront, inputs, cart, ...(neu ? {messung} : {})}),
       ));
   } else if (art === 'DiscountCodesUpdate') {
-    codeWirkt = await server.kakaoCodeAktionWirkt({cart, storefront, codes: inputs.codes});
+    codeWirkt = await server.kakaoCodeAktionWirkt({cart, storefront, codes: inputs.codes, aktion: special});
     result = await cart.updateDiscountCodes(inputs.codes);
   } else {
     result = await cart.removeLines(inputs.lineIds);
@@ -340,6 +361,8 @@ async function aktion(shop, {laden, art, inputs, env = {}}) {
     action: art,
     result,
     codeWirkt,
+    aktion: special,
+    geaendert: inputs.lines,
     ...(neu ? {direkt: true, messung} : {}),
   });
   return {result, messung};
@@ -358,13 +381,13 @@ function stepper(shop, handle, packungen) {
 }
 
 /** Beide Läden, gleiche Ausgangslage, gleiche Aktion. */
-async function beide({land = 'DE', vorher = [], code = false, codes, korbLand, art, eingabe, env, stoerung}) {
+async function beide({land = 'DE', vorher = [], code = false, codes, korbLand, art, eingabe, env, stoerung, special}) {
   const laeufe = {};
   for (const laden of ['qiblanco', 'kakao']) {
     const shop = fakeShop({land, mitZeilen: laden === 'kakao', stoerung: stoerung && {...stoerung}});
     if (vorher.length || korbLand) shop.lege(vorher, {code, codes, korbLand});
     const inputs = typeof eingabe === 'function' ? eingabe(shop) : eingabe;
-    const {result, messung} = await aktion(shop, {laden, art, inputs, env});
+    const {result, messung} = await aktion(shop, {laden, art, inputs, env, special});
     laeufe[laden] = {shop, result, messung, log: shop.log, stand: shop.stand()};
   }
   return laeufe;
@@ -941,4 +964,143 @@ test('BF-Deal D: Stepper ohne BF-Merkmal nimmt den Packungsweg wie bisher', asyn
   assert.equal(lines.length, 1);
   assert.equal(lines[0].quantity, 3);
   assert.ok(lines[0].merchandiseId.endsWith('crystal-cacao-awake'));
+});
+
+// --- Aktion auf der Einzelpackung (Weihnachtsspecial Awake, 22.12.2026) ------
+// Echter Kundenweg vorher: 3 Awake 117 €, ein Klick auf „+“ -> Set 4x für 213 €.
+
+const SPECIAL = {special: true, stoerung: {aktionCent: 3700}};
+
+test('Aktion: 3 Awake, Stepper auf 4 und 5 -> Einzelpackungen zum Aktionspreis, beide Läden', async () => {
+  for (const [menge, cent] of [[4, 15600], [5, 19500], [8, 31200]]) {
+    const l = await beide({...SPECIAL, vorher: [[A, 3]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: menge}]})});
+    for (const laden of ['qiblanco', 'kakao']) {
+      assert.deepEqual(l[laden].stand, [`${A} x${menge} = ${cent} EUR`], laden);
+    }
+  }
+});
+
+test('Aktion: altes 4er-Set im Kakao-Laden, Stepper auf 5 -> Einzelpackungen', async () => {
+  const l = await beide({...SPECIAL, vorher: [['bundle-4x-awake', 1]], art: 'LinesUpdate', eingabe: (s) => stepper(s, 'bundle-4x-awake', 5)});
+  assert.deepEqual(l.kakao.stand, [`${A} x5 = 19500 EUR`]);
+  assert.deepEqual(l.qiblanco.stand, l.kakao.stand);
+});
+
+test('Aktion: gemischt gewinnt der billigere Weg, nie teurer als der Einzelweg plus Rundung', async () => {
+  for (const [awake, create, soll] of [
+    [4, 1, [`${A} x4 = 15600 EUR`, `${C} x1 = 7600 EUR`]], // 232 statt 266
+    [3, 1, [`${A} x3 = 11700 EUR`, `${C} x1 = 7600 EUR`]], // 193 statt 213
+    [2, 2, ['bundle-2x-awake-2x-create x1 = 21300 EUR']], // Einzelweg 212,80 (30 %)
+    [2, 3, ['bundle-2x-awake-3x-create x1 = 26600 EUR']], // live gemessen 266 €
+    [0, 4, ['bundle-4x-create x1 = 21300 EUR']], // reiner Create-Korb unverändert
+  ]) {
+    const lines = [[A, awake], [C, create]].filter(([, n]) => n).map(([h, quantity]) => ({merchandiseId: vid(h), quantity}));
+    const l = await beide({...SPECIAL, art: 'LinesAdd', eingabe: {lines}});
+    assert.deepEqual(l.kakao.stand, soll, `${awake}+${create}`);
+    assert.deepEqual(l.qiblanco.stand, soll, `${awake}+${create}`);
+  }
+});
+
+test('Aktion: Festbeträge ohne laufenden Rabatt im Markt bleiben (DE, CH, US, jede Mischung 4 bis 10)', async () => {
+  for (const land of ['DE', 'CH', 'US']) {
+    for (let n = 4; n <= 10; n += 1) {
+      for (let awake = 0; awake <= n; awake += 1) {
+        const lines = [[A, awake], [C, n - awake]].filter(([, m]) => m).map(([h, quantity]) => ({merchandiseId: vid(h), quantity}));
+        const mit = await beide({land, special: true, art: 'LinesAdd', eingabe: {lines}});
+        const ohne = await beide({land, art: 'LinesAdd', eingabe: {lines}});
+        assert.deepEqual(mit.kakao.stand, ohne.kakao.stand, `${land} ${awake}+${n - awake}`);
+        assert.deepEqual(mit.qiblanco.stand, ohne.qiblanco.stand, `${land} ${awake}+${n - awake}`);
+      }
+    }
+  }
+});
+
+test('Aktion mit Partnercode: das Set bleibt, wo es mit Code billiger ist, egal ob der Code vorher oder nachher kommt', async () => {
+  const korb = (a, c) => [[A, a], [C, c]].filter(([, n]) => n);
+  for (const [a, c, mitSet] of [
+    [4, 2, true], // 303,05 mit Code gegen 308
+    [5, 3, true], // 404,70 gegen 423
+    [4, 0, false], // 202,35 gegen 156
+    [3, 1, false], // 202,35 gegen 193
+    [5, 2, false], // 353,40 gegen 347
+  ]) {
+    const vorher = await beide({...SPECIAL, vorher: korb(a - 1, c), code: true, art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
+    const nachher = await beide({...SPECIAL, vorher: korb(a, c), art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+    for (const laden of ['qiblanco', 'kakao']) {
+      for (const [wann, l] of [['vorher', vorher], ['nachher', nachher]]) {
+        const sets = l[laden].stand.some((z) => z.startsWith('bundle-'));
+        assert.equal(sets, mitSet, `${laden} ${a}+${c} Code ${wann}: ${l[laden].stand}`);
+      }
+    }
+  }
+});
+
+// Der Challenger-Befund vom 23.12.2026: jeder Code-Text galt als 5 % Nachlass.
+const TOT = 'ZZUNGUELTIG77';
+const einzeln = (a, c) => [`${A} x${a} = ${a * 3900} EUR`, `${C} x${c} = ${c * 7600} EUR`];
+const korbAus = (a, c) => [[A, a], [C, c]];
+const beideStehen = (l, soll, was) => {
+  for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(l[laden].stand, soll, `${laden} ${was}`);
+};
+
+test('Aktion mit unwirksamem Code: Einzelpackungen wie ohne Code, egal ob der Code vorher oder nachher kommt', async () => {
+  for (const [a, c, cent] of [[4, 2, 30800], [5, 3, 42300], [6, 3, 46200], [7, 4, 57700], [8, 4, 61600]]) {
+    assert.equal(a * 3900 + c * 7600, cent);
+    const vorher = await beide({...SPECIAL, vorher: korbAus(a - 1, c), codes: [TOT], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: a}]})});
+    const nachher = await beide({...SPECIAL, vorher: korbAus(a, c), art: 'DiscountCodesUpdate', eingabe: {codes: [TOT]}});
+    beideStehen(vorher, einzeln(a, c), `${a}+${c} Code vorher`);
+    beideStehen(nachher, einzeln(a, c), `${a}+${c} Code nachher`);
+  }
+});
+
+test('Aktion: Code entfernt oder gegen einen unwirksamen getauscht -> das Set geht zurück auf Einzelpackungen', async () => {
+  const set = [['bundle-4x-awake-2x-create', 1]];
+  for (const codes of [[], [TOT]]) {
+    const l = await beide({...SPECIAL, vorher: set, code: true, art: 'DiscountCodesUpdate', eingabe: {codes}});
+    beideStehen(l, einzeln(4, 2), JSON.stringify(codes));
+  }
+  const bleibt = await beide({...SPECIAL, vorher: set, art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+  beideStehen(bleibt, ['bundle-4x-awake-2x-create x1 = 28710 EUR'], 'wirksamer Code');
+});
+
+test('Aktion: „+“ auf ein liegendes 4er-Set gibt 8 Einzelpackungen, eine andere Zeile lässt das Set liegen', async () => {
+  const plus = await beide({...SPECIAL, vorher: [['bundle-4x-awake', 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile('bundle-4x-awake').id, quantity: 2}]})});
+  beideStehen(plus, [`${A} x8 = 31200 EUR`], 'plus');
+  const andere = await beide({...SPECIAL, vorher: [['bundle-4x-awake', 1], [ANDERES, 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(ANDERES).id, quantity: 2}]})});
+  beideStehen(andere, ['bundle-4x-awake x1 = 21300 EUR', `${ANDERES} x2 = 6000 EUR`], 'andere Zeile');
+  for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(nur(andere[laden].log, 'M:'), ['M:update'], laden);
+  const create = await beide({...SPECIAL, vorher: [['bundle-4x-create', 1]], art: 'DiscountCodesUpdate', eingabe: {codes: [TOT]}});
+  for (const laden of ['qiblanco', 'kakao']) assert.deepEqual(nur(create[laden].log, 'M:'), ['M:code'], laden);
+});
+
+test('Störung mittendrin verliert keine Packung (Aktion mit unwirksamem Code, „+“ ohne Aktion)', async () => {
+  const packungen = (shop) =>
+    Object.keys(KAKAO_ZEILEN).reduce((s, h) => {
+      const z = shop.zeile(h);
+      return z ? [s[0] + KAKAO_ZEILEN[h].awake * z.quantity, s[1] + KAKAO_ZEILEN[h].create * z.quantity] : s;
+    }, [0, 0]);
+  const stoerungen = [
+    ...[1, 2, 3].map((ab) => ({addScheitertAb: ab})),
+    ...[1, 2, 3, 4].map((ab) => ({zeilenWirftAb: ab})),
+    ...[1, 2, 3].map((n) => ({updateScheitert: n})),
+  ];
+  for (const stoerung of stoerungen) {
+    // Ohne Aktion verliert „+“ auf ein gemischtes 3er-Set auch keine Packung.
+    const ohne = await beide({stoerung, vorher: [['bundle-2x-awake-1x-create', 1]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile('bundle-2x-awake-1x-create').id, quantity: 2}]})});
+    for (const laden of ['qiblanco', 'kakao']) {
+      if (!stoerung.updateScheitert) assert.deepEqual(packungen(ohne[laden].shop), [4, 2], `${laden} ohne Aktion ${JSON.stringify(stoerung)}`);
+    }
+    for (const [vorher, code] of [[korbAus(4, 2), false], [[['bundle-4x-awake-2x-create', 1]], true]]) {
+      const l = await beide({special: true, stoerung: {aktionCent: 3700, ...stoerung}, vorher, code, art: 'DiscountCodesUpdate', eingabe: {codes: [TOT]}});
+      for (const laden of ['qiblanco', 'kakao']) {
+        assert.deepEqual(packungen(l[laden].shop), [4, 2], `${laden} ${JSON.stringify(stoerung)}: ${l[laden].stand}`);
+      }
+    }
+  }
+});
+
+test('Nach der Aktion: Einzelpackungen im Korb werden bei der nächsten Aktion wieder das Set', async () => {
+  const l = await beide({vorher: [[A, 3]], art: 'LinesUpdate', eingabe: (s) => ({lines: [{id: s.zeile(A).id, quantity: 4}]})});
+  assert.deepEqual(l.kakao.stand, ['bundle-4x-awake x1 = 21300 EUR']);
+  assert.deepEqual(l.qiblanco.stand, l.kakao.stand);
 });
