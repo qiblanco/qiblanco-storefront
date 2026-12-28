@@ -579,3 +579,16 @@ test('Einwilligungsleiste: Anna steht ganz über dem offenen Hinweis, Desktop un
   // Geschlossen hat die Leiste kein Rechteck: kein Hub.
   assert.equal(lib.chatHub({ruhe: desktopKugel, leisten: [r(0, 0, 0, 0)], fensterHoehe: 900, angedockt: false}), 0);
 });
+
+test('der offene Chat endet über dem offenen Einwilligungshinweis', async () => {
+  const {hinweisKuerzung} = await import('../app/lib/kaufknopf-chat.js');
+  const hinweis = r(0, 831, 1440, 900);
+  const fall = {offen: true, hinweis, fensterHoehe: 900, an: true};
+  assert.equal(hinweisKuerzung(fall), 69);
+  assert.equal(hinweisKuerzung({...fall, offen: false}), 0, 'geschlossen: nichts kürzen');
+  assert.equal(hinweisKuerzung({...fall, hinweis: null}), 0, 'kein Hinweis: volle Höhe');
+  assert.equal(hinweisKuerzung({...fall, an: false}), 0, 'Rückweg');
+  // Handy hoch: Blatt ab y 582 von 844; Handy quer: zu wenig Platz, unverändert.
+  assert.equal(hinweisKuerzung({...fall, hinweis: r(0, 582, 390, 844), fensterHoehe: 844}), 262);
+  assert.equal(hinweisKuerzung({...fall, hinweis: r(0, 240, 844, 390), fensterHoehe: 390}), 0);
+});

@@ -283,6 +283,27 @@ export const EINWILLIGUNG_LEISTE_SELEKTOR = '#qb-einwilligung:not([hidden])';
 /** Das Attribut, das public/qb-einwilligung.js bei offener Leiste an <html> setzt. */
 export const EINWILLIGUNG_OFFEN_ATTRIBUT = 'data-qb-einwilligung-offen';
 
+/**
+ * DER OFFENE CHAT ENDET ÜBER DEM HINWEIS (28.12.2026). Gemessen am Zweig vom
+ * 02.12.: Anna offen [920,0 520x900], ihre Eingabezeile (y 870) lag hinter den
+ * Knöpfen des Hinweises (ab y 831). Seit die Kugel bei offenem Hinweis
+ * erreichbar ist, öffnet man den Chat auch in diesem Zustand; dann darf die
+ * Zeile, in die man schreibt, nicht verdeckt sein. app.css kürzt den Rahmen um
+ * diese Höhe, solange beide offen sind.
+ */
+export const HINWEIS_KUERZT_ATTRIBUT = 'data-chat-ueber-hinweis';
+export const HINWEIS_HOEHE_VARIABLE = '--qb-chat-hinweis-hoehe';
+/** Bliebe weniger Platz (Handy quer), bleibt der Chat, wie er ist. */
+export const CHAT_MIN_HOEHE_PX = 320;
+
+/** Um wie viel px der offene Chat unten kürzer wird; 0 = unverändert. */
+export function hinweisKuerzung({offen, hinweis, fensterHoehe, an = EINWILLIGUNG_HEBT_AN}) {
+  if (!an || !offen || !hinweis) return 0;
+  if (!(hinweis.bottom > hinweis.top && hinweis.right > hinweis.left)) return 0;
+  if (hinweis.top >= fensterHoehe || hinweis.top < CHAT_MIN_HOEHE_PX) return 0;
+  return Math.ceil(fensterHoehe - hinweis.top);
+}
+
 /** Am <html>: das Widget steht verschoben. Die Strecke trägt HUB_VARIABLE. */
 export const HUB_ATTRIBUT = 'data-chat-rutscht';
 export const HUB_VARIABLE = '--qb-chat-hub';
