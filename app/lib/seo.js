@@ -570,6 +570,16 @@ export const NICHT_INDEXIERBARE_SEITEN_DEF = [
       'Forschungsverständnis in drei Stufen, bis zu Christians Freigabe unsichtbar und unverlinkt; ohne interne Verlinkung wäre die Sitemap ihr einziger Discovery-Pfad. noindex in der eigenen Route',
     seit: '2026-09-24',
   },
+  // Neu 2026-12-28 (Christian: „der Link ist nicht gelistet, sondern verteilt Anna nur“). Bleibt dauerhaft 'vorab':
+  // unverlinkt, nicht in der Sitemap, nicht auf /pages/uebersicht. Das Ticket-Produkt trägt denselben Handle.
+  {
+    handle: 'seelengespraech',
+    ausSitemap: true,
+    klasse: 'vorab',
+    grund:
+      'Ticketseite von Anna Bauer, nur über den Link erreichbar, den sie selbst weitergibt. noindex in der eigenen Route',
+    seit: '2026-12-28',
+  },
   // Neu 2026-11-20 (Job 20261120-de-bf-deals-aus-sitemap). `/pages/bf-deals` ist
   // die Black-Friday-Deal-Übersicht; die eigene Route `pages.bf-deals.tsx`
   // sticht den Katchall und setzt noindex selbst (meta + X-Robots-Tag), aber
