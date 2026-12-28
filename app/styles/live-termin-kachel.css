@@ -208,3 +208,23 @@
     transform: none;
   }
 }
+
+/* WEG ZUM ARTIKEL (L19, 28.12.2026): der Titel je Sonntag ist ein Link und
+   sieht im Ruhezustand aus wie vorher. Unter „Die nächsten Sonntage“ ist die
+   ganze Zeile Tippfläche, sonst wäre sie am Handy nur eine Textzeile hoch. */
+[data-apple-seite='live'] .lva-artikel-weg {
+  color: inherit;
+  text-decoration: none;
+}
+[data-apple-seite='live'] .lva-artikel-weg:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lva-weitere-punkt {
+  position: relative;
+}
+.lva-weitere-punkt .lva-artikel-weg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}

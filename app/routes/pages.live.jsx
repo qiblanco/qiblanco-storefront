@@ -922,7 +922,9 @@ function TerminApple({naechster, weitere, messfixtur}) {
                     <WannLang t={w} />
                   </time>
                   <span className="lva-weitere-thema">
-                    {w.titel || 'Thema folgt'}
+                    <ArtikelWeg handle={w.handle}>
+                      {w.titel || 'Thema folgt'}
+                    </ArtikelWeg>
                   </span>
                 </li>
               ))}
@@ -1052,6 +1054,30 @@ function BildOben() {
 }
 
 /**
+ * WEG ZUM ARTIKEL (SEO-Maßnahme L19, 28.12.2026). Jeder Sonntag hat im Blog
+ * coming-home seine eigene Seite. Seit #959 führte von hier kein Link mehr
+ * dorthin, nur noch aus der Blog-Übersicht und von einzelnen Nachbarartikeln.
+ * Gemessen am 28.12.: Google las /pages/live zuletzt am 27.12., die Übersicht
+ * am 17.12., und fünf Artikel kannte es nicht. Darum ist der Titel der Link.
+ * Im Ruhezustand sieht er aus wie vorher (Stil: live-termin-kachel.css).
+ * Ohne Artikel („Thema folgt“) bleibt es reiner Text. Der Titel der goldenen
+ * Termin-Kachel bleibt ohne Link: dort geht es um die Anmeldung.
+ * Probe: coming-home/pruefungen/probe_live_seite.py, Arm W.
+ */
+function ArtikelWeg({handle, children}) {
+  if (!handle) return children;
+  return (
+    <Link
+      className="lva-artikel-weg"
+      to={`/blogs/${BLOG_HANDLE}/${handle}`}
+      prefetch="intent"
+    >
+      {children}
+    </Link>
+  );
+}
+
+/**
  * Je vergangene Woche die Zusammenfassung, neueste zuerst. Alle Wochen gleich
  * (ALLE_EINGEKLAPPT_AN): Datum, Titel, Teaser, der volle Text in <details>.
  * Er steht trotzdem im HTML (für Leser ohne Klick, Suchmaschinen und
@@ -1124,7 +1150,9 @@ function Zusammenfassungen({
                 <p className="lv-woche-wann">
                   <time dateTime={r.startUtc}>{r.datumLang}</time>
                 </p>
-                <h3 className="lv-h3">{r.titel}</h3>
+                <h3 className="lv-h3">
+                  <ArtikelWeg handle={r.handle}>{r.titel}</ArtikelWeg>
+                </h3>
                 {r.teaser ? (
                   <p className="lv-text lv-woche-teaser">{r.teaser}</p>
                 ) : null}
