@@ -1140,7 +1140,7 @@ test('Aktion zu Ende: aus der geteilten Form wird bei der nächsten Aktion wiede
 test('Vor der Kasse: ein Korb von vor dem Aktionswechsel bekommt die Form, die jetzt gilt, sonst keine Abfrage', async () => {
   const geteilte = [[A, 2], ['mengenrabatt-2x', 1], [ANDERES, 1]];
   const gemischte = [['bundle-2x-awake-2x-create', 1], [ANDERES, 1]];
-  for (const [vorher, laeuft, soll] of [
+  for (const [vorher, aktiv, soll] of [
     [geteilte, false, 'bundle-2x-awake-2x-create x1 = 21300 EUR'],
     [gemischte, true, 'mengenrabatt-2x x1 = 12200 EUR'],
     [geteilte, true, null],
@@ -1148,14 +1148,14 @@ test('Vor der Kasse: ein Korb von vor dem Aktionswechsel bekommt die Form, die j
     [[[A, 4]], true, null],
     [[[ANDERES, 1]], false, null],
   ]) {
-    const shop = fakeShop({mitZeilen: true, stoerung: laeuft ? SPECIAL.stoerung : {}});
+    const shop = fakeShop({mitZeilen: true, stoerung: aktiv ? SPECIAL.stoerung : {}});
     shop.lege(vorher);
     const korb = (await shop.cart.updateLines([])).cart;
     const davor = shop.stand();
     shop.log.length = 0;
-    await server.kakaoVorDerKasse({cart: shop.cart, storefront: shop.storefront, env: {}, korb, aktion: laeuft});
-    if (soll) assert.ok(shop.stand().includes(soll), `${laeuft}: ${shop.stand()}`);
-    else assert.deepEqual([shop.stand(), shop.log], [davor, []], `${laeuft} ${JSON.stringify(vorher)}`);
+    await server.kakaoVorDerKasse({cart: shop.cart, storefront: shop.storefront, env: {}, korb, aktion: aktiv});
+    if (soll) assert.ok(shop.stand().includes(soll), `${aktiv}: ${shop.stand()}`);
+    else assert.deepEqual([shop.stand(), shop.log], [davor, []], `${aktiv} ${JSON.stringify(vorher)}`);
   }
 });
 
