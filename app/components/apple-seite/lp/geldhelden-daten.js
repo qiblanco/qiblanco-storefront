@@ -48,7 +48,7 @@ export const PODCAST = {
   // Marcos Frage im Wortlaut (Interview, YouTube 13:51).
   titel: '„Was genau hast du getan?“',
   clip: {
-    mp4: 'https://cdn.shopify.com/x.mp4',
+    mp4: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-geldhelden--geldhelden-interview-ausschnitt-herkunft-schnitt-kamera-1280x720--18d1cad40fd1.mp4?v=1798551306',
     poster: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-geldhelden--geldhelden-interview-beide--4b9699bc763b.jpg?v=1798549086',
     titel: 'Ausschnitt aus dem Geldhelden-Interview',
     zeile: 'Marco Lachmann-Anke von den Geldhelden fasst Christians Antwort in eigenen Worten zusammen.',
