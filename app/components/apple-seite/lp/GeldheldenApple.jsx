@@ -1,5 +1,5 @@
 import {useRef, useState} from 'react';
-import {AddToCartButton} from '~/components/AddToCartButton';
+import {CartForm} from '@shopify/hydrogen';
 import {useAside} from '~/components/Aside';
 import {LoopFilm} from '~/components/apple-seite/produkt-details/TechnikKette';
 import {mitMarkeR} from '~/components/reusables/MarkeR';
@@ -54,19 +54,33 @@ function rechnung(product, land) {
   };
 }
 
+/** Derselbe Weg wie AddToCartButton (LinesAdd), dazu der Code und die eigene Marke. */
 function Kaufknopf({variante}) {
   const {open} = useAside();
   const kaufbar = Boolean(variante?.availableForSale);
+  const lines = kaufbar
+    ? [{merchandiseId: variante.id, quantity: 1, selectedVariant: variante}]
+    : [];
   return (
-    <div className="gh-kauf" data-gh-kauf="">
-      <AddToCartButton
-        lines={kaufbar ? [{merchandiseId: variante.id, quantity: 1, selectedVariant: variante}] : []}
-        discountCode={GELDHELDEN_CODE}
-        disabled={kaufbar ? undefined : true}
-        onClick={() => open('cart')}
+    <div className="gh-kauf">
+      <CartForm
+        route="/cart"
+        inputs={{lines, discountCode: GELDHELDEN_CODE}}
+        action={CartForm.ACTIONS.LinesAdd}
       >
-        {kaufbar ? KNOPF : 'Ausverkauft'}
-      </AddToCartButton>
+        {(fetcher) => (
+          <button
+            type="submit"
+            className="btn--primary"
+            data-gh-kauf=""
+            data-qb-kaufknopf=""
+            disabled={!kaufbar || fetcher.state !== 'idle'}
+            onClick={() => open('cart')}
+          >
+            {kaufbar ? KNOPF : 'Ausverkauft'}
+          </button>
+        )}
+      </CartForm>
     </div>
   );
 }
@@ -83,7 +97,8 @@ function Kopf({r}) {
       <Kaufknopf variante={r.variante} />
       {r.preis ? (
         <p className="gh-kopf-preis">
-          <strong>{r.preis}</strong> {KOPF.preiszeile}
+          <strong>{r.preis}</strong>
+          <span>{KOPF.preiszeile}</span>
         </p>
       ) : null}
     </section>
@@ -112,7 +127,7 @@ function Geschichte() {
 /** Ausschnitt mit Ton: startet erst auf Tipp, bis dahin steht das Bild. */
 function Ausschnitt() {
   const ref = useRef(null);
-  const [laeuft, setLaeuft] = useState(false);
+  const [spielt, setSpielt] = useState(false);
   return (
     <div className="gh-clip" data-gh-clip="">
       {/* Der gesprochene Text steht im Bild (Untertitel eingebrannt). */}
@@ -125,17 +140,17 @@ function Ausschnitt() {
         height={720}
         preload="none"
         playsInline
-        controls={laeuft}
+        controls={spielt}
         data-video-familie="shopify-cdn"
         aria-label={PODCAST.clip.titel}
-        onPlay={() => setLaeuft(true)}
+        onPlay={() => setSpielt(true)}
       />
-      {laeuft ? null : (
+      {spielt ? null : (
         <button
           type="button"
           className="gh-clip-start"
           aria-label={`${PODCAST.clip.titel} abspielen`}
-          onClick={() => ref.current?.play()?.catch(() => setLaeuft(true))}
+          onClick={() => ref.current?.play()?.catch(() => setSpielt(true))}
         >
           <span aria-hidden="true" />
         </button>
@@ -152,10 +167,11 @@ function Podcast() {
         <h2 className="as-h2">{mitMarkeR(PODCAST.titel)}</h2>
         <Ausschnitt />
         <p className="gh-clip-zeile">{PODCAST.clip.zeile}</p>
-        <div className="gh-folge" data-gh-folge="">
+        <div className="gh-folge" data-gh-folge={PODCAST.folge.id}>
           <YoutubeTimestamp
             videoId={PODCAST.folge.id}
             titel={PODCAST.folge.titel}
+            thumbnail={PODCAST.folge.poster}
             sizes="(min-width: 750px) 480px, 100vw"
           />
           <div>
@@ -217,7 +233,7 @@ function Studien() {
           </li>
         ))}
       </ul>
-      <p className="gh-klein">{mitMarkeR(STUDIEN.massstab)}</p>
+      <p className="gh-klein">{mitMarkeR(STUDIEN.hinweis)}</p>
       <a className="as-link" href={STUDIEN.link.href}>
         {STUDIEN.link.text}
       </a>
@@ -327,7 +343,7 @@ function Leiste({seite, r}) {
         <>
           <p className="pd-kaufleiste-auswahl">
             <span className="pd-kaufleiste-name">{r.preis}</span>
-            <span className="pd-kaufleiste-preis">Code {GELDHELDEN_CODE} abgezogen</span>
+            <span className="pd-kaufleiste-preis">Rabatt schon drin</span>
           </p>
           <Kaufknopf variante={r.variante} />
         </>

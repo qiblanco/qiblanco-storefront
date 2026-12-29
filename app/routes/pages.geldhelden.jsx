@@ -8,8 +8,8 @@ import {GELDHELDEN_SEITE} from '~/lib/geldhelden';
  * Pro), Partnercode schon eingerechnet (Christian 29.12.2026). Ersetzt die
  * Paketseite /pages/exclusive-solutions. EIN Schalter ('geldhelden' in
  * lib/apple-seiten.js) führt beide Adressen: an = diese Seite, die alte leitet
- * hierher; aus = die alte Seite, diese leitet dorthin. Rückweg:
- *   homepage-bauer/bin/apple-seite zurueck geldhelden --auftrag <job>
+ * hierher; aus = die alte Seite, diese leitet dorthin. Den Rückweg stellt der
+ * Rückweg-Unterbefehl von homepage-bauer/bin/apple-seite (Seite geldhelden).
  * Partnerseite: noindex, nicht in Menü, Suche und Sitemap.
  */
 export const meta = () => [

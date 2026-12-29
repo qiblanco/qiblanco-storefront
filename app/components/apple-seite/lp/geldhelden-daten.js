@@ -36,10 +36,10 @@ export const GESCHICHTE = {
     'Er kauft, was es gibt, und testet alles an sich selbst. Manches macht einen Unterschied, vieles nicht. Er sucht so lange nach dem gemeinsamen Nenner, bis er ihn 2018 auf einem Ärztekongress in Baden-Baden im Wasser findet. Daraus wird der Anhänger QiOne®.',
   ],
   bild: {
-    url: 'https://cdn.shopify.com/x.jpg',
+    url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-geldhelden--geldhelden-interview-christian--689ecbf25151_0931666d-8dd1-4de5-87c2-224b3e5e1713.jpg?v=1798546213',
     alt: 'Christian Bauer im Gespräch mit den Geldhelden, er trägt den QiOne® 2 Pro',
-    breite: 864,
-    hoehe: 1080,
+    breite: 800,
+    hoehe: 800,
   },
 };
 
@@ -49,12 +49,13 @@ export const PODCAST = {
   titel: '„Was genau hast du getan?“',
   clip: {
     mp4: 'https://cdn.shopify.com/x.mp4',
-    poster: 'https://cdn.shopify.com/x.jpg',
+    poster: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-geldhelden--geldhelden-interview-beide--4b9699bc763b.jpg?v=1798549086',
     titel: 'Ausschnitt aus dem Geldhelden-Interview',
     zeile: 'Marco Lachmann-Anke von den Geldhelden fasst Christians Antwort in eigenen Worten zusammen.',
   },
   folge: {
     id: 'BQxzbXqREWE',
+    poster: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-geldhelden--geldhelden-interview-folge--775aa2062db3.jpg?v=1798546230',
     titel: 'Die ganze Folge, 41 Minuten',
     text: 'Auf Koh Phangan reden die beiden 41 Minuten über den Router im Büro, geordnetes Wasser und unseren Gitterchip®. Und Christian erzählt, warum er seine sichere Stelle aufgegeben hat.',
   },
@@ -87,14 +88,14 @@ export const STUDIEN = {
     {titel: 'So dicht hält die Zellschicht', ohne: 6, mit: 72.6, kontrolle: 100},
     {titel: 'So viel leisten Immunzellen', ohne: 60.5, mit: 84.7, kontrolle: 100},
   ],
-  massstab: 'Der Strich zeigt Zellen ganz ohne Strahlung.',
+  hinweis: 'Der Strich zeigt Zellen ganz ohne Strahlung.',
   link: {text: 'Fünf Studien im Original lesen', href: '/pages/studien'},
 };
 
 export const VORTEILE = {
   titel: 'Was du am QiOne® 2 Pro hast',
   bild: {
-    url: `${CDN}/qb-produkt-trage-bereich--trage-qione-2-pro-5--f2601d8d6b0f.jpg`,
+    url: `${CDN}/qb-produkt-trage-bereich--trage-qione-2-pro-3--c6eca9d7102d.jpg`,
     alt: 'Lachender Mann im weißen T-Shirt, er trägt den QiOne® 2 Pro',
     zeile: 'Hier an eigener Kette getragen. Ein Baumwollband liegt bei.',
     breite: 1080,
@@ -146,6 +147,10 @@ export const FRAGEN = [
   {
     f: 'Was liegt im Paket?',
     a: 'Der QiOne® 2 Pro und ein Baumwollband, du kannst ihn also gleich umhängen. Wenn du lieber deine eigene Kette trägst, ziehst du sie durch die 2,5-mm-Öse.',
+  },
+  {
+    f: 'Ich lebe nicht in Deutschland, liefert ihr trotzdem?',
+    a: 'Ja, klar. Innerhalb der EU schicken wir dir den QiOne® 2 Pro versandkostenfrei. In die Schweiz zahlst du 21 €, Zoll und Einfuhrabgaben sind da schon drin. In viele weitere Länder, zum Beispiel Thailand, sind es 59 €. Dein Geldhelden-Rabatt gilt dort genauso.',
   },
   {
     f: 'Wie kommt der Rabatt in den Warenkorb?',

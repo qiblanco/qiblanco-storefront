@@ -6,7 +6,8 @@
  */
 .as-seite[data-apple-seite='geldhelden'] {
   --gh-buehne: #050507;
-  --gh-lesebreite: 980px;
+  /* Innenbreite der farbigen Abschnitte = Innenbreite von .as-sektion */
+  --gh-innen: calc(var(--as-breite) - 2 * var(--as-s-4));
 }
 
 /* ---- Kopf ----------------------------------------------------------------- */
@@ -14,7 +15,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--as-s-6) var(--as-s-2) var(--as-s-8);
+  padding: var(--as-s-4) var(--as-s-2) var(--as-s-8);
   text-align: center;
   color: var(--as-weiss);
   background: var(--gh-buehne);
@@ -26,17 +27,19 @@
 .gh-kopf .as-overline {
   color: var(--as-gold);
 }
-.gh-kopf .as-unter {
+.as-seite .gh-kopf .as-unter {
+  margin-top: var(--as-s-1);
+  font-size: var(--as-fs-3);
   color: var(--as-linie);
 }
 .gh-kopf-bild {
-  width: min(100%, 440px);
-  margin: var(--as-s-2) auto 0;
+  width: min(100%, 272px);
+  margin: var(--as-s-1) auto 0;
 }
 .as-seite .gh-kopf-bild .as-360 {
   border-radius: 0;
-  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent);
-  mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 66%, transparent);
+  mask-image: radial-gradient(closest-side, #000 66%, transparent);
 }
 .as-seite .gh-kopf-preis {
   margin: var(--as-s-2) 0 0;
@@ -44,7 +47,12 @@
   color: var(--as-linie);
 }
 .gh-kopf-preis strong {
+  display: block;
+  font-size: var(--as-fs-4);
   color: var(--as-weiss);
+}
+.gh-kopf .gh-kauf {
+  margin-top: var(--as-s-3);
 }
 
 /* ---- Kaufknopf: der des Hauses, hier nur Lage ----------------------------- */
@@ -87,7 +95,7 @@
   padding: var(--as-s-8) var(--as-s-2);
 }
 .gh-podcast-innen {
-  max-width: var(--gh-lesebreite);
+  max-width: var(--gh-innen);
   margin: 0 auto;
 }
 .gh-clip {
@@ -263,7 +271,7 @@
 .gh-angebot-innen {
   display: grid;
   gap: var(--as-s-4);
-  max-width: var(--gh-lesebreite);
+  max-width: var(--gh-innen);
   margin: 0 auto;
 }
 .gh-rechnung {
@@ -309,6 +317,12 @@
   .gh-kopf {
     padding: var(--as-s-8) var(--as-s-4) var(--as-s-12);
   }
+  .gh-kopf-bild {
+    width: 440px;
+  }
+  .as-seite .gh-kopf .as-unter {
+    font-size: var(--as-fs-4);
+  }
   .gh-podcast,
   .gh-angebot {
     padding: var(--as-s-12) var(--as-s-4);
@@ -334,5 +348,19 @@
   }
   .as-seite .gh-vorteile .as-kacheln {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Fällt Anna aus, steht an ihrer Ecke ein Schreib-uns-Knopf. Am Handy deckte er
+ * hier über der Kaufleiste ganze Überschriften, darum nur sein Zeichen (der
+ * Name für Vorleseprogramme bleibt, er steht im aria-label). */
+@media (max-width: 749px) {
+  body:has([data-apple-seite='geldhelden']) .qb-kontakt-rueckfall {
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  body:has([data-apple-seite='geldhelden']) .qb-kontakt-rueckfall > span {
+    display: none;
   }
 }
