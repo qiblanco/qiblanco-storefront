@@ -91,7 +91,7 @@ function Kopf({r}) {
       <p className="as-overline">{mitMarkeR(KOPF.overline)}</p>
       <h1 className="as-h1">{mitMarkeR(KOPF.titel)}</h1>
       <figure className="gh-kopf-bild">
-        <AsBild bild={KOPF.bild} sofort />
+        <AsBild bild={KOPF.bild} sofort sizes360="(min-width: 750px) 440px, 272px" />
       </figure>
       <p className="as-unter">{mitMarkeR(KOPF.unter)}</p>
       <Kaufknopf variante={r.variante} />

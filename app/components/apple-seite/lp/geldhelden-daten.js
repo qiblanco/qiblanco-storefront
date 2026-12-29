@@ -32,8 +32,8 @@ export const GESCHICHTE = {
   etikett: 'Dipl.-Ing. Christian Bernd Bauer',
   titel: 'Ein Router, 50 Zentimeter neben dem Kopf',
   absaetze: [
-    'Der große WLAN-Router hängt in Christians Büro. Er arbeitet insgesamt sieben Jahre in der Entwicklung für Autoindustrie und Luftfahrt, drei Jahre leitet er die Abteilung. Dann bricht seine Leistung ein, und die freie Zeit am Abend braucht er, um sich zu erholen.',
-    'Er kauft, was es gibt, und testet alles an sich selbst. Manches macht einen Unterschied, vieles nicht. Er sucht so lange nach dem gemeinsamen Nenner, bis er ihn 2018 auf einem Ärztekongress in Baden-Baden im Wasser findet. Daraus wird der Anhänger QiOne®.',
+    'Der große WLAN-Router hängt in Christians Büro. Er arbeitet sieben Jahre in der Entwicklung für Autoindustrie und Luftfahrt, drei Jahre leitet er die Abteilung. Dann bricht seine Leistung ein, und die freie Zeit am Abend braucht er, um sich zu erholen.',
+    'Er kauft, was es gibt, und testet alles an sich selbst. Manches macht einen Unterschied, vieles nicht. Er sucht so lange nach dem gemeinsamen Nenner, bis er ihn 2018 auf einem Ärztekongress in Baden-Baden im Wasser findet. Daraus wird später der Anhänger QiOne®.',
   ],
   bild: {
     url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-geldhelden--geldhelden-interview-christian--689ecbf25151_0931666d-8dd1-4de5-87c2-224b3e5e1713.jpg?v=1798546213',
@@ -102,8 +102,8 @@ export const VORTEILE = {
     hoehe: 1350,
   },
   kacheln: [
-    {titel: 'Er gehört dir', satz: 'Einmal gekauft gehört der Anhänger dir, ohne Abo und ohne Folgekosten.'},
-    {titel: 'Wird nie leer', satz: 'Er kommt ohne Akku und ohne Elektronik aus, also auch ohne Ladekabel.'},
+    {titel: 'Du kommst zur Ruhe', satz: 'Unsere Träger kommen ruhiger durch den Tag und schlafen tiefer, das berichten sie am häufigsten. Viele spüren auch mehr Energie.'},
+    {titel: 'Er gehört dir', satz: 'Du kaufst den QiOne® 2 Pro einmal, ohne Abo. Er arbeitet ohne Akku und ohne Elektronik und wird nie leer.'},
     {titel: 'Klein und wasserfest', satz: 'Sauna, Meer und Chlor macht er mit. Mit rund 20 mal 15 Millimetern passt er unters Hemd oder in die Hosentasche.'},
     {titel: 'In Bayern gefertigt', satz: 'Das Gehäuse ist aus Chirurgenstahl, und Goldschmiede vollenden jeden Anhänger von Hand.'},
   ],
@@ -138,7 +138,7 @@ export const FRAGEN = [
   },
   {
     f: 'Merke ich etwas davon?',
-    a: 'Das ist bei jedem verschieden. Viele Träger erzählen von mehr Ruhe und tieferem Schlaf. Du hast 20 Tage Zeit und testest ihn bei dir zu Hause.',
+    a: 'Viele Träger erzählen von mehr Ruhe und tieferem Schlaf. Du hast 20 Tage Zeit und testest ihn bei dir zu Hause.',
   },
   {
     f: 'Wer hat das gemessen?',
@@ -150,7 +150,7 @@ export const FRAGEN = [
   },
   {
     f: 'Ich lebe nicht in Deutschland, liefert ihr trotzdem?',
-    a: 'Ja, klar. Innerhalb der EU schicken wir dir den QiOne® 2 Pro versandkostenfrei. In die Schweiz zahlst du 21 €, Zoll und Einfuhrabgaben sind da schon drin. In viele weitere Länder, zum Beispiel Thailand, sind es 59 €. Dein Geldhelden-Rabatt gilt dort genauso.',
+    a: 'Ja, und innerhalb der EU ist der Versand kostenlos. In die Schweiz kostet er 21 €, Zoll und Einfuhrabgaben sind schon im Preis enthalten. Nach Thailand und in viele weitere Länder zahlst du 59 €, dort können Einfuhrabgaben dazukommen. Dein Geldhelden-Rabatt gilt überall genauso.',
   },
   {
     f: 'Wie kommt der Rabatt in den Warenkorb?',
