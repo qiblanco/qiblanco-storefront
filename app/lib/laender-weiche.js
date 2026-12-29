@@ -155,17 +155,22 @@ function cookieWert(cookieKopf, name) {
  * Ticketseite von Anna Bauer (Christian 28.12.2026, nur deutscher Shop): Anna
  * gibt den Link selbst weiter, auch außerhalb Europas. Ohne den Eintrag landet
  * er dort auf der US-Startseite.
+ * Geldhelden-Seite samt alter Adresse (Christian 29.12.2026): ihre Hörer leben
+ * oft außerhalb Europas, und den Partnercode kennt nur der deutsche Shop.
  */
 export const NIE_PFADE = new Set([
   '/pages/app',
   '/pages/seelengespraech',
   '/products/seelengespraech',
+  '/pages/geldhelden',
+  '/pages/exclusive-solutions',
 ]);
 
 function istSeitenPfad(pfad) {
   const klein = pfad.toLowerCase();
   const ohneSchraeg = klein.length > 1 ? klein.replace(/\/+$/, '') : klein;
-  if (NIE_PFADE.has(ohneSchraeg)) return false;
+  // Auch mit Länderkürzel davor (/en-th/pages/...), das der Catch-All erst später abschneidet
+  if (NIE_PFADE.has(ohneSchraeg.replace(/^\/[a-z]{2}(-[a-z]{2})?(?=\/)/, ''))) return false;
   if (NIE_PRAEFIXE.some((p) => klein === p.replace(/\/$/, '') || klein.startsWith(p))) {
     return false;
   }

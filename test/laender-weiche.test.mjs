@@ -166,3 +166,11 @@ test('Annas Ticketseite /pages/seelengespraech bleibt für jedes Land im DE-Shop
     }
   }
 });
+
+test('Geldhelden-Seite und ihre alte Adresse bleiben für jedes Land im DE-Shop (Christian 29.12.2026)', () => {
+  for (const p of ['/pages/geldhelden', '/pages/exclusive-solutions/', '/en-th/pages/exclusive-solutions', '/de/pages/geldhelden']) {
+    for (const l of ['US', 'TH', 'AE']) {
+      assert.equal(ent(req(p, {land: l})).art, 'bleiben', `${p} ${l}`);
+    }
+  }
+});

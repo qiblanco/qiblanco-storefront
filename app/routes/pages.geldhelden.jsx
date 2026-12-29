@@ -2,6 +2,7 @@ import {redirect, useLoaderData} from 'react-router';
 import {GeldheldenApple} from '~/components/apple-seite/lp/GeldheldenApple';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
 import {GELDHELDEN_SEITE} from '~/lib/geldhelden';
+import {SITZUNGS_COOKIE_ZEILE} from '~/lib/laender-weiche';
 
 /*
  * /pages/geldhelden: Kaufseite für Hörer der Geldhelden, ein Produkt (QiOne® 2
@@ -21,7 +22,12 @@ export const meta = () => [
   {name: 'robots', content: 'noindex,nofollow'},
 ];
 
-export const headers = () => ({'X-Robots-Tag': 'noindex, nofollow'});
+// Der Sitzungs-Cookie hält Hörer außerhalb Europas auch hinter unseren Links
+// (Studien, Warenkorb) im deutschen Shop: nur er kennt den Partnercode.
+export const headers = () => ({
+  'X-Robots-Tag': 'noindex, nofollow',
+  'Set-Cookie': SITZUNGS_COOKIE_ZEILE,
+});
 
 export async function loader({context, request}) {
   const appleSeite = appleSeiteLaden(context, GELDHELDEN_SEITE);
