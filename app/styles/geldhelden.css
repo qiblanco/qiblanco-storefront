@@ -377,11 +377,13 @@
  * Zitat im Kopfband; die Einzelbewertungen (je 5 Sterne) bleiben voll. */
 body:has([data-apple-seite='geldhelden'])
   :is(.qb-gbl__sterne, .qb-gzitat__sterne) {
-  mask-image: linear-gradient(
-    90deg,
-    #000 var(--gh-sterne-voll, 100%),
-    rgb(0 0 0 / 0.25) 0
-  );
+  /* Abzug = Luft neben dem letzten Stern, am Bildschirmfoto gemessen: so ist der
+   * fünfte Stern bei 4,7 zu höchstens 70 % seiner Breite voll. */
+  --gh-kante: calc(var(--gh-sterne-voll, 100%) - var(--gh-stern-luft, 0.6%));
+  mask-image: linear-gradient(90deg, #000 var(--gh-kante), rgb(0 0 0 / 0.25) 0);
+}
+body:has([data-apple-seite='geldhelden']) .qb-gzitat__sterne {
+  --gh-stern-luft: 1.6%;
 }
 
 /* Porträt (800 px) und Folgenbild (960 px) nicht größer zeigen, als sie auf
