@@ -1305,3 +1305,65 @@ test('Nach der Aktion: Einzelpackungen im Korb werden bei der nächsten Aktion w
   assert.deepEqual(l.kakao.stand, ['bundle-4x-awake x1 = 21300 EUR']);
   assert.deepEqual(l.qiblanco.stand, l.kakao.stand);
 });
+
+// --- Fertige Sets mit 2 und 3 Packungen (Elina 19.12., Christian 30.12.2026) ---
+// Echter Kundenweg vorher: Set-Seite „2 Awake" 122 statt 78 €, 3 Awake 159 statt 117 €.
+const KLEINE_SETS = [
+  ['bundle-2x-awake', [`${A} x2 = 7800 EUR`]],
+  ['bundle-3x-awake', [`${A} x3 = 11700 EUR`]],
+  ['bundle-1x-awake-1x-create', [`${A} x1 = 3900 EUR`, `${C} x1 = 7600 EUR`]],
+  ['bundle-2x-awake-1x-create', [`${A} x2 = 7800 EUR`, `${C} x1 = 7600 EUR`]],
+];
+
+test('Aktion: ein fertiges Set mit 2 oder 3 Packungen kostet je Awake den Aktionspreis, im Korb, per Link und an der Kasse', async () => {
+  for (const [handle, soll] of KLEINE_SETS) {
+    const eingabe = {lines: [{merchandiseId: vid(handle), quantity: 1}]};
+    beideStehen(await beide({...SPECIAL, vorher: [], art: 'LinesAdd', eingabe}), soll, handle);
+    const link = fakeShop({stoerung: SPECIAL.stoerung});
+    const result = await link.cart.create(eingabe);
+    await legeKakaoSetZeile({cart: link.cart, storefront: link.storefront, env: {}, action: 'LinesAdd', result, aktion: true});
+    assert.deepEqual(link.stand(), soll, `Permalink ${handle}`);
+    const alt = fakeShop({mitZeilen: true, stoerung: SPECIAL.stoerung});
+    alt.lege([[handle, 1]]);
+    const korb = (await alt.cart.updateLines([])).cart;
+    await server.kakaoVorDerKasse({cart: alt.cart, storefront: alt.storefront, env: {}, korb, aktion: true});
+    assert.deepEqual(alt.stand(), soll, `Kasse ${handle}`);
+  }
+  // Ohne laufenden Rabatt im Markt und bei reinem Create bleibt das Set.
+  for (const [stoerung, handle, cent] of [[{}, 'bundle-2x-awake', 13680], [SPECIAL.stoerung, 'mengenrabatt-2x', 12200]]) {
+    const l = await beide({special: true, stoerung, vorher: [], art: 'LinesAdd', eingabe: {lines: [{merchandiseId: vid(handle), quantity: 1}]}});
+    beideStehen(l, [`${handle} x1 = ${cent} EUR`], handle);
+  }
+});
+
+test('Aktion mit Code: 2 und 3 Packungen liegen in der billigeren Form, egal wann der Code kommt', async () => {
+  const set = 'bundle-2x-awake-1x-create';
+  const ware = [ANDERES, 1]; // ohne Zeile gäbe es keinen Korb für den Code
+  const mitWare = (kakao) => [...kakao, `${ANDERES} x1 = 3000 EUR`].sort();
+  const einzeln = mitWare([`${A} x2 = 7800 EUR`, `${C} x1 = 7600 EUR`]);
+  for (const [codeSatz, soll] of [[0.05, mitWare([`${set} x1 = 15162 EUR`])], [0.02, einzeln]]) {
+    const stoerung = {...SPECIAL.stoerung, codeSatz};
+    const eingabe = {lines: [{merchandiseId: vid(set), quantity: 1}]};
+    const vorher = await beide({special: true, stoerung, vorher: [ware], code: true, art: 'LinesAdd', eingabe});
+    const nachher = await beide({special: true, stoerung, vorher: [[A, 2], [C, 1], ware], art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+    beideStehen(vorher, soll, `${codeSatz} vorher`);
+    beideStehen(nachher, soll, `${codeSatz} nachher`);
+    const weg = await beide({special: true, stoerung, vorher: [[set, 1], ware], code: true, art: 'DiscountCodesUpdate', eingabe: {codes: []}});
+    beideStehen(weg, einzeln, `${codeSatz} Code entfernt`);
+  }
+});
+
+test('Vor der Kasse nach der Aktion: 2 und 3 einzelne Packungen mit Awake werden wieder das Set, Create bleibt', async () => {
+  for (const [vorher, soll, code] of [
+    [[[A, 1], [C, 1]], 'bundle-1x-awake-1x-create x1 = 12312 EUR', true],
+    [[[A, 2]], 'bundle-2x-awake x1 = 13680 EUR', false],
+    [[[C, 2]], null, true],
+  ]) {
+    const shop = fakeShop({mitZeilen: true});
+    shop.lege(vorher, {code});
+    const korb = (await shop.cart.updateLines([])).cart;
+    const davor = shop.stand();
+    await server.kakaoVorDerKasse({cart: shop.cart, storefront: shop.storefront, env: {}, korb, aktion: false});
+    assert.deepEqual(shop.stand(), soll ? [soll] : davor);
+  }
+});

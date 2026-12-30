@@ -535,17 +535,20 @@ async function einzelformLegen({cart, storefront, cartId, zeilen, plan, messung}
 }
 
 /**
- * Liegt ein Set ab 4 Packungen mit Awake im Warenkorb (nur Awake hat die
- * Aktion)? Mit `geaendert` ({id} je Zeile) zählt nur ein Set, dessen Zeile der
- * Kunde gerade geändert hat.
+ * Liegt ein Set mit Awake im Warenkorb (nur Awake hat die Aktion)? Mit
+ * `geaendert` ({id} je Zeile) zählt nur ein Set, dessen Zeile der Kunde gerade
+ * geändert hat.
  */
 function liegtSet(zeilen, geaendert) {
   return zeilen.some((z) => {
-    const art = kakaoSetArt(z.handle);
-    if (!art?.je.awake || art.packungen < SET_GROESSE_MIN) return false;
+    if (!kakaoSetArt(z.handle)?.je.awake) return false;
     return !geaendert || geaendert.some((g) => g?.id === z.id);
   });
 }
+
+/** Liegt ein Set mit 2 oder 3 Packungen? */
+const klein = (zeilen) =>
+  zeilen.some((z) => kakaoSetArt(z.handle)?.packungen < SET_GROESSE_MIN);
 
 /** Ein einzelner Ausfall von Shopify zählt während der Aktion nicht. */
 const zweimal = (tu) => tu().catch(tu);
@@ -573,12 +576,23 @@ const MENGENAUTOMATIK_MAX = 0.31;
  * 212,80 €) über dem Einzelweg liegt. Mit einem Code (mitCode) sagt der Preis
  * des Sets allein nichts: dann ist es hier frei und wird im Warenkorb gemessen.
  * Ist gemessen, um wie viel er mit dem Set teurer ist (mehrCent), gilt nur das.
- * @param {any} p  wie kakaoPreisschutz, dazu aktion, mitCode, mehrCent
+ * Für 2 und 3 Packungen mit Awake ebenso: mit 5 % kostet das Set 2+1 151,05 €,
+ * einzeln sind es 154 €.
+ * @param {any} p  wie kakaoPreisschutz, dazu je, aktion, mitCode, mehrCent
  * @returns {{ok: boolean, grund: string}}
  */
-function aktionsSchutz({aktion, mitCode, mehrCent, ...p}) {
+function aktionsSchutz({aktion, mitCode, mehrCent, je, ...p}) {
   const schutz = kakaoPreisschutz(p);
-  if (aktion !== true || schutz.grund !== 'anker_festbetrag') return schutz;
+  if (aktion !== true) return schutz;
+  if (mitCode && je.awake && p.packungen < SET_GROESSE_MIN) {
+    if (mehrCent === undefined) {
+      return schutz.grund === 'nie_teurer' ? {ok: true, grund: 'wird_gemessen'} : schutz;
+    }
+    return mehrCent <= 0
+      ? {ok: true, grund: 'gemessen'}
+      : {ok: false, grund: 'nie_teurer_als_aktion'};
+  }
+  if (schutz.grund !== 'anker_festbetrag') return schutz;
   const mehr = mehrCent ?? (mitCode ? 0 : p.setCent - p.zeileCent);
   return mehr > UMRECHNUNG_EINHEIT_CENT * (p.setStueck || 1)
     ? {ok: false, grund: 'nie_teurer_als_aktion'}
@@ -974,8 +988,8 @@ export async function legeKakaoSetZeile({
       );
     if (!plan && aktion === true && (beruehrt || gelegt || (mitCode && liegtSet(zeilen)))) {
       // Kann das Set billiger sein, muss es auflösbar sein, sonst käme es nicht
-      // zurück. Ohne Code und mit höchstens 1 Create ist es das nie.
-      if (mitCode || kakaoGeteiltPlan(zeilen)) {
+      // zurück. Ohne Code, ab 4 Packungen und mit höchstens 1 Create ist es das nie.
+      if (mitCode || klein(zeilen) || kakaoGeteiltPlan(zeilen)) {
         const sets = await mitVarianten(storefront, kakaoVon(zeilen), messung);
         if (!sets.every((z) => z.variante)) return neu;
       }
@@ -1083,6 +1097,7 @@ export async function legeKakaoSetZeile({
     const angaben = waehrungGleich
       ? {
           packungen: kandidat.packungen,
+          je: kandidat.je,
           gemischt: kandidat.gemischt,
           setCent,
           zeileCent,
@@ -1104,8 +1119,12 @@ export async function legeKakaoSetZeile({
     let schutz = angaben ? aktionsSchutz(angaben) : {ok: false, grund: 'waehrung'};
     // Ein Set, dessen Menge der Kunde nicht geändert hat, kommt zurück, wenn es
     // nicht teurer ist, auch wo der Preisschutz es nicht neu legen würde
-    // (umgerechnete Preise). Galt auf ihm ein Code, dann auch nach einer Änderung.
-    const lagSchon = !beruehrt || liegend?.codes.some((c) => c.applicable);
+    // (umgerechnete Preise). Galt auf ihm ein Code, dann auch nach einer Änderung,
+    // und mit 2 oder 3 Packungen immer (USD: 1+1 im Set 139, einzeln 148).
+    const lagSchon =
+      !beruehrt ||
+      kandidat.packungen < SET_GROESSE_MIN ||
+      liegend?.codes.some((c) => c.applicable);
     if (lagSchon && mehrCent <= 0) schutz = {ok: true, grund: 'lag_schon'};
     if (!schutz.ok) {
       warnen(
@@ -1211,10 +1230,11 @@ export async function kakaoVorDerKasse({cart, storefront, env, korb, aktion}) {
   const codes = korb?.discountCodes || [];
   const plan = kakaoGeteiltPlan(zeilen);
   const geteilt = Boolean(plan) && gleicheForm(plan.kakao, plan.soll);
+  const kandidat = aktion ? null : kakaoZeilenPlan(zeilen)?.kandidat;
   const stimmt = aktion
     ? geteilt || (!plan && !liegtSet(zeilen))
     : !geteilt &&
-      !(codes.length && kakaoZeilenPlan(zeilen)?.kandidat?.packungen >= SET_GROESSE_MIN);
+      !(kandidat?.packungen >= SET_GROESSE_MIN ? codes.length : kandidat?.je.awake);
   if (stimmt) return;
   await legeKakaoSetZeile({
     cart,
