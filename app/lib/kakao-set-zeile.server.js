@@ -568,6 +568,13 @@ const gleicheForm = (xs, ys) =>
 /** Mehr zieht die Mengenautomatik nie ab: 30 % ab 4, 159 statt 228 € bei 3. */
 const MENGENAUTOMATIK_MAX = 0.31;
 
+/** Diese Ablehnungen vergleichen Preise ohne Code; mit Code misst der Warenkorb. */
+const MIT_CODE_MESSEN = [
+  'nie_teurer',
+  'nie_teurer_als_umrechnung',
+  'nie_billiger_als_umrechnung',
+];
+
 /**
  * kakaoPreisschutz während einer Aktion (Weihnachtsspecial Awake bis
  * 31.12.2026): ihr Rabatt auf der Einzelpackung kann den Einzelweg billiger
@@ -576,17 +583,18 @@ const MENGENAUTOMATIK_MAX = 0.31;
  * 212,80 €) über dem Einzelweg liegt. Mit einem Code (mitCode) sagt der Preis
  * des Sets allein nichts: dann ist es hier frei und wird im Warenkorb gemessen.
  * Ist gemessen, um wie viel er mit dem Set teurer ist (mehrCent), gilt nur das.
- * Für 2 und 3 Packungen mit Awake ebenso: mit 5 % kostet das Set 2+1 151,05 €,
- * einzeln sind es 154 €.
+ * Für 2 und 3 Packungen mit Awake ebenso (mit 5 % kostet das Set 2+1 151,05 €,
+ * einzeln sind es 154 €) und in umgerechneter Währung auch darüber (GB, 3+1 mit
+ * 30 %: im Set 156,10 GBP, einzeln 198,80 GBP).
  * @param {any} p  wie kakaoPreisschutz, dazu je, aktion, mitCode, mehrCent
  * @returns {{ok: boolean, grund: string}}
  */
 function aktionsSchutz({aktion, mitCode, mehrCent, je, ...p}) {
   const schutz = kakaoPreisschutz(p);
   if (aktion !== true) return schutz;
-  if (mitCode && je.awake && p.packungen < SET_GROESSE_MIN) {
+  if (mitCode && je.awake && (p.packungen < SET_GROESSE_MIN || p.umgerechnet)) {
     if (mehrCent === undefined) {
-      return schutz.grund === 'nie_teurer' ? {ok: true, grund: 'wird_gemessen'} : schutz;
+      return MIT_CODE_MESSEN.includes(schutz.grund) ? {ok: true, grund: 'wird_gemessen'} : schutz;
     }
     return mehrCent <= 0
       ? {ok: true, grund: 'gemessen'}
@@ -709,8 +717,11 @@ async function zeilenUmlegen({cart, storefront, cartId, kakao, soll, messung, no
     warnen(`Zeilen umlegen gescheitert: ${e?.message || e}`);
   }
   const u = await nachAbbruch({cart, storefront, cartId, davor: kakao, soll, messung});
+  // Nur die Antwort ging verloren: die letzte davor ist veraltet, also neu lesen
+  // lassen. Sonst läge das Create-Set ein zweites Mal (322 statt 200 €).
+  if (u.ok) return {ok: true, r: {cart: {id: cartId}}};
   r = u.r ?? r;
-  if (u.ok || !nochmal) return {ok: u.ok, r};
+  if (!nochmal) return {ok: false, r};
   const liegen = kakaoVon(await zweimal(() => zeilenLesen(storefront, cartId, messung)));
   const neu = {cart, storefront, cartId, kakao: liegen, soll, messung, nochmal: false};
   const zweiter = await zeilenUmlegen(neu);
@@ -1234,7 +1245,8 @@ export async function kakaoVorDerKasse({cart, storefront, env, korb, aktion}) {
   const stimmt = aktion
     ? geteilt || (!plan && !liegtSet(zeilen))
     : !geteilt &&
-      !(kandidat?.packungen >= SET_GROESSE_MIN ? codes.length : kandidat?.je.awake);
+      !kandidat?.je.awake &&
+      !(kandidat?.packungen >= SET_GROESSE_MIN && codes.length);
   if (stimmt) return;
   await legeKakaoSetZeile({
     cart,

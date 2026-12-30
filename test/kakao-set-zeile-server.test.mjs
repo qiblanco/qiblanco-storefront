@@ -99,6 +99,7 @@ function preisCent(handle, land) {
     if (land === 'CH') return KAKAO_FESTBETRAG_CENT.CH.CHF[`${je.awake}+${je.create}`];
     if (land === 'US') return KAKAO_FESTBETRAG_CENT.US.USD[n];
     if (land === 'SE' && n === 7) return 407400; // 1+6, umgerechnet, live gelesen
+    if (land === 'SE' && n === 4) return 243800; // live gelesen 30.12.2026
     return KAKAO_FESTBETRAG_CENT.DE.EUR[n];
   }
   // Create-Sets in Euro wie live gelesen (28.12.2026).
@@ -287,6 +288,10 @@ function fakeShop({land = 'DE', mitZeilen = false, stoerung = {}} = {}) {
       log.push('M:add');
       const ab = stoerung.addScheitertAb;
       if (stoerung.addWirft) throw new Error('Netz weg');
+      if (stoerung.addAntwortFehlt && stoerung.addAntwortFehlt-- > 0) {
+        anlegen(lines);
+        throw new Error('Antwort verloren');
+      }
       if (scheitertJetzt() || (stoerung.addScheitert && stoerung.addScheitert-- > 0) || (ab && nur(log, 'M:add').length >= ab)) {
         return antwort({message: 'Fehler', code: 'INVALID'});
       }
@@ -1281,7 +1286,8 @@ test('Vor der Kasse: ein Korb von vor dem Aktionswechsel bekommt die Form, die j
     [[[A, 4]], true, null],
     [[['bundle-4x-awake', 1]], true, `${A} x4 = 15600 EUR`],
     [[[ANDERES, 1]], false, null],
-    [[[A, 4]], false, null],
+    [[[A, 4]], false, 'bundle-4x-awake x1 = 21300 EUR'], // der Setpreis, nicht 212,80
+    [[[C, 4]], false, null],
     [[[A, 4]], false, 'bundle-4x-awake x1 = 19170 EUR', true], // mit Code 10 % weniger
     // Mit geltendem Code wird das Set gemessen: es bleibt nur, wo es billiger ist.
     [gemischte, true, 'bundle-2x-awake-2x-create x1 = 19170 EUR', true],
@@ -1365,5 +1371,30 @@ test('Vor der Kasse nach der Aktion: 2 und 3 einzelne Packungen mit Awake werden
     const davor = shop.stand();
     await server.kakaoVorDerKasse({cart: shop.cart, storefront: shop.storefront, env: {}, korb, aktion: false});
     assert.deepEqual(shop.stand(), soll ? [soll] : davor);
+  }
+});
+
+test('Aktion mit Code in umgerechneter Währung: auch ab 4 Packungen entscheidet die Messung', async () => {
+  const ware = [ANDERES, 1];
+  const summe = (stand) => stand.reduce((n, z) => n + Number(/= (\d+) /.exec(z)[1]), 0);
+  for (const codeSatz of [0.3, 0.1, 0.02]) {
+    const stoerung = {aktionCent: 41000, codeSatz};
+    const l = await beide({land: 'SE', special: true, stoerung, vorher: [[A, 3], [C, 1], ware], art: 'DiscountCodesUpdate', eingabe: {codes: [CODE]}});
+    const shop = fakeShop({land: 'SE', stoerung});
+    shop.lege([['bundle-3x-awake-1x-create', 1], ware], {code: true});
+    const set = summe(shop.stand());
+    shop.lege([[A, 3], [C, 1], ware], {code: true});
+    assert.equal(summe(l.kakao.stand), Math.min(set, summe(shop.stand())), `${codeSatz}`);
+    assert.deepEqual(l.qiblanco.stand, l.kakao.stand);
+  }
+});
+
+test('Aktion: kommt eine Zeile an und nur die Antwort geht verloren, liegt nichts doppelt', async () => {
+  for (const mitZeilen of [true, false]) {
+    const shop = fakeShop({mitZeilen, stoerung: {...SPECIAL.stoerung, addAntwortFehlt: 1}});
+    shop.lege([['bundle-2x-awake-2x-create', 1]]);
+    const korb = (await shop.cart.updateLines([])).cart;
+    await legeKakaoSetZeile({cart: shop.cart, storefront: shop.storefront, env: {}, action: 'LinesAdd', result: {cart: korb}, aktion: true});
+    assert.deepEqual(shop.stand().sort(), [`${A} x2 = 7800 EUR`, 'mengenrabatt-2x x1 = 12200 EUR'].sort());
   }
 });
