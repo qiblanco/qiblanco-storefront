@@ -17,7 +17,7 @@ const BILD = Object.freeze({
     url: `${CDN}/files/qb-video360-ersatzbild--360-qihome-front-1440--d19c273efe67.jpg?v=1793414663`,
     // 360-Grad-Drehung an dieser Stelle (AsBild -> Produkt360Video), das Bild bleibt Ersatzbild.
     drehung: 'qihome',
-    alt: 'QiHome® Air aus Eiche und Edelstahl mit goldenem Gitterchip®',
+    alt: 'QiHome® Air von vorn: Holz, gebürsteter Edelstahl, runder Messingpunkt',
     breite: 1440,
     hoehe: 1440,
   },

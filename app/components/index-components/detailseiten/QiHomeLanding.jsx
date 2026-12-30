@@ -406,8 +406,8 @@ function TechnologieSection() {
       <div className="QiHomeTechnologie__grid">
         <div className="QiHomeTechnologie__image">
           <img
-            src="https://cdn.shopify.com/s/files/1/0279/3095/1750/files/QiHome_Chip.jpg_1.webp?v=1670805865"
-            alt="QiHome Chip"
+            src="https://cdn.shopify.com/s/files/1/0279/3095/1750/files/QiHomeAir-Front-Alpha-Web2_1024x1024_a9b8e70e-d183-48e9-96cd-81b9a5efed82.webp?v=1732708229"
+            alt="QiHome® Air schräg von vorn: Eiche, Edelstahl, Messingpunkt"
             style={{borderRadius: '20px'}}
           />
         </div>

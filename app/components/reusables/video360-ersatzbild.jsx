@@ -33,7 +33,7 @@ export const ERSATZBILD_360 = {
     drehung: 'qihome',
     bild: CDN + 'qb-video360-ersatzbild--360-qihome-front-1440--d19c273efe67.jpg?v=1793414663',
     kante: 1440,
-    alt: 'QiHome® Air von vorn, Holz und gebürsteter Edelstahl mit goldenem Chip',
+    alt: 'QiHome® Air von vorn: Holz, gebürsteter Edelstahl, runder Messingpunkt',
   },
   qibracelet: {
     drehung: 'qibracelet',
