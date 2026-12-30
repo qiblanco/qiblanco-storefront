@@ -39,6 +39,7 @@
  * (test/laender-weiche.test.mjs).
  */
 import {switchTarget, SHOP_ORIGIN} from './shop-switch.js';
+import {SITZUNGS_COOKIE, SITZUNGS_COOKIE_ZEILE} from './sitzungs-cookie.js';
 
 /** Hauptschalter. false = die Weiche ist aus, egal wie spät es ist. */
 export const WEICHE_SCHALTER = true;
@@ -48,7 +49,8 @@ export const WEICHE_AKTIV_AB = '2026-11-13T20:35:00Z';
 const AKTIV_AB_MS = Date.parse(WEICHE_AKTIV_AB);
 
 export const US_ORIGIN = SHOP_ORIGIN.us;
-export const SITZUNGS_COOKIE = 'qb_markt';
+/** Set-Cookie-Zeile der Sitzungs-Ausnahme (Sitzungs-Cookie, kein Ablaufdatum). */
+export {SITZUNGS_COOKIE, SITZUNGS_COOKIE_ZEILE};
 
 /**
  * Länder, die im DE-Shop bleiben: die 27 EU-Staaten (Österreich ist EU),
@@ -259,9 +261,6 @@ export function laenderWeicheEntscheiden(request, opt = {}) {
 
   return {art: 'weiter', ziel: usGegenseite(url.pathname, jetzt) + url.search};
 }
-
-/** Set-Cookie-Zeile der Sitzungs-Ausnahme (Sitzungs-Cookie, kein Ablaufdatum). */
-export const SITZUNGS_COOKIE_ZEILE = `${SITZUNGS_COOKIE}=DE; Path=/; Secure; SameSite=Lax`;
 
 /**
  * Weiche am Rand: liefert eine 302-Antwort oder null (= normal weiter).

@@ -2,7 +2,7 @@ import {redirect, useLoaderData} from 'react-router';
 import {GeldheldenApple} from '~/components/apple-seite/lp/GeldheldenApple';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
 import {GELDHELDEN_SEITE} from '~/lib/geldhelden';
-import {SITZUNGS_COOKIE_ZEILE} from '~/lib/laender-weiche';
+import {SITZUNGS_COOKIE_ZEILE} from '~/lib/sitzungs-cookie';
 
 /*
  * /pages/geldhelden: Kaufseite für Hörer der Geldhelden, ein Produkt (QiOne® 2
