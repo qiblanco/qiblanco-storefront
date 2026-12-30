@@ -363,4 +363,17 @@
   body:has([data-apple-seite='geldhelden']) .qb-kontakt-rueckfall > span {
     display: none;
   }
+  /* Auch das Zeichen lag beim Scrollen noch auf dem Ende von „Was genau hast du
+   * getan?“ (gemessen 30.12.2026: 7 px bei 390, 37 px bei 360 Breite). Es weicht,
+   * solange die Kaufleiste steht. */
+  body:has([data-apple-seite='geldhelden'] .pd-kaufleiste--sichtbar) .qb-kontakt-rueckfall {
+    visibility: hidden;
+  }
+}
+
+/* Sterne wie die Note, nie aufgerundet: bei 4,7 sind 94 % der Reihe voll, der
+ * Rest ist blass. Gilt nur auf dieser Seite, für die Google-Leiste und das
+ * Zitat im Kopfband; die Einzelbewertungen (je 5 Sterne) bleiben voll. */
+body:has([data-apple-seite='geldhelden']) :is(.qb-gbl__sterne, .qb-gzitat__sterne) {
+  mask-image: linear-gradient(90deg, #000 var(--gh-sterne-voll, 100%), rgb(0 0 0 / 0.25) 0);
 }

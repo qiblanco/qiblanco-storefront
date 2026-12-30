@@ -5,6 +5,7 @@ import {LoopFilm} from '~/components/apple-seite/produkt-details/TechnikKette';
 import {mitMarkeR} from '~/components/reusables/MarkeR';
 import {YoutubeTimestamp} from '~/components/reusables/YoutubeTimestamp';
 import {GELDHELDEN_CODE, mitGeldheldenRabatt} from '~/lib/geldhelden';
+import {useGoogleRating} from '~/lib/googleRating';
 import {useKaufleisteSicht} from '~/lib/kaufleiste-sicht';
 import {useMarktLand} from '~/lib/markt-land';
 import {bruttoAnzeige, formatPreis} from '~/lib/markt-pricing';
@@ -354,11 +355,14 @@ function Leiste({seite, r}) {
 
 export function GeldheldenApple({seite, product}) {
   const r = rechnung(product, useMarktLand());
+  const note = useGoogleRating().value;
   return (
     <>
       <link rel="stylesheet" href={lpAppleStyles} />
       <link rel="stylesheet" href={kaufleisteStyles} />
       <link rel="stylesheet" href={geldheldenStyles} />
+      {/* Sterne in Leiste und Kopfband so weit gefüllt wie die Note (geldhelden.css). */}
+      <style>{`body{--gh-sterne-voll:${note * 20}%}`}</style>
       <AppleSeite seite={seite}>
         <Kopf r={r} />
         <Geschichte />
