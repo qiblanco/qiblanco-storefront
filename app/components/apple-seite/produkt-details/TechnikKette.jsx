@@ -24,7 +24,7 @@ import {bildSrcSet, mitBreite} from '../apple-seite-logik';
  * Videos des Shops); bis dahin steht das Vorschaubild. Bei
  * prefers-reduced-motion bleibt es beim Standbild.
  */
-function LoopFilm({medium}) {
+export function LoopFilm({medium}) {
   const ref = useRef(null);
   const nah = useNaeheLaden(ref);
 

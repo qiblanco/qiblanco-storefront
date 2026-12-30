@@ -1,0 +1,404 @@
+/*
+ * /pages/geldhelden (components/apple-seite/lp/GeldheldenApple.jsx, Christian
+ * 29.12.2026). Nur --as-*-Tokens aus apple-seite.css. Eine freie Farbe:
+ * --gh-buehne ist die Bildecke der 360-Grad-Drehung, damit das Video ohne
+ * Kante im Kopf steht (Shop-Regel D3).
+ */
+.as-seite[data-apple-seite='geldhelden'] {
+  --gh-buehne: #050507;
+  /* Innenbreite der farbigen Abschnitte = Innenbreite von .as-sektion */
+  --gh-innen: calc(var(--as-breite) - 2 * var(--as-s-4));
+}
+
+/* ---- Kopf ----------------------------------------------------------------- */
+.gh-kopf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--as-s-4) var(--as-s-2) var(--as-s-8);
+  text-align: center;
+  color: var(--as-weiss);
+  background: var(--gh-buehne);
+}
+.as-seite .gh-kopf .as-h1 {
+  max-width: 14em;
+  color: inherit;
+}
+.gh-kopf .as-overline {
+  color: var(--as-gold);
+}
+.as-seite .gh-kopf .as-unter {
+  margin-top: var(--as-s-1);
+  font-size: var(--as-fs-3);
+  color: var(--as-linie);
+}
+.gh-kopf-bild {
+  width: min(100%, 272px);
+  margin: var(--as-s-1) auto 0;
+}
+.as-seite .gh-kopf-bild .as-360 {
+  border-radius: 0;
+  -webkit-mask-image: radial-gradient(closest-side, #000 66%, transparent);
+  mask-image: radial-gradient(closest-side, #000 66%, transparent);
+}
+.as-seite .gh-kopf-preis {
+  margin: var(--as-s-2) 0 0;
+  font-size: var(--as-fs-3);
+  color: var(--as-linie);
+}
+.gh-kopf-preis strong {
+  display: block;
+  font-size: var(--as-fs-4);
+  color: var(--as-weiss);
+}
+.gh-kopf .gh-kauf {
+  margin-top: var(--as-s-3);
+}
+
+/* ---- Kaufknopf: der des Hauses, hier nur Lage ----------------------------- */
+.gh-kauf {
+  margin-top: var(--as-s-4);
+}
+.as-seite .gh-kauf .btn--primary {
+  width: auto;
+  min-width: var(--as-knopf-breite);
+  margin: 0;
+  font-size: var(--as-fs-3) !important;
+}
+.as-seite .pd-kaufleiste .gh-kauf {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.as-seite .pd-kaufleiste .btn--primary {
+  min-width: 0;
+  min-height: var(--as-tippziel);
+  padding: calc(var(--as-s-1) * 1.5) var(--as-s-3);
+}
+
+.as-seite .gh-h3 {
+  margin: 0;
+  font-size: var(--as-fs-4);
+  font-weight: 600;
+  line-height: 1.3;
+  color: inherit;
+}
+.as-seite .gh-klein {
+  margin: var(--as-s-3) 0 0;
+  max-width: var(--as-text-breite);
+  font-size: var(--as-fs-2);
+  color: var(--as-grau);
+}
+
+/* ---- Podcast -------------------------------------------------------------- */
+.gh-podcast {
+  margin-top: var(--as-s-12);
+  padding: var(--as-s-8) var(--as-s-2);
+}
+.gh-podcast-innen {
+  max-width: var(--gh-innen);
+  margin: 0 auto;
+}
+.gh-clip {
+  position: relative;
+  margin: var(--as-s-4) calc(var(--as-s-2) * -1) 0;
+}
+.gh-clip video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--gh-buehne);
+}
+.gh-clip-start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.gh-clip-start span {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+}
+.gh-clip-start span::before {
+  content: '';
+  margin-left: 6px;
+  border-style: solid;
+  border-width: 13px 0 13px 21px;
+  border-color: transparent transparent transparent var(--as-tinte);
+}
+.gh-clip-start:focus-visible span {
+  outline: 3px solid var(--as-gold);
+  outline-offset: 3px;
+}
+.as-seite .gh-clip-zeile {
+  margin: var(--as-s-2) 0 0;
+  font-size: var(--as-fs-2);
+  color: var(--as-linie);
+}
+.gh-folge {
+  display: grid;
+  gap: var(--as-s-3);
+  margin-top: var(--as-s-6);
+}
+.as-seite .gh-folge .YoutubeTimestamp {
+  border-radius: var(--as-radius);
+}
+
+/* ---- Wirkung -------------------------------------------------------------- */
+.gh-film {
+  margin-top: var(--as-s-4);
+  overflow: hidden;
+  border-radius: var(--as-radius);
+}
+.gh-film video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gh-schritte {
+  display: grid;
+  gap: var(--as-s-4);
+  margin: var(--as-s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.as-seite :is(.gh-schritte, .gh-folge, .as-kachel) .as-absatz {
+  margin-top: var(--as-s-1);
+}
+
+/* ---- Studien: Balken ohne und mit ----------------------------------------- */
+.gh-werte {
+  display: grid;
+  gap: var(--as-s-4);
+  margin: var(--as-s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gh-balken {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--as-s-2);
+  margin-top: var(--as-s-2);
+  font-size: var(--as-fs-2);
+  color: var(--as-grau);
+}
+.gh-balken-bahn {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--as-flaeche);
+}
+.gh-balken-bahn i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -2px;
+  background: var(--as-tinte);
+}
+.gh-balken-bahn span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--as-linie);
+}
+.gh-balken--mit {
+  font-weight: 600;
+  color: var(--as-tinte);
+}
+.gh-balken--mit .gh-balken-bahn span {
+  background: var(--as-gold);
+}
+.gh-balken-wert {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Kundenstimme --------------------------------------------------------- */
+.gh-stimme blockquote {
+  max-width: 24em;
+  margin: 0 auto;
+  font-size: var(--as-fs-5);
+  text-align: center;
+}
+.as-seite .gh-stimme p {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.gh-stimme cite {
+  display: block;
+  margin-top: var(--as-s-2);
+  font-size: var(--as-fs-2);
+  font-style: normal;
+  color: var(--as-grau);
+}
+
+/* ---- Vorteile ------------------------------------------------------------- */
+.as-seite .gh-vorteile .as-kachel :is(h3, p) {
+  margin: 0;
+}
+.gh-vorteile {
+  display: grid;
+  gap: var(--as-s-3);
+  margin-top: var(--as-s-4);
+}
+.gh-vorteile .as-kacheln {
+  margin: 0;
+}
+.as-seite .gh-vorteile .gh-klein {
+  margin-top: var(--as-s-1);
+}
+
+/* ---- Angebot -------------------------------------------------------------- */
+.gh-angebot {
+  margin-top: var(--as-s-12);
+  padding: var(--as-s-8) var(--as-s-2);
+  background: var(--as-flaeche);
+}
+.gh-angebot-innen {
+  display: grid;
+  gap: var(--as-s-4);
+  max-width: var(--gh-innen);
+  margin: 0 auto;
+}
+.gh-rechnung {
+  margin: var(--as-s-3) 0 0;
+}
+.gh-rechnung div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--as-s-2);
+  padding: var(--as-s-2) 0;
+  border-bottom: var(--as-strich) solid var(--as-linie);
+}
+.gh-rechnung :is(dt, dd) {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.gh-rechnung .gh-rechnung-summe {
+  align-items: baseline;
+  border-bottom: 0;
+  font-weight: 600;
+}
+.gh-rechnung-summe dd {
+  font-size: var(--as-fs-6);
+}
+.gh-zusagen {
+  margin: var(--as-s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.as-seite .gh-zusagen li {
+  margin-top: var(--as-s-1);
+  font-size: var(--as-fs-2);
+  color: var(--as-grau);
+}
+@media (max-width: 749.98px) {
+  .as-seite .gh-angebot .btn--primary,
+  .gh-angebot :is(.gh-kauf, form) {
+    width: 100%;
+  }
+}
+
+@media (min-width: 750px) {
+  .gh-kopf {
+    padding: var(--as-s-8) var(--as-s-4) var(--as-s-12);
+  }
+  .gh-kopf-bild {
+    width: 440px;
+  }
+  .as-seite .gh-kopf .as-unter {
+    font-size: var(--as-fs-4);
+  }
+  .gh-podcast,
+  .gh-angebot {
+    padding: var(--as-s-12) var(--as-s-4);
+  }
+  .gh-clip {
+    margin-inline: 0;
+    overflow: hidden;
+    border-radius: var(--as-radius);
+  }
+  .gh-folge,
+  .gh-angebot-innen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--as-s-6);
+    align-items: center;
+  }
+  .gh-schritte,
+  .gh-werte {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--as-s-4);
+  }
+  .gh-vorteile {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .as-seite .gh-vorteile .as-kacheln {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Fällt Anna aus, steht an ihrer Ecke ein Schreib-uns-Knopf. Am Handy deckte er
+ * hier über der Kaufleiste ganze Überschriften, darum nur sein Zeichen (der
+ * Name für Vorleseprogramme bleibt, er steht im aria-label). */
+@media (max-width: 749px) {
+  body:has([data-apple-seite='geldhelden']) .qb-kontakt-rueckfall {
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  body:has([data-apple-seite='geldhelden']) .qb-kontakt-rueckfall > span {
+    display: none;
+  }
+  /* Auch das Zeichen lag beim Scrollen noch auf dem Ende von „Was genau hast du
+   * getan?“ (gemessen 30.12.2026: 7 px bei 390, 37 px bei 360 Breite). Es weicht,
+   * solange die Kaufleiste steht. */
+  body:has([data-apple-seite='geldhelden'] .pd-kaufleiste--sichtbar)
+    .qb-kontakt-rueckfall {
+    visibility: hidden;
+  }
+}
+
+/* Sterne wie die Note, nie aufgerundet: bei 4,7 sind 94 % der Reihe voll, der
+ * Rest ist blass. Gilt nur auf dieser Seite, für die Google-Leiste und das
+ * Zitat im Kopfband; die Einzelbewertungen (je 5 Sterne) bleiben voll. */
+body:has([data-apple-seite='geldhelden'])
+  :is(.qb-gbl__sterne, .qb-gzitat__sterne) {
+  /* Abzug = Luft neben dem letzten Stern, am Bildschirmfoto gemessen: so ist der
+   * fünfte Stern bei 4,7 zu höchstens 70 % seiner Breite voll. */
+  --gh-kante: calc(var(--gh-sterne-voll, 100%) - var(--gh-stern-luft, 0.6%));
+  mask-image: linear-gradient(90deg, #000 var(--gh-kante), rgb(0 0 0 / 0.25) 0);
+}
+body:has([data-apple-seite='geldhelden']) .qb-gzitat__sterne {
+  --gh-stern-luft: 1.6%;
+}
+
+/* Porträt (800 px) und Folgenbild (960 px) nicht größer zeigen, als sie auf
+ * scharfen Bildschirmen hergeben. */
+@media (max-width: 1100px) {
+  [data-apple-seite='geldhelden'] .as-band-bild {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 749px) {
+  [data-apple-seite='geldhelden'] .gh-folge .YoutubeTimestamp {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+}

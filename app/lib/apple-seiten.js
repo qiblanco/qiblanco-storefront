@@ -126,6 +126,9 @@ export const APPLE_SEITEN = Object.freeze({
 
   // ---- Grossjob 20261101 crystal-cacao-apple-stil, s03 · Kakao-Kurs ----
   'zeremonie-kakao-kurs': {pfad: '/pages/zeremonie-kakao-kurs', schalter: 'APPLE_SEITE_ZEREMONIE_KAKAO_KURS', standard: 'on'},
+
+  // ---- 29.12.2026 · Geldhelden (an: /pages/exclusive-solutions leitet hierher) ----
+  'geldhelden': {pfad: '/pages/geldhelden', schalter: 'APPLE_SEITE_GELDHELDEN', standard: 'on'},
 });
 for (const eintrag of Object.values(APPLE_SEITEN)) Object.freeze(eintrag);
 
