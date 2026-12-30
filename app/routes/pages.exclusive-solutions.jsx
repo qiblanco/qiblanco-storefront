@@ -1,7 +1,8 @@
-import {useLoaderData} from 'react-router';
+import {redirect, useLoaderData} from 'react-router';
 import {ExclusiveSolutions} from '~/components/campaign/ExclusiveSolutions';
 import {ExclusiveSolutionsApple} from '~/components/apple-seite/lp/ExclusiveSolutionsApple';
 import {appleSeiteLaden, appleSeiteFuerPfad} from '~/lib/apple-seiten';
+import {GELDHELDEN_SEITE, geldheldenZiel} from '~/lib/geldhelden';
 import exclusiveSolutionsStyles from '~/styles/exclusive-solutions.css?url';
 
 export function links() {
@@ -18,7 +19,17 @@ export const meta = () => [
   {name: 'robots', content: 'noindex,nofollow'},
 ];
 
-export async function loader({context}) {
+export async function loader({context, request}) {
+  // Seit der Geldhelden-Seite (Christian 29.12.2026) führt diese Adresse dorthin,
+  // samt Abfrage (utm, sca_ref). Schalter aus = die Pakete wie bisher.
+  // no-store wie in lib/zusammenlegungen.js: sonst behält ein Browser den 301,
+  // und nach dem Zurückschalten leiten sich beide Adressen im Kreis.
+  if (appleSeiteLaden(context, GELDHELDEN_SEITE).an) {
+    throw redirect(geldheldenZiel(request.url), {
+      status: 301,
+      headers: {'Cache-Control': 'no-store'},
+    });
+  }
   const appleSeite = appleSeiteLaden(context, appleSeiteFuerPfad('/pages/exclusive-solutions'));
   // Bewusst KEINE Shopify-Bundle-Produkte mehr: Die Pakete werden aus den
   // Einzelprodukten zusammengesetzt (jede Komponente = eigenes Line Item),
