@@ -39,7 +39,8 @@ import {
  */
 function rechnung(product, land) {
   const variante =
-    product?.variants?.nodes?.find((v) => v.availableForSale) ?? product?.variants?.nodes?.[0];
+    product?.variants?.nodes?.find((v) => v.availableForSale) ??
+    product?.variants?.nodes?.[0];
   const {amount, currencyCode = 'EUR'} = variante?.price ?? {};
   const nach = mitGeldheldenRabatt(amount);
   if (!variante || nach == null) return {variante: null};
@@ -92,7 +93,11 @@ function Kopf({r}) {
       <p className="as-overline">{mitMarkeR(KOPF.overline)}</p>
       <h1 className="as-h1">{mitMarkeR(KOPF.titel)}</h1>
       <figure className="gh-kopf-bild">
-        <AsBild bild={KOPF.bild} sofort sizes360="(min-width: 750px) 440px, 272px" />
+        <AsBild
+          bild={KOPF.bild}
+          sofort
+          sizes360="(min-width: 750px) 440px, 272px"
+        />
       </figure>
       <p className="as-unter">{mitMarkeR(KOPF.unter)}</p>
       <Kaufknopf variante={r.variante} />
@@ -108,9 +113,16 @@ function Kopf({r}) {
 
 function Geschichte() {
   return (
-    <section className="as-sektion as-band" data-band-seite="rechts" data-section="as-band">
+    <section
+      className="as-sektion as-band"
+      data-band-seite="rechts"
+      data-section="as-band"
+    >
       <figure className="as-band-bild">
-        <AsBild bild={GESCHICHTE.bild} sizes="(min-width: 750px) 540px, 100vw" />
+        <AsBild
+          bild={GESCHICHTE.bild}
+          sizes="(min-width: 750px) 540px, 100vw"
+        />
       </figure>
       <div className="as-band-text">
         <p className="as-etikett">{GESCHICHTE.etikett}</p>
@@ -129,6 +141,13 @@ function Geschichte() {
 function Ausschnitt() {
   const ref = useRef(null);
   const [spielt, setSpielt] = useState(false);
+  // Vor dem Tipp stumm (ohne Bedienleiste verlangt das iPhone das), der Tipp schaltet den Ton ein.
+  const starte = () => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = false;
+    video.play()?.catch(() => setSpielt(true));
+  };
   return (
     <div className="gh-clip" data-gh-clip="">
       {/* Der gesprochene Text steht im Bild (Untertitel eingebrannt). */}
@@ -142,6 +161,7 @@ function Ausschnitt() {
         preload="none"
         playsInline
         controls={spielt}
+        muted={!spielt}
         data-video-familie="shopify-cdn"
         aria-label={PODCAST.clip.titel}
         onPlay={() => setSpielt(true)}
@@ -151,7 +171,7 @@ function Ausschnitt() {
           type="button"
           className="gh-clip-start"
           aria-label={`${PODCAST.clip.titel} abspielen`}
-          onClick={() => ref.current?.play()?.catch(() => setSpielt(true))}
+          onClick={starte}
         >
           <span aria-hidden="true" />
         </button>
@@ -214,7 +234,9 @@ function Balken({name, wert, kontrolle, mit = false}) {
         <span style={{width: `${wert}%`}} />
         <i style={{left: `${kontrolle}%`}} />
       </span>
-      <span className="gh-balken-wert">{wert.toLocaleString('de-DE', {minimumFractionDigits: 1})} %</span>
+      <span className="gh-balken-wert">
+        {wert.toLocaleString('de-DE', {minimumFractionDigits: 1})} %
+      </span>
     </div>
   );
 }
@@ -230,7 +252,12 @@ function Studien() {
           <li key={w.titel}>
             <h3 className="gh-h3">{w.titel}</h3>
             <Balken name={STUDIEN.ohne} wert={w.ohne} kontrolle={w.kontrolle} />
-            <Balken name={STUDIEN.mit} wert={w.mit} kontrolle={w.kontrolle} mit />
+            <Balken
+              name={STUDIEN.mit}
+              wert={w.mit}
+              kontrolle={w.kontrolle}
+              mit
+            />
           </li>
         ))}
       </ul>
@@ -260,7 +287,10 @@ function Vorteile() {
       <h2 className="as-h2">{mitMarkeR(VORTEILE.titel)}</h2>
       <div className="gh-vorteile">
         <figure>
-          <AsBild bild={VORTEILE.bild} sizes="(min-width: 750px) 460px, 100vw" />
+          <AsBild
+            bild={VORTEILE.bild}
+            sizes="(min-width: 750px) 460px, 100vw"
+          />
           <figcaption className="gh-klein">{VORTEILE.bild.zeile}</figcaption>
         </figure>
         <ul className="as-kacheln">
@@ -326,10 +356,14 @@ function Leiste({seite, r}) {
     () => {
       const wurzel = document.querySelector(`[data-apple-seite='${seite}']`);
       const kopf = wurzel?.querySelector('.gh-kopf .gh-kauf');
-      return kopf ? {kopf, knoepfe: [...wurzel.querySelectorAll('section .gh-kauf')]} : null;
+      return kopf
+        ? {kopf, knoepfe: [...wurzel.querySelectorAll('section .gh-kauf')]}
+        : null;
     },
     (lage) =>
-      window.matchMedia('(max-width: 749px)').matches && lage.kopf.darueber && !lage.knoepfe.imBild,
+      window.matchMedia('(max-width: 749px)').matches &&
+      lage.kopf.darueber &&
+      !lage.knoepfe.imBild,
     [seite],
   );
   return (
