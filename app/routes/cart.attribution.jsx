@@ -7,6 +7,8 @@ import {
   hasAttributionConsent,
 } from '~/lib/cart-attribution.server';
 import {mergeCartAttributes} from '~/lib/checkout-tracking';
+import {kakaoVorDerKasse} from '~/lib/kakao-set-zeile.server';
+import {weihnachtsspecialZeitAktiv} from '~/crystal-spiegel/lib/weihnachtsspecial';
 
 /**
  * Saves click IDs on the cart before sending the customer to Shopify Checkout.
@@ -14,7 +16,7 @@ import {mergeCartAttributes} from '~/lib/checkout-tracking';
  * @param {ActionFunctionArgs}
  */
 export async function action({request, context}) {
-  const {cart, env} = context;
+  const {cart, env, storefront} = context;
   // Die Geschenk-Angabe (~/lib/geschenk) liest eine KOPIE des Requests: ein
   // Body ist nur einmal lesbar, und das Original gehört dem Ankunfts-Marker
   // weiter unten. Die Kopie muss vor jedem Lesen entstehen.
@@ -22,6 +24,15 @@ export async function action({request, context}) {
   const cartResult = await cart.get();
 
   if (!cartResult?.checkoutUrl) return redirect('/cart');
+
+  // Kakao-Zeilen aus der Zeit vor dem Beginn oder Ende der Aktion neu ordnen.
+  await kakaoVorDerKasse({
+    cart,
+    storefront,
+    env,
+    korb: cartResult,
+    aktion: weihnachtsspecialZeitAktiv(),
+  });
 
   let checkoutCart = cartResult;
 
