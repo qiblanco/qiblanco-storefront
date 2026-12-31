@@ -99,7 +99,7 @@ test('Kurs-Lektionsbilder: schärfere Datei, Anzeigebreite gleich, kein srcset (
   // Füllt die Spalte: Datei breiter als die Spalte, lazy, weil weit unter der ersten Ansicht
   assert.equal(
     scharfeLektionsbilder(`<img src="${cdn}qiblanco-com-qione-2-pro-transparent_1.webp?v=166659147">`),
-    `<img width="1024" height="1024" loading="lazy" src="${cdn}qb-qione-2-pro-frei-vorn-v1-1024x1024.webp?v=1798699493&amp;width=1024">`,
+    `<img width="1120" height="1120" loading="lazy" src="${cdn}qb-qione-2-pro-frei-vorn-v1-1120x1120.webp?v=1798703905&amp;width=1120">`,
   );
   // Bereits ein width-Attribut: das bleibt maßgeblich, auch ohne Leerzeichen davor
   assert.equal(

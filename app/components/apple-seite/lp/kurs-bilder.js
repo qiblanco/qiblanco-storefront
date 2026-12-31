@@ -17,7 +17,7 @@
  *               die Maße halten die Anzeige gleich und reservieren den Platz
  * Trägt der Tag ein width-Attribut W, kommt die Datei in 2 x W, und das
  * Attribut bleibt. Das QiOne-Bild füllt die Spalte (höchstens 616 CSS-px, 
- * Datei 1024 px) und steht weit unter der ersten Ansicht: es lädt lazy. Die alte
+ * Datei 1120 px) und steht weit unter der ersten Ansicht: es lädt lazy. Die alte
  * QiOne-Reihe ist seit 31.12.2026 gesperrt (Christian), hier kommt die gültige.
  * Nur KursApple ruft das auf, die C-Fassung bleibt gleich.
  *
@@ -34,7 +34,7 @@
 const BILDER = new Map([
   ['Christian_480x480.webp', {datei: 'Christian.webp'}],
   ['Kreislauf_Biohacking.png_1_480x480.webp', {datei: 'Kreislauf_Biohacking.png_1.webp', dateiBreite: 960, attribute: 'width="480" height="480"'}],
-  ['qiblanco-com-qione-2-pro-transparent_1.webp', {datei: 'qb-qione-2-pro-frei-vorn-v1-1024x1024.webp', version: '1798699493', dateiBreite: 1024, attribute: 'width="1024" height="1024" loading="lazy"'}],
+  ['qiblanco-com-qione-2-pro-transparent_1.webp', {datei: 'qb-qione-2-pro-frei-vorn-v1-1120x1120.webp', version: '1798703905', dateiBreite: 1120, attribute: 'width="1120" height="1120" loading="lazy"'}],
   ['Christian-Bauer-290x300_1_240x240.webp', {datei: 'Christian.webp', dateiBreite: 464, attribute: 'width="232" height="297"'}],
   ['chlorella_algen-1024x576.jpg_1.webp', {attribute: 'data-bild-deckel width="568" height="320"'}],
   ['Zeolithe-1024x576.jpg_1.webp', {attribute: 'data-bild-deckel width="568" height="320"'}],
