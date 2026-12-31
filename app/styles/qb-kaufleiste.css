@@ -45,6 +45,11 @@
   transform: translateY(110%);
   visibility: hidden;
 }
+
+/* Offener Chat über der Leiste, wie .tas-schlussleiste--sichtbar in the-alpha-shop.css. */
+html[data-chat-offen] .qb-kaufleiste {
+  z-index: var(--z-kopf);
+}
 .qb-kaufleiste--sichtbar {
   transform: none;
   visibility: visible;

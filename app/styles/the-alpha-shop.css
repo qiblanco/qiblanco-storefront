@@ -388,3 +388,10 @@
 html[data-dialog-offen] .tas-schlussleiste {
   display: none;
 }
+
+/* Der OFFENE Chat liegt über der Leiste, sonst deckt sie am Handy seine
+   Eingabezeile und niemand kann schreiben (gemessen 31.12.2026). Die
+   geschlossene Kugel bleibt unter der Leiste (Christian 17.11.2026). */
+html[data-chat-offen] .tas-schlussleiste--sichtbar {
+  z-index: var(--z-kopf);
+}
