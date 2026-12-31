@@ -116,7 +116,7 @@ export const SITE_ID = `${CANONICAL_ORIGIN}/#website`;
  */
 export const MARKEN_TEILBILD_URL =
   'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
-  'qiblanco-com-qione-2-pro-transparent_1.webp?width=1024';
+  'qb-teilbild-marke-energie-v3-1200x630.jpg?v=1798699478';
 
 /**
  * Teilbild je Blog, wenn weder der Artikel noch (auf der Übersicht) einer

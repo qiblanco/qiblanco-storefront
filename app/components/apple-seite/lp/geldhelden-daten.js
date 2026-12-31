@@ -119,7 +119,7 @@ export const ANGEBOT = {
   titel: 'Dein QiOne® 2 Pro.',
   text: 'Der Code GELDHELDEN kommt mit in den Warenkorb, abtippen musst du nichts. Ein Baumwollband ist dabei, du kannst den Anhänger also gleich tragen.',
   bild: {
-    url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qiblanco-com-qione-2-pro-transparent_1.webp',
+    url: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-frei-schraeg-v1-1024x1024.webp?v=1798699526',
     alt: 'QiOne® 2 Pro, leicht gedreht, mit goldenem Gitterchip®',
     breite: 1024,
     hoehe: 1024,

@@ -60,19 +60,18 @@ export const SITE_ID = `${CANONICAL_ORIGIN}/#website`;
 /**
  * Das Standard-Teilbild der Marke — die LETZTE Auffanglinie.
  *
- * IDENTISCH zu MARKEN_TEILBILD in seiten-seo.js und zu OG_BILD in
- * app/routes/_index.jsx: dieselbe Datei, dieselbe Grösse. Nativgrösse
- * 1024x1024, am 2026-09-12 am Dateikopf nachgemessen. Das Shopify-CDN
+ * IDENTISCH zu MARKEN_TEILBILD in seiten-seo.js und zu MARKENBILD in
+ * teilen-vorschau.js: dieselbe Datei, dieselbe Größe (1200x630). Das Shopify-CDN
  * skaliert mit `?width=` NICHT hoch, es deckelt nur — die Breitenangabe ist
  * kein Mittel, eine Grösse zu ERZEUGEN.
  */
 export const MARKEN_TEILBILD = {
   url:
     'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
-    'qiblanco-com-qione-2-pro-transparent_1.webp?width=1024',
-  breite: 1024,
-  hoehe: 1024,
-  alt: 'QiOne® 2 Pro von Qi Blanco – das Gerät für den Alltag',
+    'qb-teilbild-marke-energie-v3-1200x630.jpg?v=1798699478',
+  breite: 1200,
+  hoehe: 630,
+  alt: 'QiOne® 2 Pro im goldenen Lichtfeld',
 };
 
 /**

@@ -181,7 +181,7 @@ export const PRODUKT_TRIO = [
     title: 'QiOne® 2 Pro',
     tagline: 'Kompakt, innovativ, stark — dein Begleiter Tag und Nacht.',
     bild:
-      'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qiblanco-com-qione-2-pro-transparent_1.webp?v=1666591476',
+      'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-frei-vorn-v1-1024x1024.webp?v=1798699493',
     alt: 'QiOne® 2 Pro',
     bestseller: true,
   },

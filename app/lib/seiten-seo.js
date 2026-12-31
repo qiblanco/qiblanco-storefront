@@ -83,24 +83,23 @@ export const SITE_ID = `${CANONICAL_ORIGIN}/#website`;
 /**
  * Das Standard-Teilbild der Marke.
  *
- * IDENTISCH zu OG_BILD in app/routes/_index.jsx: dieselbe Datei, dieselbe
- * Größe. Dort steht die ausführliche Begründung, warum es dieses Bild ist und
- * nicht das Shopify-Markenlogo (das ist weiß auf Transparenz; Netzwerke
- * flachen Transparenz auf Weiß ab, es wäre unsichtbar).
+ * IDENTISCH zu MARKENBILD in app/lib/teilen-vorschau.js (Startseite): dieselbe
+ * Datei, dieselbe Größe; ein Test hält beide gleich. Hier steht der Wert noch
+ * einmal, weil ein Import die Import-Closure dieser Datei vergrößern würde.
  *
- * NATIVGRÖSSE 1024x1024, AM 2026-09-12 AM DATEIKOPF NACHGEMESSEN — und dabei
- * eine Annahme widerlegt, die man sonst übernommen hätte: das Shopify-CDN
- * skaliert mit `?width=` NICHT HOCH, es deckelt nur. `?width=1200` an diesem
- * Bild liefert weiter 1024x1024. Die Breitenangabe ist also kein Mittel,
- * eine Größe zu ERZEUGEN, sondern nur eine, sie zu BEGRENZEN.
+ * Christian 31.12.2026: das alte freigestellte QiOne-Bild (erste Blender-Reihe)
+ * wird nicht mehr verwendet. Gesperrt in bildmaterial/_db/veraltet.json.
+ *
+ * Das Shopify-CDN skaliert mit `?width=` NICHT HOCH, es deckelt nur (gemessen
+ * 2026-09-12): eine Breitenangabe erzeugt keine Größe, sie begrenzt sie.
  */
 export const MARKEN_TEILBILD = {
   url:
     'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
-    'qiblanco-com-qione-2-pro-transparent_1.webp?width=1024',
-  breite: 1024,
-  hoehe: 1024,
-  alt: 'QiOne® 2 Pro von Qi Blanco – das Gerät für den Alltag',
+    'qb-teilbild-marke-energie-v3-1200x630.jpg?v=1798699478',
+  breite: 1200,
+  hoehe: 630,
+  alt: 'QiOne® 2 Pro im goldenen Lichtfeld',
 };
 
 /**
@@ -133,6 +132,16 @@ export const MARKEN_TEILBILD = {
  * @type {Record<string, {url: string, breite: number, hoehe: number, alt: string}>}
  */
 export const TEILBILDER = {
+  // Partnerprogramm: geteilt wird das QiOne® 2 Pro, dieselbe Karte wie
+  // /products/qione-2-pro in teilen-vorschau.js (Christian 31.12.2026).
+  '/pages/affiliate-partnerprogramm': {
+    url:
+      'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
+      'qb-teilbild-qione-v2-1200x630.jpg?v=1796054217',
+    breite: 1200,
+    hoehe: 630,
+    alt: 'QiOne® 2 Pro von Qi Blanco',
+  },
   '/pages/qione-2-pro-details': {
     url:
       'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +

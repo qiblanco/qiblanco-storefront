@@ -75,7 +75,7 @@ export function MassgeschneiderteTechnologie() {
         <div className="Column">
           <img
             width={400}
-            src="https://cdn.shopify.com/s/files/1/0279/3095/1750/files/QiOne2Pro_03_transparent_1.webp?v=1676978032"
+            src="https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-frei-rueckseite-v1-1024x1024.webp?v=1798699519"
             alt="Rückseite des QiOne® 2 Pro mit der Gravur „QiOne 2 Pro“, Seriennummer und „Made in Germany“"
           />
         </div>
