@@ -80,7 +80,7 @@ const QUELLBREITE = {
   'qiblanco-com-leiternetzwerk_jpg.webp': 283,
   'KristallineStrukturSalz_png.webp': 562,
   'Kolloidkristalle_png.webp': 626,
-  'ezgif-5-b78604ff40_500x500.webp': 500,
+  'qb-qione-2-pro-frei-vorn-v1-1024x1024.webp': 1024,
 };
 
 /**
@@ -678,9 +678,10 @@ export default function TechnologiePage() {
           style={{maxWidth: '900px'}}
         >
           <TechBild
-            datei="ezgif-5-b78604ff40_500x500.webp"
-            version="1682415134"
-            alt="QiOne 2 Pro"
+            datei="qb-qione-2-pro-frei-vorn-v1-1024x1024.webp"
+            version="1798699493"
+            alt="QiOne® 2 Pro"
+            max="500px"
           />
           <div>
             <h2 style={{marginBottom: '1.25rem'}}>

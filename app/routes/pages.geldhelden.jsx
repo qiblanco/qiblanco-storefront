@@ -3,6 +3,11 @@ import {GeldheldenApple} from '~/components/apple-seite/lp/GeldheldenApple';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
 import {GELDHELDEN_SEITE} from '~/lib/geldhelden';
 import {SITZUNGS_COOKIE_ZEILE} from '~/lib/sitzungs-cookie';
+import {teilenSatz} from '~/lib/teilen-vorschau';
+
+const TITEL = 'Für Hörer der Geldhelden: QiOne® 2 Pro | Qi Blanco';
+const BESCHREIBUNG =
+  'Der Anhänger aus dem Geldhelden-Interview. Dein Code ist schon eingerechnet.';
 
 /*
  * /pages/geldhelden: Kaufseite für Hörer der Geldhelden, ein Produkt (QiOne® 2
@@ -14,12 +19,11 @@ import {SITZUNGS_COOKIE_ZEILE} from '~/lib/sitzungs-cookie';
  * Partnerseite: noindex, nicht in Menü, Suche und Sitemap.
  */
 export const meta = () => [
-  {title: 'Für Hörer der Geldhelden: QiOne® 2 Pro | Qi Blanco'},
-  {
-    name: 'description',
-    content: 'Der Anhänger aus dem Geldhelden-Interview. Dein Code ist schon eingerechnet.',
-  },
+  {title: TITEL},
+  {name: 'description', content: BESCHREIBUNG},
   {name: 'robots', content: 'noindex,nofollow'},
+  // Vorschau beim Teilen (WhatsApp, Telegram): das QiOne® 2 Pro. noindex bleibt.
+  ...teilenSatz('/pages/geldhelden', {titel: TITEL, beschreibung: BESCHREIBUNG}),
 ];
 
 // Der Sitzungs-Cookie hält Hörer außerhalb Europas auch hinter unseren Links

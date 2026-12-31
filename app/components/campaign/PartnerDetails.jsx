@@ -918,7 +918,7 @@ const KONTAKT = 'info@qiblanco.com';
 
 const CDN = 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/';
 
-/* Bildschirmfotos vom 2026-09-24 (Test-Partner, Code und Referenz
+/* Bildschirmfotos vom 2026-09-24, Partnerprogramm vom 2026-12-31 (Test-Partner, Code und Referenz
    unkenntlich). Breite/Höhe = Pixelmaß der Datei, gegen Layout-Sprung.
    Kassen-Ausschnitte und die Weiter-Seite in doppelter Dichte (Alle-Formate-
    Prüfung: Quelle >= 1,8 x Anzeigebreite). */
@@ -930,8 +930,8 @@ const BILDER = {
     h: 800,
   },
   konditionen: {
-    src: `${CDN}qb-partner-details--partner-details-02-partnerprogramm--f67abced6296.webp?v=1790255477`,
-    alt: 'Die Konditionen des Partnerprogramms: 10 % Provision, eigener 5-%-Code, 30 Tage Zuordnung',
+    src: `${CDN}qb-partner-details-02-partnerprogramm-v2-1280x800.webp?v=1798700868`,
+    alt: 'Seite zum Partnerprogramm von Qi Blanco: Überschrift, zwei Knöpfe und ein Paar am Laptop',
     w: 1280,
     h: 800,
   },

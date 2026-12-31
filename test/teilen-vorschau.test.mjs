@@ -7,6 +7,7 @@ import {
   MARKENBILD,
   teilenBildTags,
   teilenSatz,
+  rueckfallBildTags,
 } from '../app/lib/teilen-vorschau.js';
 
 test('jedes Teilbild ist 1200x630, liegt auf dem Shopify-CDN und ist kein Logo', () => {
@@ -83,4 +84,18 @@ test('Qi-Alpha-Vorschauseite: Karte statt Favicon-Logo', () => {
   assert.equal(bild.length, 1);
   assert.match(bild[0], /qialpha/);
   assert.doesNotMatch(bild[0].toLowerCase(), /logo/);
+});
+
+// 31.12.2026 (Christian: das alte QiOne-Bild wird nicht mehr verwendet; keine Seite ohne Vorschaubild)
+test('Rückfall: Seite ohne og:image bekommt genau eins, Seite mit og:image kein zweites', () => {
+  const bild = (tags) => tags.filter((x) => x.property === 'og:image').map((x) => x.content);
+  assert.deepEqual(bild(rueckfallBildTags([{name: 'robots'}, null], '/pages/uebersicht')), [MARKENBILD.url]);
+  assert.deepEqual(bild(rueckfallBildTags([], undefined)), [MARKENBILD.url]);
+  assert.deepEqual(bild(rueckfallBildTags([], '/products/qibracelet')), [TEILEN_BILDER['/products/qibracelet'].url]);
+  assert.deepEqual(rueckfallBildTags([{property: 'og:image'}], '/pages/uebersicht'), []);
+});
+
+test('Geldhelden zeigt den QiOne 2 Pro, das Markenbild ist die Fassung v3', () => {
+  assert.match(TEILEN_BILDER['/pages/geldhelden'].url, /qb-teilbild-qione-v2/);
+  assert.match(MARKENBILD.url, /marke-energie-v3/);
 });

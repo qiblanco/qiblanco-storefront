@@ -31,9 +31,12 @@ function karte(datei, version, alt) {
 // Mitte und dem Betrag wie auf der Seite („bis zu −500 €“). Generator:
 // claude-jobs/<job>-r2-sales-design-pr-letztes-wort/teilbilder_bauen_v2.py.
 // Rückweg: die v1-Dateien (ohne „-v2“, Versionen 17960299xx/17960300xx) liegen unverändert in Shopify Files.
+// Markenbild v3 (31.12.2026, Christian: das alte QiOne-Bild wird nicht mehr verwendet): v2 trug noch
+// das alte Rendering, v3 zeigt die gültige 3D-Fassung. Generator: claude-jobs/
+// 20261231-prio6-altes-qione-bild-ueberall-ersetzen/neu_bauen.py.
 export const MARKENBILD = karte(
-  'qb-teilbild-marke-energie-v2-1200x630.jpg',
-  '1796054277',
+  'qb-teilbild-marke-energie-v3-1200x630.jpg',
+  '1798699478',
   'QiOne® 2 Pro im goldenen Lichtfeld',
 );
 
@@ -64,6 +67,12 @@ export const TEILEN_BILDER = {
     'qb-teilbild-necklace2-v2-1200x630.jpg',
     '1796054234',
     'Necklace 2 von Qi Blanco',
+  ),
+  // Kaufseite für Hörer der Geldhelden: verkauft das QiOne® 2 Pro, zeigt es beim Teilen.
+  '/pages/geldhelden': karte(
+    'qb-teilbild-qione-v2-1200x630.jpg',
+    '1796054217',
+    'QiOne® 2 Pro von Qi Blanco',
   ),
   '/pages/bf-deals': karte(
     'qb-teilbild-black-friday-de-v2-1200x630.jpg',
@@ -127,6 +136,21 @@ export function teilenBildTags(pfad, jetzt = Date.now()) {
     {name: 'twitter:card', content: 'summary_large_image'},
     {name: 'twitter:image', content: bild.url},
   ];
+}
+
+/**
+ * Rückfall für JEDE Seite ohne eigenes Vorschaubild (31.12.2026: 99 von 277
+ * Adressen, vor allem noindex-Seiten, zeigten beim Teilen kein oder ein
+ * zufälliges Bild). Aufgerufen an genau einer Stelle, im Kopf von root.jsx.
+ * Trägt die Route schon ein og:image, kommt nichts dazu. Sonst das Teilbild
+ * des Pfads, ohne eigenes Teilbild das Markenbild. Kein Index-Signal.
+ * @param {Array<{property?: string}>} vorhanden Eigenschaften der Meta-Tags der Route
+ * @param {string} [pfad]
+ */
+export function rueckfallBildTags(vorhanden, pfad = '/', jetzt = Date.now()) {
+  if ((vorhanden || []).some((m) => m?.property === 'og:image')) return [];
+  const eigenes = teilenBildTags(pfad, jetzt);
+  return eigenes.length ? eigenes : teilenBildTags('/', jetzt);
 }
 
 /**
