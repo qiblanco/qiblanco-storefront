@@ -32,7 +32,7 @@ export const SUBLINE =
  * keine erfundenen Zahlen/Ratings.
  */
 export const HERO = {
-  bild: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/QiOne2Pro_mit-Siegel_2a003117-6b48-42ea-be23-c237a78215db.webp?v=1673788196',
+  bild: 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-studio-siegel-v1-1080x1080.webp?v=1798699950',
   bildAlt: 'QiOne® 2 Pro — kohärentes Wasser auf Zellebene',
   cta: {label: 'Jetzt QiOne® 2 Pro entdecken', link: '/products/qione-2-pro'},
   trustRow: ['14.000+ Träger', 'Made in Germany', '20 Tage risikofrei testen'],

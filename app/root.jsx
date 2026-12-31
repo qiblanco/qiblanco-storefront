@@ -21,6 +21,7 @@ import {
   ScrollRestoration,
 } from 'react-router';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
+import {rueckfallBildTags} from '~/lib/teilen-vorschau';
 // Designstandard qiblanco-dach als Rollen-Tokens (--qb-*). ERZEUGT mit
 // `design-meister/bin/designstandard erzeuge --marke qiblanco-dach --format css`
 // — nie von Hand ändern, Werte nur im Standard (YAML). Steht als ERSTES
@@ -629,6 +630,15 @@ export function Layout({children}) {
   // dieser Komponente, ihre Reihenfolge darf zwischen zwei Renderdurchlaeufen
   // nicht wandern. Begründung vollstaendig über `metaAufteilen`.
   const {kopf: metaKopf, körper: metaRumpf} = metaAufteilen(Meta());
+  // Jede Seite hat ein Vorschaubild: fehlt der Route das og:image, kommt hier
+  // das Teilbild des Pfads oder das Markenbild (lib/teilen-vorschau.js).
+  // Liefert metaAufteilen seinen Rückfall (kein Feld), bleibt es beim Bestand.
+  const vorschauRueckfall = Array.isArray(metaKopf)
+    ? rueckfallBildTags(
+        metaKopf.map((kind) => (isValidElement(kind) ? kind.props : null)),
+        matches?.[matches.length - 1]?.pathname,
+      )
+    : [];
   // STORE-WEITER GO-LIVE DACH (Christian-Freigabe 2026-07-31): in DE/AT/CH
   // rendert der Assistent auf JEDER Seite und verdrängt dort Gorgias; USA und
   // alle Nicht-DACH-Regionen bleiben unverändert auf Gorgias (istSalesbotDach-
@@ -744,6 +754,9 @@ export function Layout({children}) {
           <link rel="stylesheet" href={einwilligungStyles}></link>
         )}
         {metaKopf}
+        {vorschauRueckfall.map((m) => (
+          <meta key={m.property || m.name} {...m} />
+        ))}
         <Links />
         {rechtsseitenStil.map((href) => (
           <link key={href} rel="stylesheet" href={href} />

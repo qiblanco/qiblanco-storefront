@@ -72,7 +72,7 @@ const BESCHREIBUNG =
  */
 const OG_BILD =
   'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
-  'qiblanco-com-qione-2-pro-transparent_1.webp?width=1024';
+  'qb-qione-2-pro-frei-vorn-v1-1024x1024.webp?v=1798699493';
 
 /**
  * @type {MetaFunction}

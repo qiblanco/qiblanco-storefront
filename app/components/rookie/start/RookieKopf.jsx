@@ -12,7 +12,7 @@ import LazyImage from '~/components/reusables/LazyImage';
  *
  * 1. STANDBILD STATT 360-GRAD-DREHUNG (H-360). Statt Produkt360Video steht das
  *    Produktbild, das bis zum 19.09.2026 an derselben Stelle stand
- *    (QiOne2Pro_mit-Siegel, 1080x1080, Stand vor PR #527), mit denselben
+ *    (seit 31.12.2026 das aktuelle Studiobild mit Siegel, 1080x1080), mit denselben
  *    Eigenschaften wie damals (LazyImage im Sofort-Modus: eager,
  *    fetchpriority high, feste Abmessungen gegen Layout-Sprünge). B zeigt
  *    damit genau den Kopf vor der Drehung, A den mit Drehung.
@@ -37,7 +37,7 @@ const ZIEL = '/products/qione-2-pro';
 
 const KOPFBILD =
   'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
-  'QiOne2Pro_mit-Siegel_2a003117-6b48-42ea-be23-c237a78215db.webp?v=1673788196';
+  'qb-qione-2-pro-studio-siegel-v1-1080x1080.webp?v=1798699950';
 
 export function RookieKopf({dataSection}) {
   return (

@@ -226,7 +226,7 @@ const PRODUKT_GRUPPEN = [
         zahl: satzanfang(claim('IB-qione-14000')),
         pfad: '/products/qione-2-pro',
         bild: {
-          src: `${CDN}QiOne2Pro_mit-Siegel_2a003117-6b48-42ea-be23-c237a78215db.webp?v=1673788196`,
+          src: `${CDN}qb-qione-2-pro-studio-siegel-v1-1080x1080.webp?v=1798699950`,
           alt: 'QiOne® 2 Pro',
           breite: 1080,
           hoehe: 1080,

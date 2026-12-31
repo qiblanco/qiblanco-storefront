@@ -139,6 +139,21 @@ export function teilenBildTags(pfad, jetzt = Date.now()) {
 }
 
 /**
+ * Rückfall für JEDE Seite ohne eigenes Vorschaubild (31.12.2026: 99 von 277
+ * Adressen, vor allem noindex-Seiten, zeigten beim Teilen kein oder ein
+ * zufälliges Bild). Aufgerufen an genau einer Stelle, im Kopf von root.jsx.
+ * Trägt die Route schon ein og:image, kommt nichts dazu. Sonst das Teilbild
+ * des Pfads, ohne eigenes Teilbild das Markenbild. Kein Index-Signal.
+ * @param {Array<{property?: string}>} vorhanden Eigenschaften der Meta-Tags der Route
+ * @param {string} [pfad]
+ */
+export function rueckfallBildTags(vorhanden, pfad = '/', jetzt = Date.now()) {
+  if ((vorhanden || []).some((m) => m?.property === 'og:image')) return [];
+  const eigenes = teilenBildTags(pfad, jetzt);
+  return eigenes.length ? eigenes : teilenBildTags('/', jetzt);
+}
+
+/**
  * Vollständiger Teilen-Satz für Seiten OHNE eigenen og-Satz (noindex-Seiten,
  * die trotzdem geteilt werden: Deal-Seite, Vorschau-Produktseite). Kein
  * canonical, kein Index-Signal: nur das, was ein Messenger beim Teilen liest.
