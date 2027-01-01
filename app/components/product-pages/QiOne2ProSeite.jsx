@@ -99,6 +99,7 @@ export function qiOne2ProSeiteLinks() {
  *   ankerId?: string,
  *   anker?: {buybox?: string, gitterchip?: string, rezensionen?: string},
  *   kaufbereich?: import('react').ReactNode,
+ *   preisAllein?: boolean,
  * }} props
  */
 export function QiOne2ProSeite({
@@ -110,6 +111,9 @@ export function QiOne2ProSeite({
   anker = {},
   kaufleiste = false,
   kaufbereich = null,
+  // true = keine Bewertungszeile und keine Nutzerzahl am Preis (shop-tor S6);
+  // nur /products/qione-2-pro-b übergibt es, alle anderen Seiten bleiben gleich.
+  preisAllein = false,
 }) {
   const lp = block === BLOCK_LP;
   // Kundenfragen oben, der Rest bleibt in der FAQ unten (Regel und
@@ -180,7 +184,7 @@ export function QiOne2ProSeite({
            Absatz "Mehr als 14.000+ aktive Nutzer" und das rote Verlaufs-Label
            am Preis. Kein Schild am Preis: Apple-Kaufseite (Christian
            29.10.2026, shop-tor S6), auch nicht mit Schildchen-Standard B. */
-        preisanker={{banner: null}}
+        preisanker={preisAllein ? null : {banner: null}}
         /* DIE EINZIGE ABWEICHUNG ZWISCHEN DEN BEIDEN ROUTEN (Christian
            28.09.2026: "gleich bis auf den Beschreibungstext oben beim
            Produkt"). /products übergibt den Shopify-Beschreibungstext,
@@ -221,6 +225,7 @@ export function QiOne2ProSeite({
               <KaufZusagePunkte
                 preis={product?.selectedOrFirstAvailableVariant?.price}
                 handle={product?.handle}
+                bewertungen={!preisAllein}
               />
             }
             zusatzPunkt={<EuGewaehrleistungsListenpunkt />}

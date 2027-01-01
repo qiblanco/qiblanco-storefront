@@ -78,6 +78,7 @@ export default function ProductB() {
   return (
     <QiOne2ProSeite
       kaufleiste
+      preisAllein
       product={product}
       vergleichsPreise={vergleichsPreise}
       beschreibung={

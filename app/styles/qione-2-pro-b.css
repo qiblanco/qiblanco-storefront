@@ -5,9 +5,10 @@
    nicht und bleiben unverändert.
 
    KEINE ZEICHEN VOR DEN PUNKTEN (Shop-Regel D1, Christian 27.10.2026: „keine
-   gimgis vor den aufzählungspunkten“): die Nutzen-Liste und die Liste unter dem Kaufknopf trugen je Punkt ein kleines
-   Bild. Die Texte stehen jetzt bündig an der linken Kante, ohne den Einzug
-   der Zeichenspalte (app.css .BenefitList li).
+   gimgis vor den aufzählungspunkten“): die Nutzen-Liste und die Liste unter
+   dem Kaufknopf trugen je Punkt ein kleines Bild. Die Texte stehen jetzt
+   bündig an der linken Kante, ohne den Einzug der Zeichenspalte (app.css
+   .BenefitList li).
    ========================================================================== */
 .product .ProductDescription li img,
 .product .BenefitList li svg {
@@ -22,10 +23,9 @@
   text-indent: -0.52em;
 }
 
-/* DER PREIS STEHT ALLEIN (Shop-Regel S6, Christian 29.10.2026): auf der
-   Kaufseite keine Bewertungszeile und keine Nutzerzahl am Preis. Die Stimmen
-   stehen weiter unten auf der Seite. */
-.product .qb-preisanker__bewertungszeile,
-.product .qb-preisanker__nutzer {
-  display: none;
+/* Preis allein auf der Kaufseite (Shop-Regel S6, Christian 29.10.2026; die
+   Route übergibt preisAllein): derselbe Abstand, den der Preis im Preisanker
+   hatte (qb-preisanker.css --qb-pa-abstand-preis). */
+.product .Bestseller-Price {
+  margin: 16px 0;
 }
