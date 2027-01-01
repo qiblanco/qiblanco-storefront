@@ -13,7 +13,7 @@ export function FeaturedProduct({title, label, linkDetailseite, linkKaufseite, b
             <div className="FeaturedProduct_ImageWrapper">
                 {/* Bewusst OHNE breite/hoehe: dieser Baustein rendert sechs
                     verschiedene Produktbilder, und sie haben NICHT dasselbe
-                    Verhältnis (gemessen 2026-09-17: QiOne2Pro_02 2160x2160
+                    Verhältnis (gemessen: QiOne® 2 Pro 1024x1024
                     quadratisch, QiHome_side 800x868, QiHomeAir 1024x906). Ein
                     einheitlich gesetztes Verhältnis würde zwei von sechs
                     Bildern verzerren -- schlimmer als der Sprung, den es

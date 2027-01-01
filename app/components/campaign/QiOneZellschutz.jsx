@@ -26,7 +26,7 @@ function Hero() {
   const { data } = useLp();
   const product = findLp(data, 'qione-2-pro');
   const heroImg = product?.featuredImage?.url
-    || 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/QiOne2Pro_mit-Siegel_2a003117-6b48-42ea-be23-c237a78215db.webp?v=1673788196';
+    || 'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-studio-siegel-v1-1080x1080.webp?v=1798699950';
   const priceAmount = product?.priceRange?.minVariantPrice?.amount;
   const fallback = priceAmount ? null : fallbackPreis('qione-2-pro');
   const waehrung = waehrungVon(product);
