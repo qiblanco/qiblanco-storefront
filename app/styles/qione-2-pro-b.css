@@ -24,8 +24,22 @@
 }
 
 /* Preis allein auf der Kaufseite (Shop-Regel S6, Christian 29.10.2026; die
-   Route übergibt preisAllein): derselbe Abstand, den der Preis im Preisanker
-   hatte (qb-preisanker.css --qb-pa-abstand-preis). */
-.product .Bestseller-Price {
+   Route übergibt preisAllein): Abstand, Farbe und Stärke wie vorher im
+   Preisanker (qb-preisanker.css .qb-preisanker__preiszeile). Nur die
+   Preiszeile ohne Schild; /pages/qione-2-pro-b trägt Schilder und bleibt. */
+.product .Bestseller-Price:not(:has(.qb-schild)) {
   margin: 16px 0;
+}
+.product .Bestseller-Price:not(:has(.qb-schild)) :is(.product-price, span) {
+  color: var(--qb-text, #2c2a26);
+  font-weight: 700;
+}
+.product .Bestseller-Price:not(:has(.qb-schild)) .gradient-price {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.product .Bestseller-Price:not(:has(.qb-schild)) s {
+  color: var(--qb-text-gedaempft, #6b665d);
+  font-size: 16px;
+  font-weight: 400;
 }
