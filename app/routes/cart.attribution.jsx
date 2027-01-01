@@ -8,7 +8,6 @@ import {
 } from '~/lib/cart-attribution.server';
 import {mergeCartAttributes} from '~/lib/checkout-tracking';
 import {kakaoVorDerKasse} from '~/lib/kakao-set-zeile.server';
-import {weihnachtsspecialZeitAktiv} from '~/crystal-spiegel/lib/weihnachtsspecial';
 
 /**
  * Saves click IDs on the cart before sending the customer to Shopify Checkout.
@@ -25,13 +24,14 @@ export async function action({request, context}) {
 
   if (!cartResult?.checkoutUrl) return redirect('/cart');
 
-  // Kakao-Zeilen aus der Zeit vor dem Beginn oder Ende der Aktion neu ordnen.
+  // Warenkörbe aus dem Weihnachtsspecial (bis 31.12.2026) zurück auf den Setpreis,
+  // entbehrlich ab 15.01.2027.
   await kakaoVorDerKasse({
     cart,
     storefront,
     env,
     korb: cartResult,
-    aktion: weihnachtsspecialZeitAktiv(),
+    aktion: false,
   });
 
   let checkoutCart = cartResult;

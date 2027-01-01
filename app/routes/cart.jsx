@@ -17,7 +17,6 @@ import {
   kakaoPackungenEingabe,
   legeKakaoSetZeile,
 } from '~/lib/kakao-set-zeile.server';
-import {weihnachtsspecialZeitAktiv} from '~/crystal-spiegel/lib/weihnachtsspecial';
 import {noindexMeta} from '~/lib/seo';
 import {bindeRatenanteil} from '~/lib/qi-alpha-teilzahlung';
 import {appleSeiteLaden} from '~/lib/apple-seiten';
@@ -237,7 +236,6 @@ export async function action({request, context}) {
         cart,
         storefront,
         codes: discountCodes,
-        aktion: weihnachtsspecialZeitAktiv(),
       });
       result = await cart.updateDiscountCodes(discountCodes);
       break;
@@ -306,8 +304,6 @@ export async function action({request, context}) {
     action,
     result,
     codeWirkt: kakaoCodeWirkt,
-    aktion: weihnachtsspecialZeitAktiv(),
-    geaendert: inputs.lines,
   });
 
   result = await persistAttributionOnCartResult({cart, request, env, result});
