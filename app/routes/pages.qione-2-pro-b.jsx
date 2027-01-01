@@ -5,6 +5,7 @@ import {qiOne2ProSeiteLinks} from '~/components/product-pages/QiOne2ProSeite';
 import {QiOne2ProRookie} from '~/components/rookie/shop/QiOne2ProRookie';
 import {ladeVergleichsPreise} from '~/components/reusables/amazonstil-daten';
 import rookieShopStyles from '~/styles/rookie-shop.css?url';
+import bFassungStyles from '~/styles/qione-2-pro-b.css?url';
 
 /*
  * ROOKIE /pages/qione-2-pro-b — Variante B der Shopseite /pages/qione-2-pro
@@ -21,7 +22,11 @@ import rookieShopStyles from '~/styles/rookie-shop.css?url';
  * AddToCart als Cart-Ereignis, wie auf A.
  */
 export function links() {
-  return [...qiOne2ProSeiteLinks(), {rel: 'stylesheet', href: rookieShopStyles}];
+  return [
+    ...qiOne2ProSeiteLinks(),
+    {rel: 'stylesheet', href: rookieShopStyles},
+    {rel: 'stylesheet', href: bFassungStyles},
+  ];
 }
 
 /*

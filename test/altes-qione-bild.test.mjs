@@ -58,51 +58,18 @@ const AKTIONSDATEIEN = new Set([
   'app/components/campaign/TenYearsDealPage.jsx',
   'app/data/ten-years-deals.js',
   'app/components/black-friday-2026/bf-deals-daten.js',
-  // nennt das alte Foto nur in einem Kommentar, rendert aber die Deal-Seiten
-  'app/components/black-friday-2026/bf-deal-seite.server.js',
 ]);
 
 /**
- * Die Kursseite SUCHT den alten Namen im Lektionstext aus Shopify und tauscht
- * ihn gegen das neue Bild. Ohne diesen Suchbegriff käme das alte Bild zurück.
- * Erlaubt ist je Datei genau dieser eine Ausdruck, einmal.
+ * Stellen, die den alten Namen nennen, ohne das Bild zu zeigen. Die Kursseite
+ * SUCHT ihn im Lektionstext aus Shopify und tauscht ihn gegen das neue Bild;
+ * ohne diesen Suchbegriff käme das alte Bild zurück. Die Deal-Seiten nennen ihn
+ * in einem Kommentar. Erlaubt ist je Datei genau dieser eine Ausdruck, einmal.
  */
-const SUCHBEGRIFF = new Map([
+const ERLAUBTE_NENNUNG = new Map([
   ['app/components/apple-seite/lp/kurs-bilder.js', "['qiblanco-com-qione-2-pro-transparent_1.webp', {datei: 'qb-qione-2-pro-frei-vorn-v1-"],
   ['app/components/apple-seite/lp/lp.test.mjs', 'scharfeLektionsbilder(`<img src="${cdn}qiblanco-com-qione-2-pro-transparent_1.webp?'],
-]);
-
-/**
- * Noch offen, weil ältere Befunde im Livegang-Tor die Seiten sperren:
- * - QiOne2Pro und bestandsbloecke zeichnen nur /pages/qione-2-pro-b und
- *   /products/qione-2-pro-b (Symbole vor den Aufzählungspunkten, Regel D1).
- * - SchlafZellenSchutzV2 und V3 sind stillgelegte Testseiten ohne Besucher
- *   (Paritäts-Tor); das Bild ist dort nur ein Ersatzwert.
- * - Partner zeichnet /pages/partner: in Safari steht die Animation des letzten
- *   Knopfs, live genauso; das Bild ist auch dort nur ein Ersatzwert.
- * - Die drei Dateien zu /products/qione-kette zeichnet niemand: die Adresse
- *   leitet auf necklace-2 weiter, der Gewinnerschutz sperrt sie deshalb.
- * Erlaubt ist je Datei genau dieses eine Bild. Ist es ersetzt, schlägt der
- * Test an, bis die Zeile hier gestrichen ist.
- */
-const OFFEN = new Map([
-  ['app/components/product-pages/QiOne2Pro.jsx', '/files/QiOne2Pro_03_transparent_1.webp?v=1676978032'],
-  ['app/components/rookie/shop/bestandsbloecke.jsx', '/files/QiOne2Pro_03_transparent_1.webp?v=1676978032'],
-  ['app/components/campaign/Partner.jsx', '/files/QiOne2Pro_mit-Siegel_2a003117-6b48-42ea-be23-c237a78215db.webp?v=1673788196'],
-  ['app/components/campaign/SchlafZellenSchutzV2.jsx', '/files/QiOne2Pro_mit-Siegel_2a003117-6b48-42ea-be23-c237a78215db.webp?v=1673788196'],
-  ['app/components/campaign/SchlafZellenSchutzV3.jsx', '/files/QiOne2Pro_mit-Siegel_2a003117-6b48-42ea-be23-c237a78215db.webp?v=1673788196'],
-  [
-    'app/routes/products.qione-kette.jsx',
-    '/files/qiblanco-com-qione-2-pro-transparent_1.webp?v=1666591476',
-  ],
-  [
-    'app/versionen/products.qione-kette/gewinner-qione-kette-20261110.jsx',
-    '/files/qiblanco-com-qione-2-pro-transparent_1.webp?v=1666591476',
-  ],
-  [
-    'app/versionen/products.qione-kette/neu-qione-kette-20261129.jsx',
-    '/files/qiblanco-com-qione-2-pro-transparent_1.webp?v=1666591476',
-  ],
+  ['app/components/black-friday-2026/bf-deal-seite.server.js', ' * 2xQiOne2Pro.png (737 px) ab 600 px Breite hochskaliert'],
 ]);
 
 const woertlich = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -150,7 +117,7 @@ test('Kein Bild der alten QiOne®-Serie im Shop-Code', () => {
     const name = relative(WURZEL, pfad).split(sep).join('/');
     if (AKTIONSDATEIEN.has(name)) continue;
     let quelle = readFileSync(pfad, 'utf8');
-    const erlaubt = SUCHBEGRIFF.get(name) ?? OFFEN.get(name);
+    const erlaubt = ERLAUBTE_NENNUNG.get(name);
     if (erlaubt) {
       assert.ok(quelle.includes(erlaubt), `${name}: erlaubte Stelle fehlt, Ausnahme hier streichen`);
       quelle = quelle.replace(erlaubt, '');

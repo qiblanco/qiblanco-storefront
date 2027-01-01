@@ -139,9 +139,14 @@
    Rückweg: diesen Block löschen. */
 .qb-rookie-shop .product .sterne-sprung.product-rating span:last-child {
   font-weight: 400;
+  /* Stufe des Kaufknopfs (17,6 px) statt einer eigenen 16-px-Stufe: sechs
+     Schriftstufen im Kopf statt sieben (D4, gemessen 01.01.2027: 91). */
+  font-size: 1.1rem;
 }
-.qb-rookie-shop .product-main h1 {
-  margin-bottom: var(--rs-s1);
+/* Der Abstand unter dem Namen sitzt an den Sternen: app.css setzt den unteren
+   Rand des Namens mit !important auf 0. */
+.qb-rookie-shop .product .sterne-sprung.product-rating {
+  margin-top: var(--rs-s1);
 }
 .qb-rookie-shop .product-main .Bestseller-Price {
   margin-top: var(--rs-s1);

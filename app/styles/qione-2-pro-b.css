@@ -1,0 +1,45 @@
+/* ============================================================================
+   qione-2-pro-b.css: die zwei abgelösten Fassungen /pages/qione-2-pro-b und
+   /products/qione-2-pro-b (noindex, ohne Besucher). Hängt NUR an links()
+   dieser beiden Routen; /products/qione-2-pro und /pages/qione-2-pro laden sie
+   nicht und bleiben unverändert.
+
+   KEINE ZEICHEN VOR DEN PUNKTEN (Shop-Regel D1, Christian 27.10.2026: „keine
+   gimgis vor den aufzählungspunkten“): die Nutzen-Liste und die Liste unter
+   dem Kaufknopf trugen je Punkt ein kleines Bild. Die Texte stehen jetzt
+   bündig an der linken Kante, ohne den Einzug der Zeichenspalte (app.css
+   .BenefitList li).
+   ========================================================================== */
+.product .ProductDescription li img,
+.product .BenefitList li svg {
+  display: none;
+}
+.product .BenefitList li {
+  padding-left: 0;
+  text-indent: 0;
+}
+/* Vor jedem Text stehen zwei Leerzeichen, die das Bild vom Wort trennten. */
+.product .ProductDescription li {
+  text-indent: -0.52em;
+}
+
+/* Preis allein auf der Kaufseite (Shop-Regel S6, Christian 29.10.2026; die
+   Route übergibt preisAllein): Abstand, Farbe und Stärke wie vorher im
+   Preisanker (qb-preisanker.css .qb-preisanker__preiszeile). Nur die
+   Preiszeile ohne Schild; /pages/qione-2-pro-b trägt Schilder und bleibt. */
+.product .Bestseller-Price:not(:has(.qb-schild)) {
+  margin: 16px 0;
+}
+.product .Bestseller-Price:not(:has(.qb-schild)) :is(.product-price, span) {
+  color: var(--qb-text, #2c2a26);
+  font-weight: 700;
+}
+.product .Bestseller-Price:not(:has(.qb-schild)) .gradient-price {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.product .Bestseller-Price:not(:has(.qb-schild)) s {
+  color: var(--qb-text-gedaempft, #6b665d);
+  font-size: 16px;
+  font-weight: 400;
+}
