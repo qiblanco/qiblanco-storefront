@@ -17,6 +17,10 @@
   padding-left: 0;
   text-indent: 0;
 }
+/* Vor jedem Text stehen zwei Leerzeichen, die das Bild vom Wort trennten. */
+.product .ProductDescription li {
+  text-indent: -0.52em;
+}
 
 /* DER PREIS STEHT ALLEIN (Shop-Regel S6, Christian 29.10.2026): auf der
    Kaufseite keine Bewertungszeile und keine Nutzerzahl am Preis. Die Stimmen

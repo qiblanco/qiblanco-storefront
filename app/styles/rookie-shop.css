@@ -143,9 +143,10 @@
      Schriftstufen im Kopf statt sieben (D4, gemessen 01.01.2027: 91). */
   font-size: 1.1rem;
 }
-/* Zwei Rasterstufen: die 24-px-Note reicht mit einer bis an den Namen heran. */
-.qb-rookie-shop .product-main h1 {
-  margin-bottom: var(--rs-s2);
+/* Der Abstand unter dem Namen sitzt an den Sternen: app.css setzt den unteren
+   Rand des Namens mit !important auf 0. */
+.qb-rookie-shop .product .sterne-sprung.product-rating {
+  margin-top: var(--rs-s1);
 }
 .qb-rookie-shop .product-main .Bestseller-Price {
   margin-top: var(--rs-s1);
