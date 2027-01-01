@@ -142,7 +142,8 @@ export const FRAGEN = [
   },
   {
     f: 'Wer hat das gemessen?',
-    a: 'Die Studien haben wir beauftragt und bezahlt, gemessen wurde an Zellen. Erschienen sind sie in Fachzeitschriften, und du kannst jede im Original lesen.',
+    // Stand der fünf Arbeiten: /pages/studien (vier an Zellen, eine Auswertung von Erfahrungsberichten).
+    a: 'In vier unserer Studien wurde an Zellen gemessen, die fünfte wertet Erfahrungsberichte von Trägern aus. Beauftragt und bezahlt haben wir alle fünf. Erschienen sind sie in Fachzeitschriften, und du kannst jede im Original lesen.',
   },
   {
     f: 'Was liegt im Paket?',
