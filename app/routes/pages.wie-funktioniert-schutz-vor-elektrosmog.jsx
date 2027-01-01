@@ -119,8 +119,25 @@ export const meta = () => {
   ];
 };
 
+/**
+ * Ratgeber als PDF in den Shop-Dateien, letzter Eintrag der Verweisliste.
+ * Steht hier und nicht in app/data/fragen.js: nur diese Seite verlinkt ihn,
+ * und `weiter` trägt dort nur eigene Pfade (test/fragen-vollstaendigkeit).
+ * Das PDF ist eine Kopie der Seitentexte, geändert wird auf der Seite.
+ */
+const RATGEBER_PDF = {
+  pfad:
+    'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/' +
+    'qb-ratgeber--qi-blanco-elektrosmog-schutz-armband-anhaenger-ratgeber-faq--150302d79f44.pdf',
+  text: 'Elektrosmog-Schutz als Armband oder Anhänger: Ratgeber (PDF, 3 Seiten)',
+};
+const SEITE_MIT_RATGEBER = {
+  ...SEITE,
+  weiter: [...(SEITE.weiter || []), RATGEBER_PDF],
+};
+
 export default function FrageRoute() {
-  return <FrageSeite seite={SEITE} />;
+  return <FrageSeite seite={SEITE_MIT_RATGEBER} />;
 }
 
 /** @template T @typedef {import('react-router').MetaFunction<T>} MetaFunction */
