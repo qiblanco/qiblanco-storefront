@@ -152,8 +152,8 @@ export function HomepageSections({overrides = {}}) {
         linkDetailseite="/pages/qione-2-pro-details"
         title="QiOne® 2 Pro"
         label="Kompakt. Innovativ. Stark."
-        bildRechts="https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qiblanco-com-qione-2-pro-transparent_1.webp?v=1666591476"
-        bildLinks="https://cdn.shopify.com/s/files/1/0279/3095/1750/files/QiOne2Pro_02_transparent_1.webp?v=1666591442" />
+        bildRechts="https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-frei-vorn-v1-1024x1024.webp?v=1798699493"
+        bildLinks="https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-frei-seite-v1-1024x1024.webp?v=1798699505" />
       <FeaturedProduct
         dataSection="featured-qibracelet"
         linkKaufseite="/products/qibracelet"
@@ -188,9 +188,9 @@ export function HomepageSections({overrides = {}}) {
       link={"/products/qione-2-pro"}
       linkStyle={"primary"}
       linkText={"Erlebe jetzt den Unterschied"}
-      img={"https://cdn.shopify.com/s/files/1/0279/3095/1750/files/ezgif-5-b78604ff40.webp?v=1682415134"}
-      imgBreite={2160}
-      imgHoehe={2160}
+      img={"https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-frei-vorn-v1-1024x1024.webp?v=1798699493"}
+      imgBreite={1024}
+      imgHoehe={1024}
       imgAlt="QiOne® 2 Pro mit goldfarbenem Gitterchip® und eingeprägtem Qi-Blanco-Zeichen" />
       <div className="Stretched mt-[100px]!" data-section="superhuman-banner">
       <HeroBanner

@@ -158,7 +158,7 @@ test('Ohne Kette: Galerie eröffnet mit dem Gerät ohne Kette, Tab-Titel nennt d
   assert.ok(!/kette|necklace/i.test(`${g.url} ${g.altText}`), g.url);
   // Es steht sonst nirgends auf der Seite (Box/Zusammenfassung zeigen QiOne1, Banner ein Trage-Foto).
   assert.ok(!/QiOne1\.webp|box-baumwollband/.test(g.url), g.url);
-  const gold = {url: 'https://cdn.example/mail-bf2026-qione-2-pro-necklace.jpg', altText: 'QiOne® 2 Pro Anhänger mit Kette'};
+  const gold = {url: 'https://cdn.example/gold-qione-2-pro-necklace.jpg', altText: 'QiOne® 2 Pro Anhänger mit Kette'};
   const rest = [gold, {url: 'https://cdn.example/necklace_01.png', altText: ''}];
   // „Ohne Kette“ gewählt: zuerst das Gerät ohne Kette, die übrigen Bilder unverändert dahinter.
   assert.deepEqual(galerieMitOhneKette(rest, g), [g, ...rest]);
