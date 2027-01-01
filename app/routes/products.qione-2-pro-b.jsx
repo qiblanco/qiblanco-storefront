@@ -8,6 +8,7 @@ import {igVideoDescriptor} from '~/lib/ig-video-schema';
 import {produktMeta, MARKE} from '~/lib/produkt-seo';
 import {fremdHtmlMitBildAuszeichnung} from '~/lib/fremd-html-bilder';
 import kaufleisteStyles from '~/styles/qb-kaufleiste.css?url';
+import bFassungStyles from '~/styles/qione-2-pro-b.css?url';
 import {ladeProduktSeite} from '~/lib/produkt-seite-laden.server';
 import {bMeta, B_HEADERS} from '~/lib/produkt-seite-b';
 
@@ -25,7 +26,11 @@ import {bMeta, B_HEADERS} from '~/lib/produkt-seite-b';
 export function links() {
   // Die Kaufleiste (reusables/Kaufleiste.jsx) steht nur auf der Kaufseite,
   // nicht auf dem Landingpage-Spiegel; ihr Stylesheet lädt deshalb hier.
-  return [...qiOne2ProSeiteLinks(), {rel: 'stylesheet', href: kaufleisteStyles}];
+  return [
+    ...qiOne2ProSeiteLinks(),
+    {rel: 'stylesheet', href: kaufleisteStyles},
+    {rel: 'stylesheet', href: bFassungStyles},
+  ];
 }
 
 function metaVonA({data}) {

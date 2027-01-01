@@ -66,7 +66,7 @@ const themaById = (id) => THEMEN.find((t) => t.id === id);
 const HERO_IMG =
   'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/2022-07-26-qiblanco-berlin-1001190-Kopie-1024x589_jpg.webp?v=1666617198';
 const QIONE_FALLBACK_IMG =
-  'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/QiOne2Pro_mit-Siegel_2a003117-6b48-42ea-be23-c237a78215db.webp?v=1673788196';
+  'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/qb-qione-2-pro-studio-siegel-v1-1080x1080.webp?v=1798699950';
 const KLARNA_IMG =
   'https://cdn.shopify.com/s/files/1/0279/3095/1750/files/800px-Klarna_Payment_Badge.svg_7f45bfec-1ac3-4234-9914-98cf49b040f4.png?v=1671199816';
 const PAYPAL_IMG =
@@ -160,7 +160,7 @@ function Hero() {
           eingestrahlten E-Smog ab und hilft dem Nervensystem, nachts herunterzufahren.
         </p>
         <div className="v3-hero__cta-row">
-          <a className="v3-btn" data-qa="cta" href={KAUF_ZIEL}>
+          <a className="v3-btn knopf-gold" data-qa="cta" href={KAUF_ZIEL}>
             Jetzt 20 Nächte risikofrei testen
           </a>
           <span className="v3-hero__preis">
@@ -514,7 +514,7 @@ function ProdukteSection() {
               ))}
             </ul>
             <a
-              className={`v3-btn${c.held ? '' : ' v3-btn--still'}`}
+              className={`v3-btn${c.held ? ' knopf-gold' : ' v3-btn--still'}`}
               data-qa={c.held ? 'cta' : undefined}
               href={c.ziel}
             >
@@ -686,7 +686,7 @@ function FinalSection() {
             <img src={KLARNA_IMG} alt="Klarna" width="120" height="28" loading="lazy" />
             <img src={PAYPAL_IMG} alt="PayPal" width="120" height="28" loading="lazy" />
           </div>
-          <a className="v3-btn v3-btn--lg" data-qa="cta" href={KAUF_ZIEL}>
+          <a className="v3-btn v3-btn--lg knopf-gold" data-qa="cta" href={KAUF_ZIEL}>
             Jetzt QiOne® 2 Pro sichern
           </a>
           <ul className="v3-final__trust">
