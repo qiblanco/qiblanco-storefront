@@ -22,7 +22,6 @@ import {
 import {bindeQiMasterAddons} from '~/lib/qi-master-addons.server';
 import {begrenzeAngebot} from '~/lib/angebot-limit.server';
 import {legeKakaoSetZeile} from '~/lib/kakao-set-zeile.server';
-import {weihnachtsspecialZeitAktiv} from '~/crystal-spiegel/lib/weihnachtsspecial';
 import {
   reservierungAmPermalink,
   reservierungBekannt,
@@ -201,7 +200,6 @@ export async function loader({request, context, params}) {
         env,
         action: 'LinesAdd',
         result: gebunden,
-        aktion: weihnachtsspecialZeitAktiv(),
       });
 
   const cartResult = result.cart;
