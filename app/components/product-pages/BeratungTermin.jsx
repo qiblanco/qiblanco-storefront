@@ -13,7 +13,7 @@
  * Text: qiblanco-texte 2.10.0, Akte e56eb511190b489f.
  * Rückweg: Prop `nachKauf` in den zwei Routen entfernen oder hb-deploy revert.
  */
-import {Suspense, useRef} from 'react';
+import {Suspense, useRef, useState} from 'react';
 import {Await} from 'react-router';
 import {useElinaBewegung} from '~/components/reusables/useElinaBewegung';
 
@@ -44,6 +44,10 @@ function TerminLink({termin = null}) {
 export function BeratungTermin({handle, termin}) {
   const wurzel = useRef(null);
   useElinaBewegung(wurzel);
+  // Nur das ERSTE Versprechen: nach „In den Warenkorb“ lädt React Router den
+  // Produkt-Loader neu. Ein neues, noch offenes Versprechen hielte dort die
+  // ganze Anzeige samt Warenkorb an, bis der Termindienst antwortet.
+  const [erster] = useState(termin);
   return (
     <div
       className="av-beratung"
@@ -56,7 +60,7 @@ export function BeratungTermin({handle, termin}) {
       </p>
       <p className="av-beratung-termin" data-eb="">
         <Suspense fallback={<TerminLink />}>
-          <Await resolve={termin} errorElement={<TerminLink />}>
+          <Await resolve={erster} errorElement={<TerminLink />}>
             {(t) => <TerminLink termin={t} />}
           </Await>
         </Suspense>
