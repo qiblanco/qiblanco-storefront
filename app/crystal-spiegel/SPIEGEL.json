@@ -88,12 +88,12 @@
     "app/crystal-spiegel/stile.js": "99f3d6e736e73c079053c994b8a7b7702a3415d41ec4a206c0c2114b0278e390",
     "app/crystal-spiegel/styles/amazonstil-laden.css": "a8bb0e5c569bc0943756c256c11642a3db3f6f371cf433e0a86f05db6cea040b",
     "app/crystal-spiegel/styles/amazonstil.css": "060fda783ac6e838045a8ca62908b5f9c4e4be155ddbc7d81e46dd730faaec70",
-    "app/crystal-spiegel/styles/app.css": "3408e1635b12a17a1989573306f2ef24b58acf10408f01e44f8c745fb363010b",
+    "app/crystal-spiegel/styles/app.css": "05a2012e56f28230b6bb737c66ca301d04f921ab73bca73c280244bedfb0da6e",
     "app/crystal-spiegel/styles/einwilligung.css": "7fac0fb10166cbf0d9204d238d5bc6401393d6730ccf73b7377eea3e9baab080",
     "app/crystal-spiegel/styles/eu-gewaehrleistung.css": "b18e895bc6fda4c1aba234a148147d33d0b121633e488e773c2e713155fc0914",
     "app/crystal-spiegel/styles/ig-testimonials.css": "cb43987c48daa209a261228417fb43ebdbecef60b9dbb6cd1082597ba71244f1",
     "app/crystal-spiegel/styles/isolation.css": "a972cd73e077f6ef0da95b145b4b164bcb574487dffd0770b14d3bbacd819102",
-    "app/crystal-spiegel/styles/kakao-seiten.css": "dd4a813a5aabf33baada8eebac464db3a285ce88bbd1fe02fee1cdcffd7c5a43",
+    "app/crystal-spiegel/styles/kakao-seiten.css": "6874f791881d954545b9db217133ca9baa69ed5ad66187e4b157422e3b1baca1",
     "app/crystal-spiegel/styles/kakao-tiefe.css": "40a4c62fd6d906135c06223b00a60f613731c12a668265574bc6044fdadaf9ea",
     "app/crystal-spiegel/styles/preis-schild.css": "f086535a81acb0d066ce0998f7379a83f59c37b812237933c4c65a9ce133c3a2",
     "app/crystal-spiegel/styles/qb-swipetab.css": "14bdb99db18c8c0f75af7e3302956975a01b416e985bcb5b256d61aece0a1d8e",
@@ -114,7 +114,7 @@
     "components",
     "utilities"
   ],
-  "quelle_commit": "9e837cbabca4052acce8d9099c58394a8cb119fc",
+  "quelle_commit": "a4c38a3503b819ec3ea77bb583a15ff3f164865e",
   "quelle_repo": "crystal-cacao-node/repo",
   "seiten": {
     "awake": {
