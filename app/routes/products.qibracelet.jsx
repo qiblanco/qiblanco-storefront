@@ -10,6 +10,8 @@ import kaufleisteStyles from '~/styles/qb-kaufleiste.css?url';
 import {entscheideSeitenExperiment} from '~/lib/experiment-weiche.server';
 import {konfiguratorAn, ladeProduktSeite} from '~/lib/produkt-seite-laden.server';
 import {AlphaVorlage} from '~/components/product-pages/AlphaVorlage';
+import {BeratungTermin} from '~/components/product-pages/BeratungTermin';
+import {ladeNaechstenTermin} from '~/lib/naechster-termin.server';
 import {ZellvideoBereich} from '~/components/reusables/ZellvideoBereich';
 import zellvideoStyles from '~/styles/zellvideo-bereich.css?url';
 import {
@@ -100,8 +102,10 @@ export async function loader(args) {
 /**
  * Load deferred (non-critical) data
  */
-function loadDeferredData({ context, params }) {
-  return {};
+function loadDeferredData({request, context}) {
+  // Beratungs-Hinweis unter dem Kaufbereich (GS-196), nur in der Konfigurator-Fassung.
+  if (!konfiguratorAn(context.env, 'qibracelet')) return {};
+  return {naechsterTermin: ladeNaechstenTermin({request, context})};
 }
 
 
@@ -112,13 +116,18 @@ function loadDeferredData({ context, params }) {
  */
 export default function Product() {
   /** @type {LoaderReturnData} */
-  const {product, vergleichsPreise, konfigurator, ketten} = useLoaderData();
+  const {product, vergleichsPreise, konfigurator, ketten, naechsterTermin} = useLoaderData();
   // A-FASSUNG (s08): mit Schalter steht der Konfigurator allein, mit den neuen
   // Texten in seinen Slots. Die heutige Seite darunter trüge die alten Texte
   // (S – 17, 10-fache Stärke, Kaufleiste als zweiter Knopf) und bleibt B.
   if (konfigurator) {
     return (
-      <Konfigurator product={product} ketten={ketten} vergleichsPreise={vergleichsPreise} />
+      <Konfigurator
+        product={product}
+        ketten={ketten}
+        vergleichsPreise={vergleichsPreise}
+        naechsterTermin={naechsterTermin}
+      />
     );
   }
   return (
@@ -146,7 +155,7 @@ export default function Product() {
  * nur mit Konfigurator (links() kennt die Loaderdaten nicht): aus heißt
  * dieselben <link>-Tags wie vor s05.
  */
-function Konfigurator({product, ketten, vergleichsPreise}) {
+function Konfigurator({product, ketten, vergleichsPreise, naechsterTermin}) {
   return (
     <>
       <link rel="stylesheet" href={produktVorlageStyles} />
@@ -162,6 +171,7 @@ function Konfigurator({product, ketten, vergleichsPreise}) {
         daten={ALPHA_DATEN}
         ketten={ketten}
         vertrauen={<EuGewaehrleistungsHinweis />}
+        nachKauf={<BeratungTermin handle="qibracelet" termin={naechsterTermin} />}
         slots={{
           // Gewinner (s02 Z40): Gerätevergleich als „Modelle vergleichen“.
           vergleich: (

@@ -470,3 +470,39 @@
 .av-seite > .tas-raster-seite:first-child {
   margin-top: max(0px, calc(var(--qb-kopf-hoehe-oben, var(--qb-kopf-hoehe, var(--qb-kopf-erstbild, 135px))) - var(--header-height, 64px) - 40px));
 }
+
+/* Hinweis auf die Produktberatung unter dem Kaufbereich (GS-196, 02.01.2027;
+   BeratungTermin.jsx). Ruhig, mittig, gedämpft; nur der Termin in voller
+   Tinte. Kein Knopf, damit der Kaufknopf der einzige bleibt. Tippziel 44 px. */
+.av-beratung {
+  max-width: var(--tas-breite);
+  margin: var(--tas-s-4) auto 0;
+  padding: 0 var(--tas-s-2);
+  text-align: center;
+}
+.av-beratung-satz {
+  max-width: 44ch;
+  margin: 0 auto;
+  font-size: var(--tas-fs-3);
+  line-height: 1.5;
+  color: var(--tas-grau);
+  text-wrap: balance;
+}
+.av-beratung-termin {
+  min-height: 52px;
+  margin: 0;
+  font-size: var(--tas-fs-3);
+  line-height: 1.5;
+}
+.av-beratung-link {
+  display: inline-block;
+  padding-block: var(--tas-s-1);
+  min-height: 44px;
+  color: var(--tas-tinte);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.av-beratung-tag {
+  white-space: nowrap;
+}
