@@ -480,7 +480,7 @@
   padding: 0 var(--tas-s-2);
   text-align: center;
 }
-.av-beratung-satz {
+.av-seite .av-beratung-satz {
   max-width: 44ch;
   margin: 0 auto;
   font-size: var(--tas-fs-3);
@@ -488,8 +488,9 @@
   color: var(--tas-grau);
   text-wrap: balance;
 }
-.av-beratung-termin {
-  min-height: 52px;
+/* Auf dem Handy zwei Zeilen: Platz vorhalten, damit nichts springt. */
+.av-seite .av-beratung-termin {
+  min-height: 68px;
   margin: 0;
   font-size: var(--tas-fs-3);
   line-height: 1.5;
@@ -505,4 +506,9 @@
 }
 .av-beratung-tag {
   white-space: nowrap;
+}
+@media (min-width: 750px) {
+  .av-seite .av-beratung-termin {
+    min-height: 44px;
+  }
 }
