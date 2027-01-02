@@ -136,7 +136,11 @@ export const GOOGLE_RATING_FALLBACK_VOLL = {
 // damit nach dem Deploy nicht bis zu 6 h die alte, kürzere Liste steht.
 // v5 (2026-11-21): Produktwelt — Kakao-Bewertungen nicht an Qi-Positionen.
 // Der Key-Wechsel verwirft die v4-Einträge, die noch Kakao-Karten tragen.
-const CACHE_KEY = 'https://qpx.internal/google-rating-v5/' + GOOGLE_PLACE_ID;
+// v6 (2027-01-02): Einträge tragen `gemessenAm`.
+const CACHE_KEY = 'https://qpx.internal/google-rating-v6/' + GOOGLE_PLACE_ID;
+// Derselbe Wert, 30 Tage gehalten: der Ersatzwert, wenn der Abruf ausfällt.
+const ZULETZT_KEY = 'https://qpx.internal/google-rating-zuletzt-v1/' + GOOGLE_PLACE_ID;
+const ZULETZT_TTL_S = 30 * 86400;
 const CACHE_TTL_S = 21600; // 6 h — „periodischer Refresh", nie je Seitenaufruf
 const MAX_REVIEWS = 50; // Deckel: die NEUESTEN 50 Fünf-Sterne-Reviews
 // (Christian 2026-08-01). Hinweis: der Reputon-Storefront-Feed liefert
@@ -192,9 +196,9 @@ export function normalisiereGoogleAntwort(data) {
   if (typeof r !== 'number' || r < 1 || r > 5) return null;
   return {
     rating: Math.round(r * 10) / 10, // eine Nachkommastelle wie Google
-    total:
-      typeof t === 'number' && t > 0 ? Math.round(t) : GOOGLE_RATING_FALLBACK.total,
+    total: typeof t === 'number' && t > 0 ? Math.round(t) : null,
     source: 'google',
+    gemessenAm: new Date().toISOString(),
     reviews: GOOGLE_REVIEWS_FALLBACK_GEFILTERT, // Places liefert keine sortierbaren Reviews
     aiSummary: GOOGLE_AI_SUMMARY_FALLBACK,
   };
@@ -275,8 +279,11 @@ export function normalisiereFeedAntwort(data, welt = 'qi') {
     total:
       typeof b.reviewsNumber === 'number' && b.reviewsNumber > 0
         ? Math.round(b.reviewsNumber)
-        : GOOGLE_RATING_FALLBACK.total,
+        : null,
     source: 'google-api',
+    // Zeitpunkt der Messung am Google-Profil, nicht des Abrufs: fällt der
+    // Export aus, bleibt die alte Datei liegen und verrät sich hier.
+    gemessenAm: typeof data.stand === 'string' ? data.stand : null,
     reviews: reviews.length > 0 ? reviews : GOOGLE_REVIEWS_FALLBACK_GEFILTERT,
     ausschlussTreffer,
     aiSummary: aiSummary.length > 0 ? aiSummary : GOOGLE_AI_SUMMARY_FALLBACK,
@@ -310,34 +317,47 @@ async function holePlaces(key) {
   return normalisiereGoogleAntwort(await res.json());
 }
 
+/** Plausibler Cache-Eintrag oder null; wirft nie. */
+async function ausCache(cache, key) {
+  const hit = await cache?.match(new Request(key)).catch(() => null);
+  const wert = await hit?.json().catch(() => null);
+  return istPlausibel(wert) ? wert : null;
+}
+
+function inCache(cache, key, wert, sekunden) {
+  return cache.put(
+    new Request(key),
+    new Response(JSON.stringify(wert), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': `max-age=${sekunden}`,
+      },
+    }),
+  );
+}
+
 /**
  * Lädt Gesamtbewertung + neueste 5-Sterne-Reviews fail-safe. Wirft NIE
  * (root-Loader darf nicht 500en).
  * @param {any} context Hydrogen-AppLoadContext (mit .env, optional .waitUntil)
- * @returns {Promise<{rating:number,total:number,source:string,reviews:Array}>}
+ * @returns {Promise<{rating:number,total:number|null,source:string,gemessenAm:string|null,jetzt:number,reviews:Array}>}
  */
 export async function ladeGoogleRating(context) {
+  return {...(await ladeWert(context)), jetzt: Date.now()};
+}
+
+async function ladeWert(context) {
   const env = context?.env || {};
   const key = env.GOOGLE_PLACES_API_KEY || env.PUBLIC_GOOGLE_PLACES_API_KEY;
 
-  // Cache-Key ohne Secrets.
-  const cacheReq = new Request(CACHE_KEY);
-  const hatCaches = typeof caches !== 'undefined';
-
   try {
-    let cache = null;
-    if (hatCaches) {
-      try {
-        cache = await caches.open('hydrogen');
-        const hit = await cache.match(cacheReq);
-        if (hit) {
-          const j = await hit.json();
-          if (istPlausibel(j)) return auslieferbar(j);
-        }
-      } catch {
-        // Cache nicht verfügbar → einfach live abrufen
-      }
-    }
+    // Ohne Cache (nicht verfügbar) wird einfach live abgerufen.
+    const cache =
+      typeof caches === 'undefined'
+        ? null
+        : await caches.open('hydrogen').catch(() => null);
+    const aktuell = await ausCache(cache, CACHE_KEY);
+    if (aktuell) return auslieferbar(aktuell);
 
     // Zuerst der Business-API-Export (seit 12.11.2026, bis zu 50 Karten),
     // sekundär Places (falls der Key je gesetzt wird), sonst Schnappschuss.
@@ -346,17 +366,22 @@ export async function ladeGoogleRating(context) {
     if (!istPlausibel(wert) && key) {
       wert = await holePlaces(key).catch(() => null);
     }
-    if (!istPlausibel(wert)) return {...GOOGLE_RATING_FALLBACK_VOLL};
+    if (!istPlausibel(wert)) {
+      // Der jüngere der beiden Ersatzwerte (gleiche ISO-Form, UTC).
+      const zuletzt = await ausCache(cache, ZULETZT_KEY);
+      const ersatz =
+        zuletzt?.gemessenAm > GOOGLE_RATING_FALLBACK.gemessenAm
+          ? zuletzt
+          : GOOGLE_RATING_FALLBACK_VOLL;
+      return {...ersatz, source: 'fallback'};
+    }
     wert = auslieferbar(wert);
 
     if (cache) {
-      const store = new Response(JSON.stringify(wert), {
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': `max-age=${CACHE_TTL_S}`,
-        },
-      });
-      const put = cache.put(cacheReq, store);
+      const put = Promise.all([
+        inCache(cache, CACHE_KEY, wert, CACHE_TTL_S),
+        inCache(cache, ZULETZT_KEY, wert, ZULETZT_TTL_S),
+      ]);
       if (context?.waitUntil) context.waitUntil(put);
       else await put;
     }

@@ -1,11 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync, writeFileSync, unlinkSync} from 'node:fs';
+import {readdirSync, readFileSync, writeFileSync, unlinkSync} from 'node:fs';
 import {
   GOOGLE_REVIEWS_AUSSCHLUSS,
   AUSSCHLUSS_IDS,
   wendeAusschlussAn,
 } from '../app/lib/googleReviewsAusschluss.server.js';
+import {GOOGLE_RATING_FALLBACK, anzeigeWert} from '../app/lib/googleRating.js';
 
 /**
  * googleRating.server.js benutzt den Vite-Alias `~/lib/…`, den node nicht kennt —
@@ -440,4 +441,90 @@ test('Produktwelt: Notfall-Schnappschuss trägt keine Kakao-Karte', () => {
   for (const r of GOOGLE_REVIEWS_FALLBACK_GEFILTERT) {
     assert.doesNotMatch(r.text, /ka[ck]ao|cacao|cocoa/i);
   }
+});
+
+/**
+ * ERSATZWERT = ZULETZT GEMESSEN, MIT DATUM (Christian 30.12.2026, live-Ja 02.01.2027). Vorher stand
+ * bei jedem Ausfall eine Zahl vom 08.08.2026 da (4,8 aus 438), während Google 4,7 aus 452 zeigte.
+ */
+function cacheAttrappe() {
+  const ablage = new Map();
+  const cache = {
+    match: async (req) => ablage.get(req.url)?.clone(),
+    put: async (req, res) => void ablage.set(req.url, res),
+  };
+  return {ablage, caches: {open: async () => cache}};
+}
+
+/** Lädt einmal mit Export vom Stand `stand`, dann ohne: 6-Stunden-Eintrag abgelaufen, Export weg. */
+async function daUndWeg(stand) {
+  const {ablage, caches} = cacheAttrappe();
+  globalThis.caches = caches;
+  try {
+    const lade = () => ladeGoogleRating({env: {}});
+    const {wert: da} = await mitFetch({[BEWERTUNGS_EXPORT_URL]: {...feed(3, 'e'), stand}}, lade);
+    assert.equal(ablage.size, 2);
+    for (const key of ablage.keys()) if (!key.includes('zuletzt')) ablage.delete(key);
+    const {wert: weg} = await mitFetch({[BEWERTUNGS_EXPORT_URL]: 'wirft'}, lade);
+    return {da, weg};
+  } finally {
+    delete globalThis.caches;
+  }
+}
+
+test('fällt der Export aus, kommt der zuletzt gemessene Wert samt Datum', async () => {
+  const stand = new Date(Date.now() + 1000).toISOString();
+  const {da, weg} = await daUndWeg(stand);
+  assert.equal(da.gemessenAm, stand);
+  assert.deepEqual({...weg, jetzt: 0}, {...da, source: 'fallback', jetzt: 0});
+  assert.equal(anzeigeWert(weg).total, 447);
+});
+
+test('ist der eingebaute Wert jünger als der gemerkte, gilt der eingebaute', async () => {
+  const {weg} = await daUndWeg('2026-12-01T00:00:00Z');
+  assert.equal(weg.total, GOOGLE_RATING_FALLBACK.total);
+  assert.equal(weg.gemessenAm, GOOGLE_RATING_FALLBACK.gemessenAm);
+});
+
+test('der Zeitpunkt kommt vom Server, und source steht direkt hinter total', async () => {
+  const {da, weg} = await daUndWeg(new Date(Date.now() + 1000).toISOString());
+  // Die Uhr des Besuchers geht ein Jahr vor: die Anzahl bleibt wie ausgeliefert.
+  const echt = Date.now;
+  Date.now = () => echt() + 365 * 86400000;
+  try {
+    assert.equal(anzeigeWert(da).total, 447);
+  } finally {
+    Date.now = echt;
+  }
+  // Der Wächter google-rating-live-frisch liest „total,<Zahl>,source“ aus der Seite.
+  for (const w of [da, weg, GOOGLE_RATING_FALLBACK]) {
+    const felder = Object.keys(w);
+    assert.equal(felder[felder.indexOf('total') + 1], 'source');
+  }
+});
+
+test('die Anzahl entfällt nach sieben Tagen oder ohne Datum, die Note bleibt', () => {
+  const wert = {rating: 4.7, total: 452, gemessenAm: '2026-12-30T06:42:16Z'};
+  const nach = (tage) => anzeigeWert(wert, Date.parse(wert.gemessenAm) + tage * 86400000);
+  assert.equal(nach(7).total, 452);
+  assert.equal(nach(7.01).total, '');
+  assert.equal(nach(7.01).rating, 4.7);
+  assert.equal(anzeigeWert({...wert, gemessenAm: null}).total, '');
+  assert.ok(Date.parse(GOOGLE_RATING_FALLBACK.gemessenAm), 'Ersatzwert ohne Datum');
+  assert.deepEqual(
+    anzeigeWert(undefined, Date.parse(GOOGLE_RATING_FALLBACK.gemessenAm)),
+    GOOGLE_RATING_FALLBACK,
+  );
+});
+
+test('ohne gültige Anzahl bleibt jeder Satz lesbar: leer statt null oder 0', () => {
+  const {total} = anzeigeWert({rating: 4.7, total: 452, gemessenAm: null});
+  assert.equal(`Alle ${total} Bewertungen ansehen`.replace(/\s+/g, ' '), 'Alle Bewertungen ansehen');
+  assert.equal(`${total.toLocaleString('de-DE')} Bewertungen`.trim(), 'Bewertungen');
+  // Number('') wäre 0: kein Baustein rechnet die Anzahl um.
+  const app = new URL('../app/', import.meta.url);
+  const treffer = readdirSync(app, {recursive: true})
+    .filter((f) => /\.jsx?$/.test(f) && !f.startsWith('versionen'))
+    .filter((f) => /Number\(\w+\.total\)/.test(readFileSync(new URL(f, app), 'utf8')));
+  assert.deepEqual(treffer, []);
 });

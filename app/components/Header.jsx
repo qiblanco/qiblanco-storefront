@@ -1842,7 +1842,7 @@ function AnnouncementBanner({announcement, link, onAnnouncementClick, variante, 
  */
 function NrEinsBanner({onRezensionenKlick, attr, start = false}) {
   const g = useGoogleRating();
-  const anzahl = Number(g.total).toLocaleString('de-DE');
+  const anzahl = g.total.toLocaleString('de-DE');
   /* Klick auf den GANZEN Banner = sanfter Scroll zum Google-Bewertungsbereich
      dieser Seite (Christian 17.11.2026 ~08:55 Bangkok: „wenn man auf diesen
      Banner draufklickt, dann kommt ein Scroll-Down zu dieser Bewertungsseite,
