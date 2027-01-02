@@ -11,6 +11,8 @@ import kaufleisteStyles from '~/styles/qb-kaufleiste.css?url';
 import {entscheideSeitenExperiment} from '~/lib/experiment-weiche.server';
 import {konfiguratorAn, ladeProduktSeite} from '~/lib/produkt-seite-laden.server';
 import {AlphaVorlage} from '~/components/product-pages/AlphaVorlage';
+import {BeratungTermin} from '~/components/product-pages/BeratungTermin';
+import {ladeNaechstenTermin} from '~/components/product-pages/naechster-termin.server';
 import {ZellvideoBereich} from '~/components/reusables/ZellvideoBereich';
 import zellvideoStyles from '~/styles/zellvideo-bereich.css?url';
 import {
@@ -118,8 +120,10 @@ export async function loader(args) {
 /**
  * Load deferred (non-critical) data
  */
-function loadDeferredData({context, params}) {
-  return {};
+function loadDeferredData({request, context}) {
+  // Beratungs-Hinweis unter dem Kaufbereich (GS-196), nur in der Konfigurator-Fassung.
+  if (!konfiguratorAn(context.env, 'qione-2-pro')) return {};
+  return {naechsterTermin: ladeNaechstenTermin({request, context})};
 }
 
 /*
@@ -129,14 +133,19 @@ function loadDeferredData({context, params}) {
  */
 export default function Product() {
   /** @type {LoaderReturnData} */
-  const {product, vergleichsPreise, konfigurator, ketten} = useLoaderData();
+  const {product, vergleichsPreise, konfigurator, ketten, naechsterTermin} = useLoaderData();
   // A-FASSUNG (s06, wie s08): mit Schalter steht der Konfigurator allein, mit
   // den neuen Texten in seinen Slots. Die heutige Seite darunter trüge die
   // alten Texte („Dreifacher Weltrekordhalter“, Gitterchip™, Kaufleiste als
   // zweiter Knopf) und bleibt B (/products/qione-2-pro-b).
   if (konfigurator) {
     return (
-      <Konfigurator product={product} ketten={ketten} vergleichsPreise={vergleichsPreise} />
+      <Konfigurator
+        product={product}
+        ketten={ketten}
+        vergleichsPreise={vergleichsPreise}
+        naechsterTermin={naechsterTermin}
+      />
     );
   }
   return (
@@ -164,7 +173,7 @@ export default function Product() {
  * Alpha laden nur mit Konfigurator (links() kennt die Loaderdaten nicht): aus
  * heißt dieselben <link>-Tags wie vor s05.
  */
-function Konfigurator({product, ketten, vergleichsPreise}) {
+function Konfigurator({product, ketten, vergleichsPreise, naechsterTermin}) {
   const land = useMarktLand();
   const money = product?.selectedOrFirstAvailableVariant?.price;
   const preisText = money
@@ -190,6 +199,7 @@ function Konfigurator({product, ketten, vergleichsPreise}) {
         ketten={ketten}
         videoKachel={<ProduktVideoKachel handle="qione-2-pro" />}
         vertrauen={<EuGewaehrleistungsHinweis />}
+        nachKauf={<BeratungTermin handle="qione-2-pro" termin={naechsterTermin} />}
         slots={{
           // Gewinner (s02 Z40): Gerätevergleich als „Modelle vergleichen“.
           // Die id ist das Ziel des Kopf-Links (s03 kopf.vergleich_link).

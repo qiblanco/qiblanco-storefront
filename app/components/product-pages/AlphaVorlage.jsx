@@ -157,6 +157,7 @@ export async function ladeAlphaKetten(storefront, daten) {
  *            stimmen?: import('react').ReactNode, faq?: import('react').ReactNode},
  *   vertrauen?: import('react').ReactNode,
  *   videoKachel?: import('react').ReactNode,
+ *   nachKauf?: import('react').ReactNode,
  * }} props
  */
 export function AlphaVorlage({
@@ -166,6 +167,8 @@ export function AlphaVorlage({
   slots = {},
   vertrauen = null,
   videoKachel = null,
+  // Direkt unter der Zusammenfassung mit dem Kaufknopf (GS-196: Beratungs-Hinweis).
+  nachKauf = null,
   // Vorschau eines Entwurfs: Shopify nimmt ihn noch nicht in den Warenkorb.
   kaufErstNachFreigabe = false,
 }) {
@@ -906,6 +909,8 @@ export function AlphaVorlage({
           <LinkPerMail art="seite" />
         </div>
       </section>
+
+      {nachKauf}
 
       {/* BF-Deal-Galerie (Elina EL-20261111-aff06215): unter dem Warenkorb-Bereich,
           über „What's in the Box“. Rendert nur auf einer BF-Deal-Seite (Kontext). */}
