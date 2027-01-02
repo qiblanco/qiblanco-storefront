@@ -12,7 +12,7 @@
 import {
   ENDPUNKT_FRIST_MS,
   terminAusAntwort,
-} from '~/lib/naechster-termin';
+} from '~/components/product-pages/naechster-termin';
 import {
   holeJson,
   istMessfixtur,

@@ -1,4 +1,4 @@
-// node --test app/lib/naechster-termin.test.js
+// node --test app/components/product-pages/naechster-termin.test.js
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {terminAusAntwort, terminText} from './naechster-termin.js';

@@ -12,7 +12,7 @@ import {entscheideSeitenExperiment} from '~/lib/experiment-weiche.server';
 import {konfiguratorAn, ladeProduktSeite} from '~/lib/produkt-seite-laden.server';
 import {AlphaVorlage} from '~/components/product-pages/AlphaVorlage';
 import {BeratungTermin} from '~/components/product-pages/BeratungTermin';
-import {ladeNaechstenTermin} from '~/lib/naechster-termin.server';
+import {ladeNaechstenTermin} from '~/components/product-pages/naechster-termin.server';
 import {ZellvideoBereich} from '~/components/reusables/ZellvideoBereich';
 import zellvideoStyles from '~/styles/zellvideo-bereich.css?url';
 import {
