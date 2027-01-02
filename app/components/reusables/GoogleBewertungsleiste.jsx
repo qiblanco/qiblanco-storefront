@@ -3,9 +3,8 @@ import {UNSAFE_DataRouterStateContext} from 'react-router';
 import {ReviewsSlider, GoogleIcon} from '~/components/index-components/ReputonWidget';
 import {StarRating} from '~/components/reusables/StarRating';
 import {
-  GOOGLE_RATING_FALLBACK,
   GOOGLE_REVIEWS_URL,
-  istPlausibel,
+  anzeigeWert,
   ratingKomma,
 } from '~/lib/googleRating';
 import {QIBLANCO_KENNZAHLEN} from '~/lib/kakao-zone';
@@ -70,7 +69,7 @@ export const BEWERTUNGSLEISTE_ERSTE = 20;
 function useGoogleDaten() {
   const zustand = useContext(UNSAFE_DataRouterStateContext);
   const roh = zustand?.loaderData?.root?.googleRating;
-  const g = istPlausibel(roh) ? roh : GOOGLE_RATING_FALLBACK;
+  const g = anzeigeWert(roh);
   const reviews = roh && Array.isArray(roh.reviews) ? roh.reviews : [];
   return {komma: ratingKomma(g.rating), total: g.total, url: GOOGLE_REVIEWS_URL, reviews};
 }
@@ -96,7 +95,7 @@ export function GoogleBewertungsleiste({
    * Google-Profils, 6 h Cache) und ist nie eine feste Zahl im Code. Die frühere
    * Unterzeile „Die neuesten 5-Sterne-Bewertungen" ist gestrichen.
    */
-  const anzahlText = `${Number(g.total).toLocaleString('de-DE')} Bewertungen`;
+  const anzahlText = `${g.total.toLocaleString('de-DE')} Bewertungen`.trim();
   const linkLabel = `${g.komma} von 5 Sternen bei Google, ${anzahlText} ansehen`;
   const note = (
     <>

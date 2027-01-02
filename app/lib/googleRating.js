@@ -29,8 +29,9 @@
  *    „bedeutendste"-Relevanzordnung des Roh-Feeds); der Rest ist per Klick
  *    über das vollständige Google-Profil erreichbar (GOOGLE_REVIEWS_URL).
  *  - FAIL-SAFE (Muster mmProducts/campaign-fallback-prices): scheitert der
- *    Abruf ODER ist der Wert unplausibel → letzter bekannter guter Wert
- *    (GOOGLE_RATING_FALLBACK) + statischer Review-Schnappschuss
+ *    Abruf ODER ist der Wert unplausibel → zuletzt gemessener Wert mit Datum
+ *    (30 Tage im Oxygen-Cache, sonst GOOGLE_RATING_FALLBACK) + statischer
+ *    Review-Schnappschuss
  *    (googleReviewsFallback.server.js, echte Rezensionen, durch den
  *    Ausschluss gefiltert). NIE 0/leer/erfunden, NIE ein 500 aus dem
  *    root-Loader.
@@ -55,18 +56,20 @@ export const GOOGLE_PLACE_ID = 'ChIJafc6o-z3okcRPlf__D3fDBM';
 export const GOOGLE_REVIEWS_URL =
   'https://search.google.com/local/reviews?placeid=' + GOOGLE_PLACE_ID;
 
-// Letzter bekannter guter Wert (aktualisiert 2026-08-08: live 438; davor 437
-// vom 2026-07-31 und 429 vom 2026-07-24 — die Zahl stand damals fest, weil der
-// Places-Key nie gesetzt wurde und es damit nie einen Live-Abruf gab).
+// Letzte Stufe des Ersatzwerts: gemessen am Google-Profil, `gemessenAm` ist das
+// Feld `stand` des Exports. Wer die Zahlen ändert, ändert das Datum mit.
+// `source` steht überall direkt hinter `total`: so liest der Wächter
+// google-rating-live-frisch (bauten-wache) die ausgelieferte Seite.
 // NAHT: dieser Wert muss mit dem US-Fallback uebereinstimmen
 // (us-qiblanco-2024 sections/qb-reviews-google.liquid, settings.fallback_total).
 // Beide Shops zeigen dieselbe Google-Quelle (cid 1372717443771750206); divergente
 // Fallbacks zeigen dieselbe Marke mit zwei Zahlen — und zwar genau im Ausfall,
 // also wenn niemand hinschaut. Bewacht von pruefungen/probe_naht_variante_a_zahlen.py.
 export const GOOGLE_RATING_FALLBACK = {
-  rating: 4.8,
-  total: 438,
+  rating: 4.7,
+  total: 452,
   source: 'fallback',
+  gemessenAm: '2027-01-02T00:17:14Z',
   // Die Rezensionstexte des Notfalls liefert der root-Loader
   // (googleRating.server.js, GOOGLE_RATING_FALLBACK_VOLL). Hier, im Client,
   // steht nur die Zahl: fehlen root-Daten ganz, rendert das Widget keine
@@ -84,6 +87,24 @@ export function istPlausibel(v) {
     v.rating <= 5 &&
     (v.total == null || (typeof v.total === 'number' && v.total >= 0))
   );
+}
+
+/** So lange darf eine gemessene Anzahl gezeigt werden (Christian 30.12.2026, live-Ja 02.01.2027). */
+export const ANZAHL_GILT_TAGE = 7;
+
+/**
+ * Loader-Wert → Anzeigewert: brauchbar oder Ersatzwert. Die Anzahl entfällt,
+ * wenn ihre Messung älter als ANZAHL_GILT_TAGE ist oder kein Datum trägt; die
+ * Note bleibt. Gilt auch für einen stehengebliebenen Export. `total` ist dann
+ * '' statt null: rund 15 Sätze setzen die Zahl direkt ein („Alle 452
+ * Bewertungen ansehen“) und bleiben so ohne sie lesbar, nie „null“ oder „0“.
+ * `jetzt` kommt vom Server mit: sonst zeigte ein Gerät mit falscher Uhr etwas
+ * anderes als die ausgelieferte Seite.
+ */
+export function anzeigeWert(roh, jetzt = roh?.jetzt ?? Date.now()) {
+  const g = istPlausibel(roh) ? roh : GOOGLE_RATING_FALLBACK;
+  const frisch = jetzt - Date.parse(g.gemessenAm) <= ANZAHL_GILT_TAGE * 86400000;
+  return frisch && g.total ? g : {...g, total: ''};
 }
 
 /**
@@ -116,15 +137,13 @@ export function ratingKomma(value) {
  * Hook: liest die im root-Loader geladene Gesamtbewertung. Fällt (SSR/Preview/
  * fehlende root-Daten) auf den Fallback zurück — nie undefined.
  * Rückgabe-Form ist STABIL (Naht-Kontrakt, auch der Rezensionsbereich-Job
- * 20260731 konsumiert sie): {value,total,source,komma,url}.
- * @returns {{value:number,total:number,source:string,komma:string,url:string}}
+ * 20260731 konsumiert sie): {value,total,source,komma,url}; total ist '' ohne
+ * gültige Anzahl (anzeigeWert).
+ * @returns {{value:number,total:number|'',source:string,komma:string,url:string}}
  */
 export function useGoogleRating() {
   const root = useRouteLoaderData('root');
-  const g =
-    root && istPlausibel(root.googleRating)
-      ? root.googleRating
-      : GOOGLE_RATING_FALLBACK;
+  const g = anzeigeWert(root?.googleRating);
   return {
     value: g.rating,
     total: g.total,
